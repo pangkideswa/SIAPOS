@@ -64,6 +64,7 @@ export function PaketSoalListPage() {
           ...d,
           kode_paket: d.kode_paket,
           nama_paket: d.judul,
+          tingkat: d.tingkat || "Semua",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
           soal_ids: new Array(d._count?.items || 0).fill(0), // mock array length for count
@@ -107,7 +108,20 @@ export function PaketSoalListPage() {
         </div>
       ),
     },
-    { key: "mata_pelajaran", header: "Mapel", render: (item) => String(item.mata_pelajaran) },
+    {
+      key: "mata_pelajaran",
+      header: "Mapel & Kelas",
+      render: (item) => (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span>{String(item.mata_pelajaran)}</span>
+          {Boolean(item.tingkat) && item.tingkat !== "Semua" && (
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+              Kelas {String(item.tingkat)}
+            </Badge>
+          )}
+        </div>
+      ),
+    },
     { key: "guru_nama", header: "Guru", render: (item) => String(item.guru_nama) },
     {
       key: "soal_ids",
@@ -182,6 +196,7 @@ export function PaketSoalListPage() {
         judul: formData.nama_paket,
         deskripsi: formData.deskripsi,
         mata_pelajaran: formData.mata_pelajaran,
+        tingkat: formData.tingkat && formData.tingkat !== "Semua" ? formData.tingkat : null,
         durasi_menit: formData.durasi,
         guru_id: formData.guru_id,
         status: formData.status === "Aktif" ? "PUBLISH" : "DRAFT",

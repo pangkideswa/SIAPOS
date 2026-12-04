@@ -44,6 +44,7 @@ export type PaketSoalMinAggregateOutputType = {
   judul: string | null
   deskripsi: string | null
   mata_pelajaran: string | null
+  tingkat: string | null
   guru_id: number | null
   durasi_menit: number | null
   status: $Enums.BankSoalStatus | null
@@ -57,6 +58,7 @@ export type PaketSoalMaxAggregateOutputType = {
   judul: string | null
   deskripsi: string | null
   mata_pelajaran: string | null
+  tingkat: string | null
   guru_id: number | null
   durasi_menit: number | null
   status: $Enums.BankSoalStatus | null
@@ -70,6 +72,7 @@ export type PaketSoalCountAggregateOutputType = {
   judul: number
   deskripsi: number
   mata_pelajaran: number
+  tingkat: number
   guru_id: number
   durasi_menit: number
   status: number
@@ -97,6 +100,7 @@ export type PaketSoalMinAggregateInputType = {
   judul?: true
   deskripsi?: true
   mata_pelajaran?: true
+  tingkat?: true
   guru_id?: true
   durasi_menit?: true
   status?: true
@@ -110,6 +114,7 @@ export type PaketSoalMaxAggregateInputType = {
   judul?: true
   deskripsi?: true
   mata_pelajaran?: true
+  tingkat?: true
   guru_id?: true
   durasi_menit?: true
   status?: true
@@ -123,6 +128,7 @@ export type PaketSoalCountAggregateInputType = {
   judul?: true
   deskripsi?: true
   mata_pelajaran?: true
+  tingkat?: true
   guru_id?: true
   durasi_menit?: true
   status?: true
@@ -223,6 +229,7 @@ export type PaketSoalGroupByOutputType = {
   judul: string
   deskripsi: string | null
   mata_pelajaran: string
+  tingkat: string | null
   guru_id: number | null
   durasi_menit: number
   status: $Enums.BankSoalStatus
@@ -259,6 +266,7 @@ export type PaketSoalWhereInput = {
   judul?: Prisma.StringFilter<"PaketSoal"> | string
   deskripsi?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   mata_pelajaran?: Prisma.StringFilter<"PaketSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   guru_id?: Prisma.IntNullableFilter<"PaketSoal"> | number | null
   durasi_menit?: Prisma.IntFilter<"PaketSoal"> | number
   status?: Prisma.EnumBankSoalStatusFilter<"PaketSoal"> | $Enums.BankSoalStatus
@@ -275,6 +283,7 @@ export type PaketSoalOrderByWithRelationInput = {
   judul?: Prisma.SortOrder
   deskripsi?: Prisma.SortOrderInput | Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrderInput | Prisma.SortOrder
   guru_id?: Prisma.SortOrderInput | Prisma.SortOrder
   durasi_menit?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -294,6 +303,7 @@ export type PaketSoalWhereUniqueInput = Prisma.AtLeast<{
   judul?: Prisma.StringFilter<"PaketSoal"> | string
   deskripsi?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   mata_pelajaran?: Prisma.StringFilter<"PaketSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   guru_id?: Prisma.IntNullableFilter<"PaketSoal"> | number | null
   durasi_menit?: Prisma.IntFilter<"PaketSoal"> | number
   status?: Prisma.EnumBankSoalStatusFilter<"PaketSoal"> | $Enums.BankSoalStatus
@@ -310,6 +320,7 @@ export type PaketSoalOrderByWithAggregationInput = {
   judul?: Prisma.SortOrder
   deskripsi?: Prisma.SortOrderInput | Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrderInput | Prisma.SortOrder
   guru_id?: Prisma.SortOrderInput | Prisma.SortOrder
   durasi_menit?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -331,6 +342,7 @@ export type PaketSoalScalarWhereWithAggregatesInput = {
   judul?: Prisma.StringWithAggregatesFilter<"PaketSoal"> | string
   deskripsi?: Prisma.StringNullableWithAggregatesFilter<"PaketSoal"> | string | null
   mata_pelajaran?: Prisma.StringWithAggregatesFilter<"PaketSoal"> | string
+  tingkat?: Prisma.StringNullableWithAggregatesFilter<"PaketSoal"> | string | null
   guru_id?: Prisma.IntNullableWithAggregatesFilter<"PaketSoal"> | number | null
   durasi_menit?: Prisma.IntWithAggregatesFilter<"PaketSoal"> | number
   status?: Prisma.EnumBankSoalStatusWithAggregatesFilter<"PaketSoal"> | $Enums.BankSoalStatus
@@ -343,6 +355,7 @@ export type PaketSoalCreateInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -358,6 +371,7 @@ export type PaketSoalUncheckedCreateInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   guru_id?: number | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
@@ -372,6 +386,7 @@ export type PaketSoalUpdateInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -387,6 +402,7 @@ export type PaketSoalUncheckedUpdateInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -402,6 +418,7 @@ export type PaketSoalCreateManyInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   guru_id?: number | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
@@ -414,6 +431,7 @@ export type PaketSoalUpdateManyMutationInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -426,6 +444,7 @@ export type PaketSoalUncheckedUpdateManyInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -449,6 +468,7 @@ export type PaketSoalCountOrderByAggregateInput = {
   judul?: Prisma.SortOrder
   deskripsi?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   durasi_menit?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -468,6 +488,7 @@ export type PaketSoalMaxOrderByAggregateInput = {
   judul?: Prisma.SortOrder
   deskripsi?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   durasi_menit?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -481,6 +502,7 @@ export type PaketSoalMinOrderByAggregateInput = {
   judul?: Prisma.SortOrder
   deskripsi?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   durasi_menit?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -574,6 +596,7 @@ export type PaketSoalCreateWithoutGuruInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -588,6 +611,7 @@ export type PaketSoalUncheckedCreateWithoutGuruInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -631,6 +655,7 @@ export type PaketSoalScalarWhereInput = {
   judul?: Prisma.StringFilter<"PaketSoal"> | string
   deskripsi?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   mata_pelajaran?: Prisma.StringFilter<"PaketSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"PaketSoal"> | string | null
   guru_id?: Prisma.IntNullableFilter<"PaketSoal"> | number | null
   durasi_menit?: Prisma.IntFilter<"PaketSoal"> | number
   status?: Prisma.EnumBankSoalStatusFilter<"PaketSoal"> | $Enums.BankSoalStatus
@@ -643,6 +668,7 @@ export type PaketSoalCreateWithoutItemsInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -657,6 +683,7 @@ export type PaketSoalUncheckedCreateWithoutItemsInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   guru_id?: number | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
@@ -686,6 +713,7 @@ export type PaketSoalUpdateWithoutItemsInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,6 +728,7 @@ export type PaketSoalUncheckedUpdateWithoutItemsInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -713,6 +742,7 @@ export type PaketSoalCreateWithoutExamsInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -727,6 +757,7 @@ export type PaketSoalUncheckedCreateWithoutExamsInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   guru_id?: number | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
@@ -756,6 +787,7 @@ export type PaketSoalUpdateWithoutExamsInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -770,6 +802,7 @@ export type PaketSoalUncheckedUpdateWithoutExamsInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -784,6 +817,7 @@ export type PaketSoalCreateManyGuruInput = {
   judul: string
   deskripsi?: string | null
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit?: number
   status?: $Enums.BankSoalStatus
   created_at?: Date | string
@@ -795,6 +829,7 @@ export type PaketSoalUpdateWithoutGuruInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -809,6 +844,7 @@ export type PaketSoalUncheckedUpdateWithoutGuruInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -823,6 +859,7 @@ export type PaketSoalUncheckedUpdateManyWithoutGuruInput = {
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durasi_menit?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -875,6 +912,7 @@ export type PaketSoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   judul?: boolean
   deskripsi?: boolean
   mata_pelajaran?: boolean
+  tingkat?: boolean
   guru_id?: boolean
   durasi_menit?: boolean
   status?: boolean
@@ -892,6 +930,7 @@ export type PaketSoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   judul?: boolean
   deskripsi?: boolean
   mata_pelajaran?: boolean
+  tingkat?: boolean
   guru_id?: boolean
   durasi_menit?: boolean
   status?: boolean
@@ -906,6 +945,7 @@ export type PaketSoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   judul?: boolean
   deskripsi?: boolean
   mata_pelajaran?: boolean
+  tingkat?: boolean
   guru_id?: boolean
   durasi_menit?: boolean
   status?: boolean
@@ -920,6 +960,7 @@ export type PaketSoalSelectScalar = {
   judul?: boolean
   deskripsi?: boolean
   mata_pelajaran?: boolean
+  tingkat?: boolean
   guru_id?: boolean
   durasi_menit?: boolean
   status?: boolean
@@ -927,7 +968,7 @@ export type PaketSoalSelectScalar = {
   updated_at?: boolean
 }
 
-export type PaketSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_paket" | "judul" | "deskripsi" | "mata_pelajaran" | "guru_id" | "durasi_menit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["paketSoal"]>
+export type PaketSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_paket" | "judul" | "deskripsi" | "mata_pelajaran" | "tingkat" | "guru_id" | "durasi_menit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["paketSoal"]>
 export type PaketSoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   guru?: boolean | Prisma.PaketSoal$guruArgs<ExtArgs>
   items?: boolean | Prisma.PaketSoal$itemsArgs<ExtArgs>
@@ -954,6 +995,7 @@ export type $PaketSoalPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     judul: string
     deskripsi: string | null
     mata_pelajaran: string
+    tingkat: string | null
     guru_id: number | null
     durasi_menit: number
     status: $Enums.BankSoalStatus
@@ -1390,6 +1432,7 @@ export interface PaketSoalFieldRefs {
   readonly judul: Prisma.FieldRef<"PaketSoal", 'String'>
   readonly deskripsi: Prisma.FieldRef<"PaketSoal", 'String'>
   readonly mata_pelajaran: Prisma.FieldRef<"PaketSoal", 'String'>
+  readonly tingkat: Prisma.FieldRef<"PaketSoal", 'String'>
   readonly guru_id: Prisma.FieldRef<"PaketSoal", 'Int'>
   readonly durasi_menit: Prisma.FieldRef<"PaketSoal", 'Int'>
   readonly status: Prisma.FieldRef<"PaketSoal", 'BankSoalStatus'>

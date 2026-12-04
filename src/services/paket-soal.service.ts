@@ -7,6 +7,7 @@ export type PaketSoalCreateInput = {
   judul: string
   deskripsi?: string
   mata_pelajaran: string
+  tingkat?: string | null
   durasi_menit: number
   status?: BankSoalStatus
   guru_id?: number
@@ -82,6 +83,7 @@ export const paketSoalService = {
         judul: data.judul,
         deskripsi: data.deskripsi,
         mata_pelajaran: data.mata_pelajaran,
+        tingkat: data.tingkat ?? null,
         durasi_menit: data.durasi_menit,
         status: data.status ?? "DRAFT",
         guru_id: data.guru_id,
@@ -110,6 +112,7 @@ export const paketSoalService = {
           judul: data.judul,
           deskripsi: data.deskripsi,
           mata_pelajaran: data.mata_pelajaran,
+          tingkat: data.tingkat !== undefined ? data.tingkat : undefined,
           durasi_menit: data.durasi_menit,
           status: data.status,
           guru_id: data.guru_id,

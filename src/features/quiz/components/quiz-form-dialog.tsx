@@ -34,7 +34,7 @@ export function QuizFormDialog({
 
   const [classes, setClasses] = useState<Array<{ id: number, name: string }>>([])
   const [teachingClasses, setTeachingClasses] = useState<Array<{ id: number, mata_pelajaran: string, kelas: string, guru_nama: string }>>([])
-  const [packages, setPackages] = useState<Array<{ id: number, judul: string, mata_pelajaran: string }>>([])
+  const [packages, setPackages] = useState<Array<{ id: number, judul: string, mata_pelajaran: string, tingkat?: string | null }>>([])
 
   useEffect(() => {
     async function fetchMasterData() {
@@ -159,7 +159,9 @@ export function QuizFormDialog({
               <SelectTrigger><SelectValue placeholder="Pilih Paket Soal" /></SelectTrigger>
               <SelectContent>
                 {packages.map((p) => (
-                  <SelectItem key={p.id} value={String(p.id)}>{p.judul} ({p.mata_pelajaran})</SelectItem>
+                  <SelectItem key={p.id} value={String(p.id)}>
+                    {p.judul} ({p.mata_pelajaran}{p.tingkat && p.tingkat !== "Semua" ? ` • Kelas ${p.tingkat}` : ""})
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>

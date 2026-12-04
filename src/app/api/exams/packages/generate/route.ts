@@ -170,6 +170,7 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
       judul: nama_paket,
       deskripsi: `Paket soal otomatis ter-generate dari topik ${topik}`,
       mata_pelajaran,
+      tingkat: tingkat ? String(tingkat).trim() : null,
       durasi_menit: 60,
       status: "PUBLISH",
       guru_id: guruId,

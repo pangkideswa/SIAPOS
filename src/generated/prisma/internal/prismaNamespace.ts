@@ -3134,6 +3134,7 @@ export const PaketSoalScalarFieldEnum = {
   judul: 'judul',
   deskripsi: 'deskripsi',
   mata_pelajaran: 'mata_pelajaran',
+  tingkat: 'tingkat',
   guru_id: 'guru_id',
   durasi_menit: 'durasi_menit',
   status: 'status',

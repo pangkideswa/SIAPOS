@@ -16,7 +16,7 @@ import {
   TIPE_SOAL_COLORS, KESULITAN_COLORS,
 } from "@/features/bank-soal/constants/bank-soal.constants"
 import {
-  STATUS_PAKET_SOAL_OPTIONS, EMPTY_PAKET_SOAL_FORM,
+  STATUS_PAKET_SOAL_OPTIONS, TINGKAT_PAKET_OPTIONS, EMPTY_PAKET_SOAL_FORM,
 } from "../constants/paket-soal.constants"
 import type { PaketSoal, PaketSoalFormData } from "../types/paket-soal"
 import type { BankSoal } from "@/features/bank-soal/types/bank-soal"
@@ -113,6 +113,7 @@ export function PaketSoalFormDialog({
         nama_paket: editingItem.nama_paket,
         deskripsi: editingItem.deskripsi,
         mata_pelajaran: editingItem.mata_pelajaran,
+        tingkat: editingItem.tingkat || "Semua",
         guru_id: editingItem.guru_id ?? null,
         durasi: editingItem.durasi,
         nilai_maksimal: editingItem.nilai_maksimal,
@@ -293,8 +294,8 @@ export function PaketSoalFormDialog({
             <div className="space-y-6 py-2">
               {/* Form Metadata Section */}
               <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="space-y-2 md:col-span-2">
                     <Label className="text-sm font-semibold">Nama Paket Soal *</Label>
                     <Input
                       value={form.nama_paket}
@@ -308,7 +309,7 @@ export function PaketSoalFormDialog({
                     <Label className="text-sm font-semibold">Mata Pelajaran *</Label>
                     <Select value={form.mata_pelajaran} onValueChange={(v) => v && handleChange("mata_pelajaran", v)}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Pilih Mata Pelajaran" />
+                        <SelectValue placeholder="Pilih Mapel" />
                       </SelectTrigger>
                       <SelectContent>
                         {subjects.map((s) => (
@@ -317,6 +318,22 @@ export function PaketSoalFormDialog({
                       </SelectContent>
                     </Select>
                     {errors.mata_pelajaran && <p className="text-xs text-destructive">{errors.mata_pelajaran}</p>}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">Tingkat / Kelas</Label>
+                    <Select value={form.tingkat || "Semua"} onValueChange={(v) => v && handleChange("tingkat", v)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Pilih Tingkat" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TINGKAT_PAKET_OPTIONS.map((t) => (
+                          <SelectItem key={t} value={t}>
+                            {t === "Semua" ? "Semua Tingkat" : `Kelas ${t}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

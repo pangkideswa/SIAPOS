@@ -142,9 +142,10 @@ export function CBTFormDialog({
               <SelectContent>
                 {paketOptions.map((p) => {
                   const guruPembuat = p.guru?.nama_lengkap || p.guru_nama || "Sistem"
+                  const tingkatLabel = p.tingkat && p.tingkat !== "Semua" ? ` • Kelas ${p.tingkat}` : ""
                   return (
                     <SelectItem key={p.id} value={String(p.id)}>
-                      {p.judul} ({p.mata_pelajaran} • Guru: {guruPembuat})
+                      {p.judul} ({p.mata_pelajaran}{tingkatLabel} • Guru: {guruPembuat})
                     </SelectItem>
                   )
                 })}

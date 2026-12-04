@@ -6,6 +6,7 @@ export interface PaketSoal {
   nama_paket: string
   deskripsi: string
   mata_pelajaran: string
+  tingkat?: string | null
   guru_nama: string
   guru_id: number | null
   durasi: number
