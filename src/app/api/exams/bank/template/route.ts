@@ -24,7 +24,8 @@ export async function GET() {
           line("2. Untuk Pilihan Ganda, tulis opsi A., B., C., D. (opsional E.) lalu tulis Kunci: A/B/C/D."),
           line("3. Untuk Esai, tulis Tipe: ESAI lalu tulis Kunci: <jawaban singkat / rubrik>."),
           line("4. Baris Kesulitan: (MUDAH / SEDANG / SULIT) dan Pembahasan: bersifat opsional."),
-          line("5. Hapus contoh soal di bawah ini sebelum mengunggah, atau langsung ganti isinya."),
+          line("5. Jika soal butuh gambar, tempel langsung gambar di bawah baris pertanyaan atau tulis Gambar: https://..."),
+          line("6. Hapus contoh soal di bawah ini sebelum mengunggah, atau langsung ganti isinya."),
           new Paragraph({ text: "", spacing: { after: 160 } }),
 
           line("1. Protokol yang digunakan untuk mengirim halaman web melalui internet secara aman dengan enkripsi adalah...", true),

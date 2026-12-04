@@ -1,27 +1,83 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import mammoth from "mammoth"
+import crypto from "crypto"
 import { GoogleGenAI, Type } from "@google/genai"
 import { bankSoalService } from "@/services/bank-soal.service"
 import { created, apiError } from "@/lib/api-utils"
 import { requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
+import { BUCKETS, getPublicUrl, getSupabaseAdmin } from "@/lib/storage/supabase-server"
 
 type ParsedQuestion = {
   pertanyaan: string
   tipe_soal: "PILIHAN_GANDA" | "ESAI"
   kesulitan: "MUDAH" | "SEDANG" | "SULIT"
   pembahasan?: string
+  lampiran?: { url: string } | null
   pilihan_ganda?: { teks: string; is_correct: boolean }[]
   jawaban_benar_esai?: string
 }
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 
+const MIME_EXT: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+}
+
 function normalizeDifficulty(val?: string): "MUDAH" | "SEDANG" | "SULIT" {
   const upper = (val || "").trim().toUpperCase()
   if (upper === "MUDAH" || upper === "SEDANG" || upper === "SULIT") return upper
   return "SEDANG"
+}
+
+function htmlToTemplateText(html: string): string {
+  return html
+    .replace(/<img[^>]+src="([^"]+)"[^>]*>/gi, "\n[IMG:$1]\n")
+    .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+}
+
+async function extractDocxTextWithImages(buffer: Buffer): Promise<string> {
+  const supabase = getSupabaseAdmin()
+
+  const { value: html } = await mammoth.convertToHtml(
+    { buffer },
+    {
+      convertImage: mammoth.images.imgElement(async (image) => {
+        const ext = MIME_EXT[image.contentType]
+        if (!ext) return { src: "" }
+
+        const imgBuffer = await image.read()
+        if (imgBuffer.length > 2 * 1024 * 1024) return { src: "" }
+
+        const storagePath = `bank-soal/${crypto.randomUUID()}.${ext}`
+        const { error } = await supabase.storage
+          .from(BUCKETS.SCHOOL)
+          .upload(storagePath, imgBuffer, {
+            cacheControl: "3600",
+            upsert: true,
+            contentType: image.contentType,
+          })
+
+        if (error) return { src: "" }
+        return { src: getPublicUrl(BUCKETS.SCHOOL, storagePath) }
+      }),
+    }
+  )
+
+  return htmlToTemplateText(html)
 }
 
 /**
@@ -56,9 +112,23 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     let kesulitan: "MUDAH" | "SEDANG" | "SULIT" = "SEDANG"
     let kunci = ""
     let pembahasan = ""
+    let gambarUrl = ""
     let inMeta = false
 
     for (const line of block) {
+      const imgMarker = line.match(/^\[IMG:(https?:\/\/[^\]]+)\]$/)
+      if (imgMarker) {
+        if (!gambarUrl) gambarUrl = imgMarker[1].trim()
+        continue
+      }
+
+      const imgLine = line.match(/^Gambar\s*:\s*(https?:\/\/\S+)$/i)
+      if (imgLine) {
+        inMeta = true
+        if (!gambarUrl) gambarUrl = imgLine[1].trim()
+        continue
+      }
+
       const tipeMatch = line.match(/^Tipe\s*:\s*(.+)$/i)
       if (tipeMatch) {
         inMeta = true
@@ -101,7 +171,9 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     const pertanyaan = questionLines.join(" ").trim()
     if (!pertanyaan) continue
 
+    const lampiran = gambarUrl ? { url: gambarUrl } : null
     const isEsai = tipeExplicit === "ESAI" || (tipeExplicit === null && options.length < 2 && Boolean(kunci))
+
     if (!isEsai && options.length >= 2) {
       const keyLetter = kunci.trim().toUpperCase().charAt(0)
       let hasCorrect = false
@@ -117,6 +189,7 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
         tipe_soal: "PILIHAN_GANDA",
         kesulitan,
         pembahasan: pembahasan || undefined,
+        lampiran,
         pilihan_ganda: mapped,
       })
     } else if (isEsai && kunci) {
@@ -125,6 +198,7 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
         tipe_soal: "ESAI",
         kesulitan,
         pembahasan: pembahasan || undefined,
+        lampiran,
         jawaban_benar_esai: kunci,
       })
     }
@@ -148,6 +222,7 @@ Aturan:
 - kesulitan: salah satu dari "MUDAH", "SEDANG", "SULIT".
 - Untuk PILIHAN_GANDA: isi pilihan_ganda (array { teks, is_correct }), tepat 1 is_correct = true. Jika kunci tidak tertulis, tentukan jawaban paling tepat.
 - Untuk ESAI: isi jawaban_benar_esai dengan kunci jawaban singkat.
+- Jika ada marker [IMG:https://...] di dekat soal, isi gambar_url dengan URL tersebut.
 - Sertakan pembahasan singkat jika ada atau buat ringkasannya.`
 
   const contents =
@@ -167,6 +242,7 @@ Aturan:
         tipe_soal: { type: Type.STRING },
         kesulitan: { type: Type.STRING },
         pembahasan: { type: Type.STRING },
+        gambar_url: { type: Type.STRING },
         pilihan_ganda: {
           type: Type.ARRAY,
           items: {
@@ -210,11 +286,16 @@ Aturan:
         options[0].is_correct = true
       }
 
+      const imgUrl = typeof q.gambar_url === "string" && q.gambar_url.startsWith("http")
+        ? q.gambar_url.trim()
+        : null
+
       return {
         pertanyaan: String(q.pertanyaan).trim(),
         tipe_soal: isPg ? "PILIHAN_GANDA" : "ESAI",
         kesulitan: normalizeDifficulty(q.kesulitan),
         pembahasan: q.pembahasan ? String(q.pembahasan).trim() : undefined,
+        lampiran: imgUrl ? { url: imgUrl } : null,
         pilihan_ganda: options,
         jawaban_benar_esai: !isPg ? String(q.jawaban_benar_esai || "Kunci Jawaban").trim() : undefined,
       }
@@ -260,7 +341,7 @@ export async function POST(request: NextRequest) {
     let source: "template" | "ai" = "ai"
 
     if (isDocx) {
-      const { value: text } = await mammoth.extractRawText({ buffer })
+      const text = await extractDocxTextWithImages(buffer)
       const templateParsed = parseTemplateText(text)
       if (templateParsed.length > 0) {
         questions = templateParsed
@@ -298,6 +379,7 @@ export async function POST(request: NextRequest) {
         kesulitan: q.kesulitan,
         status: "PUBLISH",
         pembahasan: q.pembahasan,
+        lampiran: q.lampiran ?? null,
         guru_id: guruId,
         options,
       })
