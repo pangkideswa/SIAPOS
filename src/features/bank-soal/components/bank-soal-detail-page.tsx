@@ -98,7 +98,16 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
             <CardHeader>
               <CardTitle>Pertanyaan</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              {soal.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+                <div className="rounded-lg border bg-muted/20 p-3 flex justify-center">
+                  <img
+                    src={(soal.lampiran as any).url}
+                    alt="Gambar Soal"
+                    className="max-h-72 rounded object-contain"
+                  />
+                </div>
+              )}
               <p className="text-base leading-relaxed whitespace-pre-wrap">{soal.pertanyaan}</p>
             </CardContent>
           </Card>

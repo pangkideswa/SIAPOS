@@ -254,6 +254,13 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                         {index + 1}
                       </span>
                       <div className="flex-1 min-w-0">
+                        {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+                          <img
+                            src={(soal.lampiran as any).url}
+                            alt="Gambar Soal"
+                            className="max-h-36 rounded border bg-muted/20 object-contain mb-2"
+                          />
+                        )}
                         <p className="text-sm font-medium line-clamp-2 text-foreground">
                           {soal?.pertanyaan || "Pertanyaan"}
                         </p>

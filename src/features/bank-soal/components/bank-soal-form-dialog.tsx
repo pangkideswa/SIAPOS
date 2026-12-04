@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
 } from "@/components/ui/responsive-dialog"
@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
-import { Loader2 } from "lucide-react"
+import { Loader2, ImagePlus, X } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   TIPE_SOAL_OPTIONS, KESULITAN_OPTIONS, STATUS_BANK_SOAL_OPTIONS,
@@ -32,6 +33,8 @@ export function BankSoalFormDialog({
 }: BankSoalFormDialogProps) {
   const [form, setForm] = useState<BankSoalFormData>(EMPTY_BANK_SOAL_FORM)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const imageInputRef = useRef<HTMLInputElement>(null)
   
   const [teachers, setTeachers] = useState<Array<{ id: number, nama_lengkap: string }>>([])
   const [subjects, setSubjects] = useState<Array<{ id: number, name: string }>>([])
@@ -129,6 +132,52 @@ export function BankSoalFormDialog({
     return Object.keys(newErrors).length === 0
   }
 
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ""
+    if (!file) return
+
+    if (!["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(file.type)) {
+      toast.error("Format gambar harus JPG, PNG, WebP, atau SVG")
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Ukuran gambar maksimal 2MB")
+      return
+    }
+
+    setIsUploadingImage(true)
+    try {
+      const res = await fetch("/api/exams/bank/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          contentType: file.type,
+          size: file.size,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json?.data?.uploadUrl) {
+        throw new Error(json?.message || "Gagal menyiapkan upload gambar")
+      }
+
+      const uploadRes = await fetch(json.data.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
+      })
+      if (!uploadRes.ok) throw new Error("Gagal mengunggah gambar ke server")
+
+      handleChange("gambar_url", json.data.publicUrl)
+      toast.success("Gambar soal berhasil diunggah")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengunggah gambar")
+    } finally {
+      setIsUploadingImage(false)
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!validate()) return
@@ -169,6 +218,55 @@ export function BankSoalFormDialog({
               rows={4}
             />
             {errors.pertanyaan && <p className="text-xs text-destructive">{errors.pertanyaan}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Gambar Soal (Opsional)</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                value={form.gambar_url ?? ""}
+                onChange={(e) => handleChange("gambar_url", e.target.value || null)}
+                placeholder="Tempel URL gambar (https://...) atau unggah file"
+                disabled={isUploadingImage}
+              />
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={handleImageUpload}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0 gap-1.5"
+                disabled={isUploadingImage}
+                onClick={() => imageInputRef.current?.click()}
+              >
+                {isUploadingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                <span>Unggah</span>
+              </Button>
+            </div>
+            {form.gambar_url && (
+              <div className="relative inline-block mt-2 rounded-lg border bg-muted/20 p-2">
+                <img
+                  src={form.gambar_url}
+                  alt="Preview gambar soal"
+                  className="max-h-40 rounded object-contain"
+                />
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                  onClick={() => handleChange("gambar_url", null)}
+                  aria-label="Hapus gambar"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )}
           </div>
 
           {form.tipe_soal === "Pilihan Ganda" && form.pilihan && (

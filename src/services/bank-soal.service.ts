@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@/generated/prisma/client"
 import type { BankSoalStatus, QuestionDifficulty, QuestionType } from "@/generated/prisma/enums"
 
 export type BankSoalCreateInput = {
@@ -9,6 +10,7 @@ export type BankSoalCreateInput = {
   kesulitan?: QuestionDifficulty
   status?: BankSoalStatus
   pembahasan?: string
+  lampiran?: { url: string } | null
   guru_id?: number
   options?: {
     teks: string
@@ -54,6 +56,7 @@ export const bankSoalService = {
         kesulitan: data.kesulitan ?? "SEDANG",
         status: data.status ?? "DRAFT",
         pembahasan: data.pembahasan,
+        lampiran: data.lampiran ? data.lampiran : data.lampiran === null ? Prisma.DbNull : undefined,
         guru_id: data.guru_id,
         options: data.options ? {
           create: data.options,
@@ -83,6 +86,7 @@ export const bankSoalService = {
           kesulitan: data.kesulitan,
           status: data.status,
           pembahasan: data.pembahasan,
+          lampiran: data.lampiran !== undefined ? (data.lampiran ? data.lampiran : Prisma.DbNull) : undefined,
           guru_id: data.guru_id,
           options: data.options ? {
             create: data.options,

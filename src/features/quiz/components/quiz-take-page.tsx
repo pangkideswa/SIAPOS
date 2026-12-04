@@ -741,6 +741,16 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                   </Button>
                 </div>
 
+                {currentSoal.lampiran && typeof currentSoal.lampiran === "object" && (currentSoal.lampiran as any).url && (
+                  <div className="rounded-lg overflow-hidden border bg-muted/20 p-2 flex justify-center">
+                    <img
+                      src={(currentSoal.lampiran as any).url}
+                      alt="Gambar Soal"
+                      className="max-h-72 object-contain rounded"
+                    />
+                  </div>
+                )}
+
                 <div className="text-base leading-relaxed whitespace-pre-wrap">{currentSoal.pertanyaan}</div>
 
                 {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (

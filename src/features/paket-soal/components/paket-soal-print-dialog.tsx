@@ -215,8 +215,17 @@ export function PaketSoalPrintDialog({
                         <span className="font-bold text-sm shrink-0 w-6 text-right">
                           {idx + 1}.
                         </span>
-                        <div className="flex-1 text-sm font-medium whitespace-pre-wrap leading-relaxed">
-                          {soal?.pertanyaan}
+                        <div className="flex-1 space-y-2">
+                          {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+                            <img
+                              src={(soal.lampiran as any).url}
+                              alt={`Gambar soal ${idx + 1}`}
+                              className="max-h-56 rounded border object-contain"
+                            />
+                          )}
+                          <div className="text-sm font-medium whitespace-pre-wrap leading-relaxed">
+                            {soal?.pertanyaan}
+                          </div>
                         </div>
                       </div>
                       {includeKey && (

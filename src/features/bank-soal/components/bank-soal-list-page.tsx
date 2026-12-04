@@ -71,6 +71,7 @@ export function BankSoalListPage() {
           kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
+          gambar_url: (d.lampiran as { url?: string } | null)?.url ?? null,
         }))
         setData(mapped)
       }
@@ -192,6 +193,7 @@ export function BankSoalListPage() {
         tipe_soal: formData.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
         kesulitan: formData.kesulitan === "Mudah" ? "MUDAH" : formData.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
         status: formData.status === "Aktif" ? "PUBLISH" : "DRAFT",
+        lampiran: formData.gambar_url?.trim() ? { url: formData.gambar_url.trim() } : null,
       }
 
       if (editingItem) {
