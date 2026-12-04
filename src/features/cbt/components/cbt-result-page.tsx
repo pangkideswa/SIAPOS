@@ -151,7 +151,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
               )}
 
               {/* Score Card */}
-              <Card className="overflow-hidden border-primary/20 bg-gradient-to-r from-primary/5 via-background to-background">
+              <Card className="overflow-hidden border-primary/20 bg-card">
                 <CardContent className="p-6">
                   <div className="flex flex-col sm:flex-row items-center gap-6">
                     <div className="flex items-center justify-center w-24 h-24 rounded-full bg-primary/10 shrink-0">
@@ -162,7 +162,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                         {hasPendingEssay ? "Nilai Sementara Ujian" : "Nilai Akhir Definitif"}
                       </p>
                       <div className="flex items-baseline gap-2 justify-center sm:justify-start">
-                        <span className="text-5xl font-black text-primary">{totalNilai}</span>
+                        <span className="text-5xl font-bold text-primary">{totalNilai}</span>
                         <span className="text-sm font-semibold text-muted-foreground">/ 100</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 pt-1 justify-center sm:justify-start">

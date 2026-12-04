@@ -731,7 +731,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
               value={inputToken}
               onChange={(e) => setInputToken(e.target.value.toUpperCase())}
               placeholder="CONTOH: B7K9LP"
-              className="w-full max-w-xs mx-auto text-center font-mono text-2xl font-black tracking-widest px-4 py-2.5 rounded-lg border-2 border-primary/40 focus:border-primary bg-background uppercase outline-none shadow-xs"
+              className="w-full max-w-xs mx-auto text-center font-mono text-2xl font-bold tracking-wider px-4 py-2.5 rounded-lg border-2 border-primary/40 focus:border-primary bg-background uppercase outline-none shadow-xs"
             />
           </div>
         )}
@@ -773,7 +773,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         {exam.tampilkan_nilai ? (
           <div className="rounded-lg border p-6 max-w-sm mx-auto bg-card space-y-2">
             <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Nilai Akhir Anda</p>
-            <p className="text-5xl font-extrabold text-primary">{Math.round(nilai)}</p>
+            <p className="text-5xl font-bold text-primary">{Math.round(nilai)}</p>
             <div className="pt-2">
               <Badge className={lulus ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
                 {lulus ? "Lulus (Di atas KKM)" : `Belum Lulus (KKM: ${exam.kkm ?? 75})`}
@@ -809,7 +809,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       <div className="flex h-[calc(100vh-4rem)] select-none">
         {/* Sidebar - Soal Navigation (Desktop) & Overlay (Mobile) */}
         <div
-          className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-all lg:hidden ${
+          className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-opacity lg:hidden ${
             isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
           }`}
           onClick={() => setIsMobileMenuOpen(false)}
@@ -848,7 +848,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                       setCurrentIndex(idx)
                       setIsMobileMenuOpen(false)
                     }}
-                    className={`w-full aspect-square rounded-lg text-xs font-bold transition-all flex items-center justify-center relative ${
+                    className={`w-full aspect-square rounded-lg text-xs font-bold transition-colors flex items-center justify-center relative ${
                       isCurrent
                         ? "bg-primary text-white ring-2 ring-primary ring-offset-2"
                         : status === "dijawab"
@@ -1029,7 +1029,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                         <button
                           key={opt.id}
                           onClick={() => handleAnswer(String(opt.id))}
-                          className={`w-full flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 text-left transition-all ${
+                          className={`w-full flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 text-left transition-colors ${
                             isSelected
                               ? "border-primary bg-primary/5 text-foreground shadow-xs"
                               : "border-border hover:border-primary/40 hover:bg-muted/30 text-muted-foreground"
@@ -1179,7 +1179,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
             </p>
             <div className="flex justify-between items-center bg-destructive/10 border border-destructive/20 p-3 rounded-lg">
               <span className="text-xs font-semibold text-destructive">Total Pelanggaran Anda:</span>
-              <span className="text-lg font-extrabold text-destructive">{violationCount} / 3</span>
+              <span className="text-lg font-bold text-destructive">{violationCount} / 3</span>
             </div>
           </div>
 

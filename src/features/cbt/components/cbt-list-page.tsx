@@ -239,7 +239,7 @@ export function CBTListPage() {
         if (item.token) {
           return (
             <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-              <Badge variant="outline" className="font-mono text-xs font-black tracking-widest bg-primary/10 text-primary border-primary/30 px-2 py-0.5">
+              <Badge variant="outline" className="font-mono text-xs font-bold tracking-wider bg-primary/10 text-primary border-primary/30 px-2 py-0.5">
                 <KeyRound className="mr-1 h-3 w-3" />
                 {item.token}
               </Badge>

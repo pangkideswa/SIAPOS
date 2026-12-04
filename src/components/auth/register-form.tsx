@@ -175,7 +175,7 @@ export function RegisterForm() {
                     type="button"
                     onClick={() => setValue("role", role.value, { shouldValidate: true })}
                     className={cn(
-                      "relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all duration-200",
+                      "relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-colors duration-150",
                       isActive
                         ? role.activeColor
                         : "border-border hover:border-muted-foreground/30 bg-card"

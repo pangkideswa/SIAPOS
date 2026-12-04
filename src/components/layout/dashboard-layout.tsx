@@ -1,6 +1,9 @@
 "use client"
 
 import { useAuth } from "@/contexts/auth-context"
+import Link from "next/link"
+import { ArrowUp } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Sidebar } from "./sidebar"
 import { TopBar } from "./top-bar"
 import { motion } from "framer-motion"
@@ -144,14 +147,31 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </motion.div>
           </div>
           
-          <footer className="mt-8 pt-6 border-t border-border/60 shrink-0">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground text-center sm:text-left">
-              <p className="font-medium">
-                &copy; {new Date().getFullYear()} <strong>SIAPOS v2.0</strong> — Sistem Integrasi Akademik dan Pembelajaran Online Sekolah.
+          <footer className="mt-8 pt-6 border-t border-border/70 shrink-0">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+              <p className="text-center sm:text-left leading-relaxed">
+                &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi | Created by{" "}
+                <Link
+                  href="https://github.com/pangkideswa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold hover:underline"
+                >
+                  PD-Dev
+                </Link>
+                .
               </p>
-              <p className="text-[11px] text-muted-foreground/80">
-                Hak Cipta Dilindungi
-              </p>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="text-xs font-semibold gap-1.5 rounded-xl border-border/80 hover:bg-muted shrink-0 shadow-xs"
+              >
+                <span>Kembali ke Atas</span>
+                <ArrowUp className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </footer>
         </main>

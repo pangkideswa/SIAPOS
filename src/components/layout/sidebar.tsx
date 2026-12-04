@@ -168,24 +168,15 @@ function SidebarContent({
     <>
       {/* Brand Header */}
       <div className="flex items-center gap-3 px-4 h-16 border-b border-border/80 shrink-0">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-card border border-primary/20 shadow-md shadow-primary/10 overflow-hidden p-1 shrink-0 transition-transform group-hover:scale-105 active:scale-95">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-card border border-primary/20 overflow-hidden p-1 shrink-0">
             <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
           </div>
           {!collapsed && (
             <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-base tracking-tight leading-none text-foreground truncate">
-                  {settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                  </span>
-                  v2.0
-                </span>
-              </div>
+              <span className="font-bold text-base tracking-tight leading-none text-foreground truncate">
+                {settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}
+              </span>
               <span className="text-[10px] text-muted-foreground font-medium mt-0.5 truncate">
                 {roleLabel}
               </span>
@@ -201,7 +192,7 @@ function SidebarContent({
             if (collapsed) return null
             return (
               <div key={entry.label} className="px-3 pt-3.5 pb-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground/70">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
                   {entry.label}
                 </span>
               </div>
@@ -218,22 +209,19 @@ function SidebarContent({
               onClick={handleNavigate}
               title={collapsed ? entry.label : undefined}
               className={cn(
-                "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 select-none active:scale-[0.98]",
+                "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 select-none active:scale-[0.98]",
                 isActive
-                  ? "bg-primary text-white shadow-md shadow-primary/25 font-bold"
+                  ? "bg-primary text-white font-semibold"
                   : "text-muted-foreground hover:bg-muted/80 hover:text-foreground active:bg-primary/10 active:text-primary"
               )}
             >
               <entry.icon
                 className={cn(
-                  "h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-transform group-hover:scale-110",
+                  "h-4 w-4 sm:h-5 sm:w-5 shrink-0",
                   isActive ? "text-white" : "text-muted-foreground group-hover:text-foreground"
                 )}
               />
               {!collapsed && <span className="truncate">{entry.label}</span>}
-              {isActive && !collapsed && (
-                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-              )}
             </Link>
           )
         })}
@@ -243,7 +231,7 @@ function SidebarContent({
       {!collapsed && user && (
         <div className="p-3 border-t border-border/80 shrink-0">
           <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-card border border-border/80 shadow-sm">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-xs shrink-0 border border-primary/20">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs shrink-0 border border-primary/20">
               {user.name ? getInitials(user.name) : "?"}
             </div>
             <div className="flex flex-col min-w-0 flex-1">
@@ -262,7 +250,7 @@ function SidebarContent({
       {onToggleCollapse && (
         <button
           onClick={onToggleCollapse}
-          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-card border border-border shadow-md flex items-center justify-center hover:bg-muted active:scale-95 transition-all z-20"
+          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:bg-muted active:scale-[0.98] transition-colors z-20"
           aria-label={collapsed ? "Perluas menu" : "Ciutkan menu"}
         >
           {collapsed ? (
@@ -290,7 +278,7 @@ export function Sidebar({
       {/* Desktop Sticky Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col h-screen bg-card/85 dark:bg-card/90 backdrop-blur-xl border-r border-border/80 transition-all duration-300 sticky top-0 z-30",
+          "hidden md:flex flex-col h-screen bg-card border-r border-border transition-[width] duration-200 sticky top-0 z-30",
           collapsed ? "w-[68px]" : "w-64"
         )}
       >

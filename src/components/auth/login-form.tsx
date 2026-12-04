@@ -109,14 +109,11 @@ export function LoginForm() {
       <div className="lg:hidden mb-6 flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/80 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border/80 text-xs font-semibold text-foreground hover:bg-muted active:scale-[0.98] transition-colors shadow-xs"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Kembali ke Beranda</span>
         </Link>
-        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-          SIAPOS v2.0
-        </span>
       </div>
 
       {/* Brand & Greeting Header */}
@@ -125,28 +122,23 @@ export function LoginForm() {
           <motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-card border border-primary/20 shadow-md shadow-primary/10 overflow-hidden p-2 mb-3"
+            className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-card border border-primary/20 shadow-sm overflow-hidden p-2 mb-3"
           >
             <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
           </motion.div>
 
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-            Selamat Datang di <span className="text-primary">{settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}</span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Masuk ke <span className="text-primary">{settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}</span>
           </h1>
-
-          <p className="mt-2 text-xs sm:text-sm text-muted-foreground font-medium max-w-md mx-auto leading-relaxed">
-            <span className="inline-block">Sistem Integrasi Akademik</span>{" "}
-            <span className="inline-block">dan Pembelajaran Online Sekolah</span>
-          </p>
         </div>
 
         {/* Role Login Guide Pills */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
           <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-medium whitespace-nowrap">
-            👨‍🏫 <strong>Guru:</strong> NIP / Email
+            <strong>Guru:</strong> NIP / Email
           </span>
           <span className="px-2.5 py-1 rounded-full bg-orange/10 text-orange border border-orange/20 font-medium whitespace-nowrap">
-            🎓 <strong>Siswa:</strong> NISN
+            <strong>Siswa:</strong> NISN
           </span>
         </div>
       </div>
@@ -238,7 +230,7 @@ export function LoginForm() {
 
           <Button
             type="submit"
-            className="w-full h-11 text-sm font-bold bg-primary hover:bg-primary/90 active:bg-blue-700 active:scale-[0.98] transition-all rounded-xl shadow-md shadow-primary/20"
+            className="w-full h-11 text-sm font-semibold bg-primary hover:bg-primary/90 active:bg-blue-700 active:scale-[0.98] transition-colors rounded-xl"
             disabled={isSubmitting}
           >
             {isSubmitting ? (
@@ -267,7 +259,7 @@ export function LoginForm() {
           type="button"
           variant="outline"
           onClick={handleGoogleLogin}
-          className="w-full h-11 text-sm font-semibold gap-3 rounded-xl border-border/80 hover:bg-muted/60 active:scale-[0.98] transition-all"
+          className="w-full h-11 text-sm font-semibold gap-3 rounded-xl border-border/80 hover:bg-muted/60 active:scale-[0.98] transition-colors"
           disabled={googleErrorLoading}
         >
           {googleErrorLoading ? (

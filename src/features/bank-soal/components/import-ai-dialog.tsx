@@ -1,11 +1,24 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { 
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle 
+import { useState, useRef, useEffect } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Loader2, FileText, UploadCloud, X, CheckCircle2 } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Loader2, FileText, UploadCloud, X, CheckCircle2, Download } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -16,11 +29,23 @@ interface ImportAIDialogProps {
 }
 
 export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialogProps) {
-  const [isUploading, setIsUploading] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [mataPelajaran, setMataPelajaran] = useState("")
+  const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([])
   const [dragActive, setDragActive] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!open || subjects.length > 0) return
+    fetch("/api/subjects")
+      .then((r) => r.json())
+      .then((res) => {
+        const items = res?.data?.data ?? res?.data
+        if (Array.isArray(items)) setSubjects(items)
+      })
+      .catch(() => {})
+  }, [open, subjects.length])
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -36,67 +61,71 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
-    
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    if (e.dataTransfer.files?.[0]) {
       validateAndSetFile(e.dataTransfer.files[0])
     }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault()
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files?.[0]) {
       validateAndSetFile(e.target.files[0])
     }
   }
 
   const validateAndSetFile = (file: File) => {
-    // Only accept PDF and DOCX for now
     const validTypes = [
-      "application/pdf", 
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ]
-    if (!validTypes.includes(file.type) && !file.name.endsWith('.pdf') && !file.name.endsWith('.docx')) {
-      toast.error("Format file tidak didukung. Harap unggah PDF atau DOCX.")
+    const lower = file.name.toLowerCase()
+    if (!validTypes.includes(file.type) && !lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
+      toast.error("Format file tidak didukung. Gunakan PDF atau Word (.docx).")
       return
     }
-    
-    if (file.size > 10 * 1024 * 1024) { // 10MB limit
-      toast.error("Ukuran file terlalu besar. Maksimal 10MB.")
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Ukuran file maksimal 10MB.")
       return
     }
-    
     setSelectedFile(file)
   }
 
   const handleSubmit = async () => {
+    if (!mataPelajaran) {
+      toast.error("Pilih mata pelajaran terlebih dahulu.")
+      return
+    }
     if (!selectedFile) return
-    
-    setIsUploading(true)
+
+    setIsProcessing(true)
     try {
-      // Simulate file upload
-      await new Promise(r => setTimeout(r, 1000))
-      setIsUploading(false)
-      
-      // Simulate AI Processing
-      setIsProcessing(true)
-      await new Promise(r => setTimeout(r, 3500))
-      
-      toast.success("Dokumen berhasil di-parsing oleh AI. 25 soal ditambahkan!")
-      
-      // Clean up
+      const formData = new FormData()
+      formData.append("file", selectedFile)
+      formData.append("mata_pelajaran", mataPelajaran)
+
+      const response = await fetch("/api/exams/bank/import", {
+        method: "POST",
+        body: formData,
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result?.message || "Gagal mengimpor dokumen soal.")
+      }
+
+      toast.success(result?.message || "Soal berhasil diimpor ke Bank Soal.")
       setSelectedFile(null)
       onSuccess()
       onOpenChange(false)
     } catch (error) {
-      toast.error("Terjadi kesalahan saat memproses dokumen.")
+      toast.error(error instanceof Error ? error.message : "Terjadi kesalahan saat memproses dokumen.")
     } finally {
-      setIsUploading(false)
       setIsProcessing(false)
     }
   }
 
   const resetState = () => {
-    if (!isProcessing && !isUploading) {
+    if (!isProcessing) {
       setSelectedFile(null)
       onOpenChange(false)
     }
@@ -104,26 +133,60 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
 
   return (
     <Dialog open={open} onOpenChange={resetState}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100">
-              <FileText className="h-5 w-5 text-blue-600" />
-            </div>
-            <div>
-              <DialogTitle className="text-xl">Import Dokumen Soal</DialogTitle>
-              <DialogDescription>
-                Unggah PDF atau Word (DOCX). AI akan mengekstrak soal otomatis.
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogTitle className="text-xl flex items-center gap-2">
+            <FileText className="h-5 w-5 text-primary" />
+            Import Dokumen Soal
+          </DialogTitle>
+          <DialogDescription>
+            Unggah Word (.docx) sesuai template untuk impor instan, atau PDF / dokumen bebas untuk diekstrak AI.
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="py-4 space-y-4">
+        <div className="py-2 space-y-4">
+          {/* Template Download Box */}
+          <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-muted/40">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-foreground">Template Word SIAPOS (.docx)</p>
+              <p className="text-[11px] text-muted-foreground">
+                Format bernomor (`1.`, `A-D`, `Kunci: A`) agar terbaca instan & akurat.
+              </p>
+            </div>
+            <a href="/api/exams/bank/template" download="Template-Bank-Soal-SIAPOS.docx" className="shrink-0">
+              <Button type="button" variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Download className="h-3.5 w-3.5" />
+                Unduh Template
+              </Button>
+            </a>
+          </div>
+
+          {/* Mata Pelajaran */}
+          <div className="space-y-1.5">
+            <Label>Mata Pelajaran *</Label>
+            <Select
+              value={mataPelajaran}
+              onValueChange={(val) => setMataPelajaran(val || "")}
+              disabled={isProcessing}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Pilih mata pelajaran soal" />
+              </SelectTrigger>
+              <SelectContent>
+                {subjects.map((sub) => (
+                  <SelectItem key={sub.id} value={sub.name}>
+                    {sub.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Upload / Processing Area */}
           {!selectedFile && !isProcessing ? (
             <div
               className={cn(
-                "relative flex flex-col items-center justify-center p-8 mt-2 border-2 border-dashed rounded-xl transition-colors",
+                "relative flex flex-col items-center justify-center p-7 border-2 border-dashed rounded-xl transition-colors",
                 dragActive ? "border-primary bg-primary/5" : "border-muted-foreground/25 hover:bg-muted/50"
               )}
               onDragEnter={handleDrag}
@@ -138,66 +201,50 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
                 accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={handleChange}
               />
-              <div className="flex items-center justify-center w-12 h-12 mb-4 rounded-full bg-primary/10">
-                <UploadCloud className="w-6 h-6 text-primary" />
-              </div>
+              <UploadCloud className="w-8 h-8 text-primary mb-3" />
               <h3 className="text-sm font-semibold mb-1">Klik atau seret file ke sini</h3>
-              <p className="text-xs text-muted-foreground text-center max-w-[250px]">
-                Mendukung dokumen PDF dan DOCX (Maks. 10MB)
+              <p className="text-xs text-muted-foreground text-center max-w-[260px]">
+                Mendukung Word (.docx) dan PDF (Maks. 10MB)
               </p>
-              <Button 
-                variant="secondary" 
-                size="sm" 
-                className="mt-6"
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="mt-4"
                 onClick={() => inputRef.current?.click()}
               >
                 Pilih File
               </Button>
             </div>
           ) : isProcessing ? (
-            <div className="flex flex-col items-center justify-center py-10 space-y-4">
-              <div className="relative">
-                <div className="w-16 h-16 rounded-full border-4 border-muted flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-muted-foreground" />
-                </div>
-                <svg className="absolute inset-0 w-16 h-16 animate-spin" viewBox="0 0 100 100">
-                  <circle
-                    className="opacity-100 stroke-blue-600"
-                    strokeWidth="8"
-                    strokeDasharray="100"
-                    strokeDashoffset="25"
-                    strokeLinecap="round"
-                    fill="none"
-                    cx="50"
-                    cy="50"
-                    r="40"
-                  />
-                </svg>
-              </div>
+            <div className="flex flex-col items-center justify-center py-8 space-y-3 border rounded-xl bg-muted/20">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
               <div className="text-center">
-                <h3 className="text-sm font-semibold animate-pulse text-blue-600">AI Sedang Membaca Dokumen...</h3>
-                <p className="text-xs text-muted-foreground mt-1">Mengekstrak pertanyaan dan pilihan jawaban</p>
+                <h3 className="text-sm font-semibold text-foreground">Memproses Dokumen Soal...</h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Membaca soal, opsi jawaban, dan menyimpan ke Bank Soal
+                </p>
               </div>
             </div>
           ) : (
             <div className="flex items-center p-4 border rounded-xl bg-card">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50 shrink-0">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 shrink-0">
+                <FileText className="w-5 h-5 text-primary" />
               </div>
-              <div className="ml-4 flex-1 overflow-hidden">
+              <div className="ml-3 flex-1 overflow-hidden">
                 <p className="text-sm font-medium truncate">{selectedFile?.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {(selectedFile?.size || 0) / 1024 / 1024 < 1 
-                    ? Math.round((selectedFile?.size || 0) / 1024) + " KB" 
+                  {(selectedFile?.size || 0) / 1024 / 1024 < 1
+                    ? Math.round((selectedFile?.size || 0) / 1024) + " KB"
                     : ((selectedFile?.size || 0) / 1024 / 1024).toFixed(2) + " MB"}
                 </p>
               </div>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 className="text-muted-foreground hover:text-destructive shrink-0"
                 onClick={() => setSelectedFile(null)}
-                disabled={isUploading}
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -208,25 +255,16 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
         <DialogFooter className="pt-2">
           {!isProcessing && (
             <>
-              <Button variant="outline" onClick={resetState} disabled={isUploading}>
+              <Button type="button" variant="outline" onClick={resetState}>
                 Batal
               </Button>
-              <Button 
-                onClick={handleSubmit} 
-                disabled={!selectedFile || isUploading}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+              <Button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!selectedFile || !mataPelajaran}
               >
-                {isUploading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Mengunggah...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="mr-2 h-4 w-4" />
-                    Mulai Ekstrak
-                  </>
-                )}
+                <CheckCircle2 className="mr-2 h-4 w-4" />
+                Mulai Impor
               </Button>
             </>
           )}

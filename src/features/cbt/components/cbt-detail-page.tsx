@@ -558,7 +558,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
         const lulus = nilai >= (exam.kkm || 75)
         return (
           <div className="flex items-center gap-1.5">
-            <span className={`text-base font-extrabold ${lulus ? "text-green-600" : "text-destructive"}`}>
+            <span className={`text-base font-bold ${lulus ? "text-green-600" : "text-destructive"}`}>
               {nilai}
             </span>
           </div>
@@ -733,10 +733,10 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
       {/* Prominent Quick Token Bar */}
       <Card
-        className={`border-2 transition-all ${
+        className={`border-2 transition-colors ${
           examToken
-            ? "border-primary/40 bg-gradient-to-r from-primary/10 via-primary/5 to-background shadow-sm"
-            : "border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-background shadow-sm"
+            ? "border-primary/40 bg-primary/5 shadow-xs"
+            : "border-amber-500/40 bg-amber-500/5 shadow-xs"
         }`}
       >
         <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -754,7 +754,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                   Token Ujian CBT:
                 </span>
                 {examToken ? (
-                  <Badge className="bg-primary text-white font-mono text-base tracking-widest font-black px-3 py-0.5 shadow-sm">
+                  <Badge className="bg-primary text-white font-mono text-base tracking-wider font-bold px-3 py-0.5">
                     {examToken}
                   </Badge>
                 ) : (
@@ -917,7 +917,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
             <CardContent className="space-y-3">
               {examToken ? (
                 <div className="space-y-2 text-center">
-                  <div className="p-3 rounded-lg border-2 border-primary/40 bg-card font-mono text-3xl font-black tracking-widest text-primary select-all shadow-xs">
+                  <div className="p-3 rounded-lg border-2 border-primary/40 bg-card font-mono text-3xl font-bold tracking-wider text-primary select-all shadow-xs">
                     {examToken}
                   </div>
                   <div className="flex flex-wrap gap-1.5 justify-center">
@@ -1157,7 +1157,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                     <div className="text-right">
                       <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider block">Nilai Akhir</span>
                       <div className="flex items-baseline gap-1 justify-end">
-                        <span className="text-2xl sm:text-3xl font-black text-primary leading-none">
+                        <span className="text-2xl sm:text-3xl font-bold text-primary leading-none">
                           {gradingSummary.finalPct}
                         </span>
                         <span className="text-xs text-muted-foreground font-semibold">/ 100</span>
@@ -1220,7 +1220,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                 return (
                   <div
                     key={q.bank_soal_id}
-                    className={`rounded-xl border bg-card p-5 space-y-4 shadow-xs transition-all ${
+                    className={`rounded-xl border bg-card p-5 space-y-4 shadow-xs transition-colors ${
                       isEssay
                         ? "border-primary/20"
                         : isCorrect

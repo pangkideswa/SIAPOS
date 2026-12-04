@@ -242,38 +242,28 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* 1. HERO WELCOME BANNER (Atmospheric & Official System Acronym) */}
+      {/* 1. HERO WELCOME BANNER */}
       <motion.div
-        initial={{ opacity: 0, y: 15 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary/10 via-card to-blue-500/10 border border-border/80 p-6 sm:p-8 backdrop-blur-xl shadow-lg shadow-black/5"
+        transition={{ duration: 0.35 }}
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary/10 via-card to-blue-500/10 border border-border/80 p-6 sm:p-8 shadow-sm"
       >
-        <div className="absolute -top-16 -right-16 w-56 h-56 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
-
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                Pusat Kendali Administrator
-              </span>
-              <span className="px-3 py-1 rounded-full bg-card border border-border/80 text-xs font-bold text-foreground shadow-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-3 py-1 rounded-full bg-card border border-border text-xs font-semibold text-foreground">
                 T.A 2026/2027 • Semester Ganjil
               </span>
               <PengumumanBaruBadge role="admin" />
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground">
-              Halo, {user?.name ?? "Administrator"} 👋
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
+              Halo, {user?.name ?? "Administrator"}
             </h1>
 
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Selamat datang di pusat kendali <strong>SIAPOS</strong> — Sistem Integrasi Akademik dan Pembelajaran Online Sekolah. Pantau seluruh aktivitas KBM, data master pengguna, dan asesmen secara real-time.
+              Pusat kendali <strong>SIAPOS</strong> untuk memantau KBM, data pengguna, dan asesmen sekolah.
             </p>
           </div>
 
@@ -281,18 +271,17 @@ export function AdminDashboardPage() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
             <Link href="/guru/cbt" className="w-full sm:w-auto">
               <Button
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-bold h-11 px-5 rounded-2xl shadow-md shadow-primary/25 gap-2 active:scale-95 transition-all group"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-all group"
               >
-                <Monitor className="h-4 w-4 transition-transform group-hover:scale-110" />
+                <Monitor className="h-4 w-4 transition-transform group-hover:scale-105" />
                 <span>Ruang Ujian CBT</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Button>
             </Link>
 
             <Link href="/admin/users" className="w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto bg-card/80 border-border/80 font-bold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-95 transition-all"
+                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-all"
               >
                 <Users className="h-4 w-4 text-muted-foreground" />
                 <span>Kelola Pengguna</span>
@@ -307,39 +296,37 @@ export function AdminDashboardPage() {
         {stats.map((stat, idx) => (
           <motion.div
             key={stat.title}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.06, duration: 0.35 }}
+            transition={{ delay: idx * 0.05, duration: 0.3 }}
           >
             <Link
               href={stat.href}
               className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl group"
             >
               <Card className={cn(
-                "h-full rounded-3xl bg-card/85 dark:bg-card/90 border border-border/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 active:scale-[0.98] overflow-hidden relative",
+                "h-full rounded-3xl bg-card/90 border border-border/80 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 overflow-hidden relative",
                 stat.borderHover
               )}>
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
                 <CardContent className="p-4 flex flex-col justify-between h-full">
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs font-bold text-muted-foreground truncate">
+                    <span className="text-xs font-semibold text-muted-foreground truncate">
                       {stat.title}
                     </span>
                     <div className={cn(
-                      "p-2 rounded-xl transition-transform group-hover:scale-110 shadow-inner",
+                      "p-2 rounded-xl transition-transform group-hover:scale-105",
                       stat.bg,
                       stat.color
                     )}>
-                      <stat.icon className="h-4 w-4" />
+                      <stat.icon className="h-4 w-4 shrink-0" />
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-2xl sm:text-3xl font-black text-foreground tracking-tight group-hover:text-primary transition-colors">
+                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight group-hover:text-primary transition-colors">
                       {stat.value}
                     </div>
-                    <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium mt-1 truncate">
+                    <p className="text-[11px] text-muted-foreground font-medium mt-1 truncate">
                       {stat.subtext}
                     </p>
                   </div>
@@ -357,7 +344,7 @@ export function AdminDashboardPage() {
           <CardHeader className="pb-3 border-b border-border/60">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-primary/10 text-primary">
                     <Bell className="h-4 w-4" />
                   </div>
@@ -452,7 +439,7 @@ export function AdminDashboardPage() {
         {/* Status Akademik Sekolah (1/3 width) */}
         <Card className="lg:col-span-4 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
           <CardHeader className="pb-3 border-b border-border/60">
-            <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+            <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
               <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600">
                 <School className="h-4 w-4" />
               </div>
@@ -468,7 +455,7 @@ export function AdminDashboardPage() {
                 <p className="text-[11px] text-muted-foreground font-medium">
                   Tahun Ajaran Aktif
                 </p>
-                <p className="text-sm font-black text-foreground">2026/2027</p>
+                <p className="text-sm font-semibold text-foreground">2026/2027</p>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[11px] font-bold">
                 Aktif
@@ -480,7 +467,7 @@ export function AdminDashboardPage() {
                 <p className="text-[11px] text-muted-foreground font-medium">
                   Semester Berjalan
                 </p>
-                <p className="text-sm font-black text-foreground">Ganjil</p>
+                <p className="text-sm font-semibold text-foreground">Ganjil</p>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold">
                 Aktif
@@ -511,7 +498,7 @@ export function AdminDashboardPage() {
           <CardHeader className="pb-3 border-b border-border/60">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
                     <Megaphone className="h-4 w-4" />
                   </div>
@@ -572,7 +559,7 @@ export function AdminDashboardPage() {
         {/* Quick Action Navigation (1/3 width) */}
         <Card className="lg:col-span-4 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
           <CardHeader className="pb-3 border-b border-border/60">
-            <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+            <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
               <div className="p-2 rounded-xl bg-orange/10 text-orange">
                 <ClipboardList className="h-4 w-4" />
               </div>
@@ -585,9 +572,9 @@ export function AdminDashboardPage() {
           <CardContent className="pt-3 space-y-2">
             {quickActions.map((action) => (
               <Link key={action.label} href={action.href} className="block group">
-                <div className="flex items-center justify-between p-3 rounded-2xl border border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 active:scale-[0.98] transition-all">
+                <div className="flex items-center justify-between p-3 rounded-2xl border border-border bg-card hover:bg-muted/40 hover:border-primary/40 active:scale-[0.98] transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className={cn("p-2 rounded-xl border shadow-inner transition-transform group-hover:scale-110", action.color)}>
+                    <div className={cn("p-2 rounded-xl border", action.color)}>
                       <action.icon className="h-4 w-4" />
                     </div>
                     <div>
@@ -599,7 +586,7 @@ export function AdminDashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0" />
                 </div>
               </Link>
             ))}

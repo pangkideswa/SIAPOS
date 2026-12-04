@@ -218,39 +218,29 @@ export function GuruDashboardPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* 1. HERO WELCOME BANNER (Atmospheric & Quick Actions) */}
+      {/* 1. HERO WELCOME BANNER */}
       <motion.div
-        initial={{ opacity: 0, y: 15 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-500/10 via-card to-primary/10 border border-border/80 p-6 sm:p-8 backdrop-blur-xl shadow-lg shadow-black/5"
+        transition={{ duration: 0.35 }}
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-500/10 via-card to-primary/10 border border-border/80 p-6 sm:p-8 shadow-sm"
       >
-        <div className="absolute -top-16 -right-16 w-56 h-56 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
-
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 text-xs font-bold">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                Guru Pengajar
-              </span>
-              <span className="px-3 py-1 rounded-full bg-card border border-border/80 text-xs font-bold text-foreground shadow-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-3 py-1 rounded-full bg-card border border-border text-xs font-semibold text-foreground">
                 {kelasMengajar.length} Kelas Aktif
               </span>
               <PengumumanBaruBadge role="guru" />
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground">
-              Halo, {guruName} 👋
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
+              Halo, {guruName}
             </h1>
 
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Selamat datang di portal pendidik <strong>SIAPOS</strong>. Hari ini adalah{" "}
-              <span className="text-foreground font-semibold">{getTodayIndonesian()}</span>. Kelola kegiatan belajar mengajar, bank soal, dan evaluasi siswa secara efisien.
+              Portal pendidik <strong>SIAPOS</strong>. Hari ini{" "}
+              <span className="text-foreground font-semibold">{getTodayIndonesian()}</span>.
             </p>
           </div>
 
@@ -258,18 +248,17 @@ export function GuruDashboardPage() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
             <Link href="/guru/cbt" className="w-full sm:w-auto">
               <Button
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-bold h-11 px-5 rounded-2xl shadow-md shadow-primary/25 gap-2 active:scale-95 transition-all group"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-all group"
               >
-                <Monitor className="h-4 w-4 transition-transform group-hover:scale-110" />
+                <Monitor className="h-4 w-4 transition-transform group-hover:scale-105" />
                 <span>Ruang Ujian CBT</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Button>
             </Link>
 
             <Link href="/guru/jadwal-pelajaran" className="w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto bg-card/80 border-border/80 font-bold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-95 transition-all"
+                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-all"
               >
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span>Jadwal Pelajaran</span>
@@ -279,41 +268,39 @@ export function GuruDashboardPage() {
         </div>
       </motion.div>
 
-      {/* 2. STATS CARDS (Modern Glassmorphic with Hover Effects) */}
+      {/* 2. STATS CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
         {stats.map((stat, idx) => (
           <motion.div
             key={stat.title}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.08, duration: 0.35 }}
+            transition={{ delay: idx * 0.06, duration: 0.3 }}
           >
             <Link
               href={stat.href}
               className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl group"
             >
               <Card className={cn(
-                "h-full rounded-3xl bg-card/85 dark:bg-card/90 border border-border/80 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 active:scale-[0.98] overflow-hidden relative",
+                "h-full rounded-3xl bg-card/90 border border-border/80 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 overflow-hidden relative",
                 stat.borderHover
               )}>
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
                 <CardContent className="p-4 sm:p-5 flex flex-col justify-between h-full">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-muted-foreground truncate">
+                    <span className="text-xs font-semibold text-muted-foreground truncate">
                       {stat.title}
                     </span>
                     <div className={cn(
-                      "p-2.5 rounded-2xl transition-transform group-hover:scale-110 shadow-inner",
+                      "p-2.5 rounded-2xl transition-transform group-hover:scale-105",
                       stat.bg,
                       stat.color
                     )}>
-                      <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <stat.icon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-2xl sm:text-3xl font-black text-foreground tracking-tight group-hover:text-primary transition-colors">
+                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight group-hover:text-primary transition-colors">
                       {stat.value}
                     </div>
                     <p className="text-[11px] text-muted-foreground font-medium mt-1 truncate">
@@ -334,7 +321,7 @@ export function GuruDashboardPage() {
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-primary/10 text-primary">
                     <Calendar className="h-4 w-4" />
                   </div>
@@ -398,7 +385,7 @@ export function GuruDashboardPage() {
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-orange/10 text-orange">
                     <Send className="h-4 w-4" />
                   </div>
@@ -457,7 +444,7 @@ export function GuruDashboardPage() {
         <CardHeader className="pb-4 border-b border-border/60">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+              <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
                   <Award className="h-4 w-4" />
                 </div>
@@ -559,7 +546,7 @@ export function GuruDashboardPage() {
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-primary/10 text-primary">
                     <GraduationCap className="h-4 w-4" />
                   </div>
@@ -616,7 +603,7 @@ export function GuruDashboardPage() {
           <CardHeader className="pb-3 border-b border-border/60">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
                   <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
                     <Megaphone className="h-4 w-4" />
                   </div>

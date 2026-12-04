@@ -108,7 +108,7 @@ export function SiswaQuizListPage() {
               Ujian Harian & Tes Kemampuan
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Quiz & Asesmen Harian
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">

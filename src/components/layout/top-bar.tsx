@@ -177,7 +177,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
             size="icon-sm"
             onClick={onMenuClick}
             aria-label="Buka menu navigasi"
-            className="-ml-1 rounded-xl hover:bg-muted active:scale-95 transition-all"
+            className="-ml-1 rounded-xl hover:bg-muted active:scale-[0.98] transition-colors"
           >
             <Menu className="h-5 w-5 text-muted-foreground" />
           </Button>
@@ -187,11 +187,8 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
           </div>
           
           {/* Mobile Clock */}
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground px-2.5 py-1 rounded-full bg-card border border-border/80 shadow-sm whitespace-nowrap ml-1 overflow-hidden max-w-[170px] sm:max-w-none">
-            <span className="relative flex h-1.5 w-1.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-            </span>
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground px-2.5 py-1 rounded-full bg-card border border-border whitespace-nowrap ml-1 overflow-hidden max-w-[170px] sm:max-w-none">
+            <Clock className="h-3 w-3 text-primary shrink-0" />
             <span className="truncate font-semibold">
               <span className="hidden sm:inline">{dateLabel}, </span>
               <span className="sm:hidden">{shortDateLabel}, </span>
@@ -202,7 +199,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
 
         {/* Desktop Breadcrumb/Title */}
         <div className="hidden md:flex items-center gap-2">
-          <h1 className="text-base sm:text-lg font-black tracking-tight text-foreground">
+          <h1 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
             {pageTitle}
           </h1>
         </div>
@@ -210,12 +207,8 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
 
       {/* Right Controls: Desktop Clock, Search, Theme, Notifications, Role Badge, Avatar */}
       <div className="flex items-center gap-2 sm:gap-2.5">
-        {/* Live School Clock with Pulse Indicator */}
-        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full bg-card/80 border border-border/80 shadow-sm backdrop-blur-md">
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
+        {/* School Clock */}
+        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full bg-card border border-border">
           <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
           <span>
             {dateLabel}, {timeLabel} WIB
@@ -239,7 +232,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
               variant="ghost"
               size="icon-sm"
               onClick={() => setSearchOpen(true)}
-              className="rounded-xl hover:bg-muted/80 active:scale-95 transition-all text-muted-foreground hover:text-foreground"
+              className="rounded-xl hover:bg-muted/80 active:scale-[0.98] transition-colors text-muted-foreground hover:text-foreground"
               aria-label="Cari"
             >
               <Search className="h-4 w-4" />
@@ -263,8 +256,8 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
           <DropdownMenuTrigger
             render={
               <button className="focus:outline-none rounded-full transition-transform active:scale-95">
-                <Avatar className="h-8 w-8 ring-2 ring-primary/20 hover:ring-primary/40 transition-all cursor-pointer shadow-xs">
-                  <AvatarFallback className="bg-primary/10 text-primary font-black text-xs">
+                <Avatar className="h-8 w-8 ring-2 ring-primary/20 hover:ring-primary/40 transition-colors cursor-pointer">
+                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
                     {user?.name ? getInitials(user.name) : "?"}
                   </AvatarFallback>
                 </Avatar>
@@ -280,7 +273,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
                     {user?.email}
                   </p>
                   <span className={cn(
-                    "inline-block mt-2 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border",
+                    "inline-block mt-2 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border",
                     getRoleBadgeStyle(userRole)
                   )}>
                     {getRoleLabel(userRole)}

@@ -526,7 +526,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 text-xs font-bold mb-2">
               Ujian Harian & Tes Kemampuan
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">{quiz.judul}</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{quiz.judul}</h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-md mx-auto">
               Asesmen formatif untuk menguji pemahaman materi harian dan mengasah kompetensi mandiri siswa.
             </p>
@@ -536,11 +536,11 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs">
             <p className="text-xs text-muted-foreground font-semibold">Total Soal</p>
-            <p className="text-2xl font-black text-foreground mt-0.5">{soalList.length}</p>
+            <p className="text-2xl font-bold text-foreground mt-0.5">{soalList.length}</p>
           </div>
           <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs">
             <p className="text-xs text-muted-foreground font-semibold">Durasi Kuis</p>
-            <p className="text-2xl font-black text-foreground mt-0.5">{quiz.durasi_menit || 60} Menit</p>
+            <p className="text-2xl font-bold text-foreground mt-0.5">{quiz.durasi_menit || 60} Menit</p>
           </div>
         </div>
 
@@ -635,7 +635,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     <>
       <div className="flex h-[calc(100vh-4rem)]">
         {/* Sidebar - Soal Navigation (Desktop) & Overlay (Mobile) */}
-        <div className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-all lg:hidden ${isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`} onClick={() => setIsMobileMenuOpen(false)} />
+        <div className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-opacity lg:hidden ${isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`} onClick={() => setIsMobileMenuOpen(false)} />
         <div className={`fixed inset-y-0 left-0 z-50 w-72 bg-card border-r shadow-lg transform transition-transform duration-300 lg:static lg:transform-none lg:flex lg:flex-col lg:bg-muted/30 ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
           <div className="p-4 border-b flex items-center justify-between">
             <div className="space-y-1">
@@ -662,7 +662,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                   <button
                     key={soal.id}
                     onClick={() => { setCurrentIndex(idx); setIsMobileMenuOpen(false); }}
-                    className={`w-full aspect-square rounded-lg text-xs font-bold transition-all flex items-center justify-center ${
+                    className={`w-full aspect-square rounded-lg text-xs font-bold transition-colors flex items-center justify-center ${
                       isCurrent
                         ? "bg-primary text-white ring-2 ring-primary/30"
                         : status === "dijawab"
@@ -752,7 +752,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                         <button
                           key={opt.id}
                           onClick={() => handleAnswer(String(opt.id))}
-                          className={`w-full flex items-start gap-3 p-4 rounded-lg border-2 text-left transition-all ${
+                          className={`w-full flex items-start gap-3 p-4 rounded-lg border-2 text-left transition-colors ${
                             isSelected
                               ? "border-primary bg-primary/5"
                               : "border-border hover:border-primary/30 hover:bg-muted/30"
