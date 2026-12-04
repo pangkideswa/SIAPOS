@@ -56,7 +56,7 @@ export function PaketSoalFormDialog({
         const [resTeachers, resSubjects, resBank, resUser] = await Promise.all([
           fetch("/api/teachers"),
           fetch("/api/subjects"),
-          fetch("/api/exams/bank?scope=all"),
+          fetch("/api/exams/bank"),
           fetch("/api/auth/profile")
         ])
         
@@ -424,9 +424,9 @@ export function PaketSoalFormDialog({
                 {errors.soal_ids && <p className="text-xs text-destructive font-medium">{errors.soal_ids}</p>}
 
                 {/* Question Filter Bar */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className={isSuperAdminOrAdmin ? "grid grid-cols-1 sm:grid-cols-3 gap-2.5" : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"}>
                   <Input
-                    placeholder="Cari pertanyaan, kode, atau guru..."
+                    placeholder={isSuperAdminOrAdmin ? "Cari pertanyaan, kode, atau guru..." : "Cari pertanyaan atau kode soal..."}
                     value={soalSearch}
                     onChange={(e) => setSoalSearch(e.target.value)}
                     className="h-9 text-xs"
@@ -442,17 +442,19 @@ export function PaketSoalFormDialog({
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={guruFilter} onValueChange={(v) => v && setGuruFilter(v)}>
-                    <SelectTrigger className="h-9 text-xs">
-                      <SelectValue placeholder="Semua Guru Pembuat" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="semua">Semua Guru Pembuat ({guruOptions.length})</SelectItem>
-                      {guruOptions.map((g) => (
-                        <SelectItem key={g} value={g}>{g}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {isSuperAdminOrAdmin && (
+                    <Select value={guruFilter} onValueChange={(v) => v && setGuruFilter(v)}>
+                      <SelectTrigger className="h-9 text-xs">
+                        <SelectValue placeholder="Semua Guru Pembuat" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="semua">Semua Guru Pembuat ({guruOptions.length})</SelectItem>
+                        {guruOptions.map((g) => (
+                          <SelectItem key={g} value={g}>{g}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
 
                 {/* Question Selection & Weight Table */}
