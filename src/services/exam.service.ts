@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
-import type { Prisma } from "@/generated/prisma/client"
 
 export type ExamCreateInput = {
   judul: string
@@ -30,6 +29,42 @@ function generateExamToken(): string {
     token += chars.charAt(Math.floor(Math.random() * chars.length))
   }
   return token
+}
+
+function extractGradeLevel(kelasText: string): "X" | "XI" | "XII" | null {
+  const normalized = kelasText.trim().toLowerCase()
+  if (/\b(xii|12)\b/.test(normalized)) return "XII"
+  if (/\b(xi|11)\b/.test(normalized)) return "XI"
+  if (/\b(x|10)\b/.test(normalized)) return "X"
+  return null
+}
+
+function doesExamMatchStudentClass(
+  examKelas: string | null | undefined,
+  teachingClassKelas: string | null | undefined,
+  studentKelas: string
+): boolean {
+  const rawTarget = (examKelas || teachingClassKelas || "").trim()
+  if (!rawTarget) return true
+
+  const target = rawTarget.toLowerCase().replace(/\s+/g, " ")
+  if (["semua kelas", "semua", "all", "umum"].includes(target)) {
+    return true
+  }
+
+  const student = (studentKelas || "").trim().toLowerCase().replace(/\s+/g, " ")
+  if (!student) return false
+
+  if (target === student) return true
+
+  // Allow general grade-level targets (e.g. "Kelas XII", "XII", "12") to match any stream in that grade
+  if (/^(kelas\s+)?(xii|12|xi|11|x|10)$/.test(target)) {
+    const targetGrade = extractGradeLevel(target)
+    const studentGrade = extractGradeLevel(student)
+    return !!targetGrade && targetGrade === studentGrade
+  }
+
+  return false
 }
 
 export const examService = {
@@ -65,37 +100,7 @@ export const examService = {
   },
 
   async getForStudent(kelas: string, tipe?: ExamType, studentId?: number) {
-    const cleanKelas = (kelas || "").trim()
-
-    // Determine grade token (e.g. "XII RPL 1" -> "XII", "X TKJ 2" -> "X")
-    const gradeMatches: string[] = []
-    if (/\b(xii|12)\b/i.test(cleanKelas)) gradeMatches.push("XII", "12", "Kelas XII", "Kelas 12")
-    if (/\b(xi|11)\b/i.test(cleanKelas)) gradeMatches.push("XI", "11", "Kelas XI", "Kelas 11")
-    if (/\b(x|10)\b/i.test(cleanKelas)) gradeMatches.push("X", "10", "Kelas X", "Kelas 10")
-
-    const orClassConditions: Prisma.ExamWhereInput[] = [
-      { kelas: null },
-      { kelas: "" },
-      { kelas: { in: ["Semua Kelas", "Semua", "semua kelas", "semua", "ALL", "all", "UMUM", "Umum"] } },
-      { teaching_class_id: null },
-    ]
-
-    if (cleanKelas) {
-      orClassConditions.push(
-        { kelas: { equals: cleanKelas, mode: "insensitive" } },
-        { kelas: { contains: cleanKelas, mode: "insensitive" } },
-        { teaching_class: { kelas: { contains: cleanKelas, mode: "insensitive" } } },
-        { teaching_class: { kelas: { equals: cleanKelas, mode: "insensitive" } } }
-      )
-      for (const gm of gradeMatches) {
-        orClassConditions.push(
-          { kelas: { contains: gm, mode: "insensitive" } },
-          { teaching_class: { kelas: { contains: gm, mode: "insensitive" } } }
-        )
-      }
-    }
-
-    return await prisma.exam.findMany({
+    const exams = await prisma.exam.findMany({
       where: {
         AND: [
           {
@@ -105,7 +110,6 @@ export const examService = {
               ...(tipe === "QUIZ" ? [{ status: "DRAFT" as const }] : []),
             ],
           },
-          ...(orClassConditions.length > 0 ? [{ OR: orClassConditions }] : []),
           ...(tipe ? [{ tipe }] : []),
         ],
       },
@@ -122,6 +126,7 @@ export const examService = {
         },
         teaching_class: {
           select: {
+            kelas: true,
             guru_nama: true,
             mata_pelajaran: true,
             teacher: {
@@ -145,6 +150,10 @@ export const examService = {
       },
       orderBy: { created_at: "desc" },
     })
+
+    return exams.filter((exam) =>
+      doesExamMatchStudentClass(exam.kelas, exam.teaching_class?.kelas, kelas)
+    )
   },
 
   async getById(id: number) {
@@ -233,12 +242,19 @@ export const examService = {
 
   // Participant endpoints
   async enrollStudent(examId: number, studentId: number) {
-    return await prisma.examParticipant.create({
-      data: {
+    return await prisma.examParticipant.upsert({
+      where: {
+        exam_id_student_id: {
+          exam_id: examId,
+          student_id: studentId,
+        },
+      },
+      update: {},
+      create: {
         exam_id: examId,
         student_id: studentId,
-        status: "BELUM_MULAI"
-      }
+        status: "BELUM_MULAI",
+      },
     })
   },
 

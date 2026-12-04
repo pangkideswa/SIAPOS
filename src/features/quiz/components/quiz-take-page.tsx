@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
 import type { QuizAnswer } from "../types/quiz"
-import { detectSplitScreen } from "@/lib/anti-cheat"
+import { detectSplitScreen, isFullscreenSupported } from "@/lib/anti-cheat"
 
 interface QuizTakePageProps {
   id: string
@@ -50,6 +50,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<QuizAnswer[]>([])
   const [timeLeft, setTimeLeft] = useState(0)
+  const lastViolationRef = useRef<number>(0)
   const [isStarted, setIsStarted] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isFinished, setIsFinished] = useState(false)
@@ -115,10 +116,14 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     }
   }, [isStarted, isFinished, isCurang])
 
-  // Track fullscreen state for student
+  // Track fullscreen state for student (bypassed gracefully on browsers without Fullscreen API such as iOS Safari)
   useEffect(() => {
     if (!isStarted || isFinished || isCurang) return
     const checkFs = () => {
+      if (!isFullscreenSupported()) {
+        setIsFullscreenActive(true)
+        return
+      }
       setIsFullscreenActive(!!document.fullscreenElement)
     }
     checkFs()
@@ -131,6 +136,11 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
   }, [isStarted, isFinished, isCurang])
 
   const handleReEnterFullscreen = () => {
+    if (!isFullscreenSupported()) {
+      setIsFullscreenActive(true)
+      setShowViolationDialog(false)
+      return
+    }
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen()
         .then(() => {
@@ -205,6 +215,12 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     if (!isStarted || isFinished || isCurang || !participant) return
 
     const triggerViolation = async (reason: string, instant = false) => {
+      const now = Date.now()
+      if (!instant && now - lastViolationRef.current < 1500) {
+        return
+      }
+      lastViolationRef.current = now
+
       try {
         const res = await fetch("/api/exams/submit", {
           method: "POST",
@@ -269,6 +285,12 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
       checkSplitInExam()
     }
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        triggerViolation("Berpindah tab atau meminimalkan browser")
+      }
+    }
+
     // Prevent copy, cut, context menu, and devtools shortcuts
     const handleContextMenu = (e: MouseEvent) => e.preventDefault()
     const handleCopy = (e: ClipboardEvent) => e.preventDefault()
@@ -285,6 +307,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     window.addEventListener("resize", handleResize)
     window.addEventListener("orientationchange", handleResize)
     document.addEventListener("fullscreenchange", handleFullscreenChange)
+    document.addEventListener("visibilitychange", handleVisibilityChange)
     window.addEventListener("contextmenu", handleContextMenu)
     window.addEventListener("copy", handleCopy)
     window.addEventListener("keydown", handleKeyDown)
@@ -296,6 +319,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
       window.removeEventListener("resize", handleResize)
       window.removeEventListener("orientationchange", handleResize)
       document.removeEventListener("fullscreenchange", handleFullscreenChange)
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
       window.removeEventListener("contextmenu", handleContextMenu)
       window.removeEventListener("copy", handleCopy)
       window.removeEventListener("keydown", handleKeyDown)

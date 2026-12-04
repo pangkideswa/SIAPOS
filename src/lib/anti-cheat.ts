@@ -10,6 +10,22 @@ export interface SplitScreenDetectionResult {
 }
 
 /**
+ * Checks whether the current browser supports the Fullscreen API (e.g., false on iPhone iOS Safari).
+ */
+export function isFullscreenSupported(): boolean {
+  if (typeof document === "undefined") return false
+  const doc = document as Document & { webkitFullscreenEnabled?: boolean }
+  const el = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void>
+  }
+  return Boolean(
+    (doc.fullscreenEnabled || doc.webkitFullscreenEnabled) &&
+      (typeof el.requestFullscreen === "function" ||
+        typeof el.webkitRequestFullscreen === "function")
+  )
+}
+
+/**
  * Checks whether the current device is a mobile phone or tablet.
  */
 export function isMobileOrTablet(): boolean {

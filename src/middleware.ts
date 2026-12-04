@@ -11,11 +11,11 @@ const rateLimitCache = new LRUCache<string, { count: number; expiresAt: number }
 
 function applyRateLimit(ip: string, pathname: string): boolean {
   const now = Date.now()
-  let limit = 100 // default max requests
+  let limit = 200 // default max requests per 10s (safe for shared school NAT IP)
   let windowMs = 10000 // 10 seconds
 
   if (pathname.startsWith("/api/auth")) {
-    limit = 10
+    limit = 150
     windowMs = 60000 // 1 min
   } else if (pathname.includes("/upload-url")) {
     limit = 20
