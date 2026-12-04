@@ -1,6 +1,6 @@
 export type TipeSoal = "Pilihan Ganda" | "Benar / Salah" | "Isian Singkat" | "Essay"
 export type KesulitanSoal = "Mudah" | "Sedang" | "Sulit"
-export type StatusBankSoal = "Draft" | "Aktif" | "Arsip"
+export type StatusBankSoal = "Draft" | "Aktif"
 
 export interface PilihanGanda {
   A: string

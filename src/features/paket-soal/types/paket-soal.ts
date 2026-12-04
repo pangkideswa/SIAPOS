@@ -1,4 +1,4 @@
-export type StatusPaketSoal = "Draft" | "Aktif" | "Arsip"
+export type StatusPaketSoal = "Draft" | "Aktif"
 
 export interface PaketSoal {
   id: number
