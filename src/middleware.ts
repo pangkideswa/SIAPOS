@@ -41,6 +41,7 @@ function applyRateLimit(ip: string, pathname: string, userId?: string): boolean 
 }
 
 const ROLE_ROUTES: { prefix: string; roles: UserRole[] }[] = [
+  { prefix: "/admin/tahun-akademik", roles: ["super_admin"] },
   { prefix: "/admin", roles: ["super_admin", "admin"] },
   { prefix: "/guru/hasil-ujian", roles: ["guru", "super_admin", "admin"] },
   { prefix: "/guru/quiz", roles: ["guru", "super_admin", "admin"] },

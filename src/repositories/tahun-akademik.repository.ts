@@ -1,4 +1,5 @@
 import "server-only"
+import { AppError, NotFoundError } from "@/lib/api-utils"
 import { prisma } from "@/lib/prisma"
 import type { TahunAkademik, Prisma } from "@/generated/prisma/client"
 
@@ -46,6 +47,38 @@ export const tahunAkademikRepository = {
   },
 
   async delete(id: number): Promise<void> {
-    await prisma.tahunAkademik.delete({ where: { id } })
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "tahun_akademik" WHERE id = ${id} FOR UPDATE`
+      const year = await tx.tahunAkademik.findUnique({
+        where: { id },
+        select: {
+          nama: true,
+          is_active: true,
+          _count: { select: { students: true, teaching_classes: true, schedules: true, nilais: true } },
+        },
+      })
+      if (!year) throw new NotFoundError("Tahun akademik tidak ditemukan.")
+      if (year.is_active) throw new AppError("Tahun akademik aktif tidak dapat dihapus.", 409)
+
+      if (Object.values(year._count).some(Boolean)) {
+        throw new AppError("Tahun akademik masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
+      }
+
+      const where = { tahun_ajaran: year.nama }
+      const select = { id: true }
+      const historicalReferences = await Promise.all([
+        tx.student.findFirst({ where, select }),
+        tx.teachingClass.findFirst({ where, select }),
+        tx.schedule.findFirst({ where, select }),
+        tx.nilai.findFirst({ where, select }),
+        tx.attendanceSession.findFirst({ where, select }),
+        tx.kalenderEvent.findFirst({ where, select }),
+      ])
+      if (historicalReferences.some(Boolean)) {
+        throw new AppError("Tahun akademik masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
+      }
+
+      await tx.tahunAkademik.delete({ where: { id } })
+    })
   },
 }

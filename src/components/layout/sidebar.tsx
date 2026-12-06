@@ -53,6 +53,8 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Kelas", href: "/admin/classes", icon: School, roles: ["super_admin", "admin"] },
   { type: "item", label: "Mata Pelajaran", href: "/admin/subjects", icon: BookMarked, roles: ["super_admin", "admin"] },
   
+  { type: "item", label: "Tahun Akademik", href: "/admin/tahun-akademik", icon: CalendarDays, roles: ["super_admin"] },
+
   { type: "label", label: "Akademik & KBM" },
   { type: "item", label: "Kalender Akademik", href: "/admin/kalender-akademik", icon: CalendarDays, roles: ["super_admin", "admin"] },
   { type: "item", label: "Jadwal Pelajaran", href: "/admin/jadwal-pelajaran", icon: Calendar, roles: ["super_admin", "admin"] },
@@ -95,6 +97,7 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Paket Soal", href: "/guru/paket-soal", icon: ClipboardList, roles: ["guru"] },
   { type: "item", label: "Quiz", href: "/guru/quiz", icon: FileQuestion, roles: ["guru"] },
   { type: "item", label: "CBT", href: "/guru/cbt", icon: Monitor, roles: ["guru"] },
+  { type: "item", label: "Hasil Ujian", href: "/guru/hasil-ujian", icon: ClipboardCheck, roles: ["guru"] },
 
   // --- SISWA ---
   { type: "label", label: "Utama" },

@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { tahunAkademikService } from "@/services/tahun-akademik.service"
-import { ok, apiError, notFound, parseWithSchema } from "@/lib/api-utils"
+import { ok, apiError, AppError, notFound, parseWithSchema } from "@/lib/api-utils"
 import { tahunAkademikSchema } from "@/lib/validations/tahun-akademik.schemas"
 import { requireRole } from "@/auth/guards"
 import type { TahunAkademikCreateInput } from "@/services/tahun-akademik.service"
@@ -26,7 +26,7 @@ export async function PUT(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireRole("super_admin", "admin")
+    await requireRole("super_admin")
     const { id } = await context.params
     const body = parseWithSchema(tahunAkademikSchema, await request.json())
     const tahunAkademik = await tahunAkademikService.update(
@@ -45,9 +45,11 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireRole("super_admin", "admin")
+    await requireRole("super_admin")
     const { id } = await context.params
-    await tahunAkademikService.remove(Number(id))
+    const yearId = Number(id)
+    if (!Number.isSafeInteger(yearId) || yearId <= 0) throw new AppError("ID tahun akademik tidak valid.", 400)
+    await tahunAkademikService.remove(yearId)
     return ok(true, "Tahun akademik berhasil dihapus")
   } catch (error) {
     return apiError(error)

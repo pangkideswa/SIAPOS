@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    await requireRole("super_admin", "admin")
+    await requireRole("super_admin")
     const body = parseWithSchema(tahunAkademikSchema, await request.json())
     const tahunAkademik = await tahunAkademikService.create(
       body as unknown as TahunAkademikCreateInput

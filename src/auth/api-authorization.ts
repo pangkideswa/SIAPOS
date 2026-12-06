@@ -80,6 +80,23 @@ export async function examWhereForTeacher(user: ApiUser) {
   ] }
 }
 
+export async function cbtResultsWhereForTeacher(user: ApiUser) {
+  if (user.role !== "guru") throw new AppError("Akses hasil CBT tidak diizinkan.", 403)
+  const teacher = await prisma.teacher.findUnique({
+    where: { user_id: user.id },
+    select: { id: true },
+  })
+  if (!teacher) throw new AppError("Akun belum terhubung ke profil guru.", 403)
+
+  return {
+    tipe: "CBT" as const,
+    OR: [
+      { teaching_class: { teacher_id: teacher.id } },
+      { paket_soal: { guru_id: teacher.id } },
+    ],
+  }
+}
+
 export async function assertExamStaffAccess(user: ApiUser, examId: number) {
   if (!Number.isSafeInteger(examId)) throw new AppError("ID ujian tidak valid.", 400)
   const exam = await prisma.exam.findFirst({

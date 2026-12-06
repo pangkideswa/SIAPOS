@@ -1,7 +1,8 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser, getExamStudentProfile, examWhereForTeacher } from "@/auth/api-authorization"
+import { requireApiUser, getExamStudentProfile, cbtResultsWhereForTeacher } from "@/auth/api-authorization"
+import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(
@@ -14,14 +15,14 @@ export async function GET(
     const participantId = Number(id)
     
     // Authorization check
-    let whereClause: any = { id: participantId }
+    let whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
     if (user.role === "siswa") {
       const student = await getExamStudentProfile(user)
       if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
       whereClause.student_id = student.id
       whereClause.status = { in: ["SELESAI", "CURANG"] }
     } else if (user.role === "guru") {
-      whereClause.exam = await examWhereForTeacher(user)
+      whereClause.exam = await cbtResultsWhereForTeacher(user)
     }
 
     const participant = await prisma.examParticipant.findFirst({
@@ -49,8 +50,8 @@ export async function GET(
     const exam = await prisma.exam.findUnique({
       where: { id: participant.exam_id },
       include: {
-        paket_soal: { select: { mata_pelajaran: true } },
-        teaching_class: { select: { guru_nama: true } }
+        paket_soal: { select: { mata_pelajaran: true, guru: { select: { nama_lengkap: true } } } },
+        teaching_class: { select: { guru_nama: true, teacher: { select: { nama_lengkap: true } } } }
       }
     })
 
@@ -115,9 +116,10 @@ export async function GET(
       siswa_nis: participant.student.nis,
       siswa_kelas: participant.student.kelas || "-",
       mata_pelajaran: exam.paket_soal.mata_pelajaran,
-      guru_nama: exam.teaching_class?.guru_nama || "Sistem",
+      guru_nama: exam.teaching_class?.teacher?.nama_lengkap
+        || exam.teaching_class?.guru_nama || exam.paket_soal.guru?.nama_lengkap || "Sistem",
       nama_ujian: exam.judul,
-      jenis_ujian: exam.tipe,
+      jenis_ujian: exam.tipe === "QUIZ" ? "Quiz" : exam.tipe,
       durasi: exam.durasi_menit || 0,
       waktu_mulai: participant.waktu_mulai?.toISOString() || "",
       waktu_selesai: participant.waktu_selesai?.toISOString() || "",
@@ -150,9 +152,9 @@ export async function PUT(
     const body = await request.json()
     
     // Authorization check
-    let whereClause: any = { id: participantId }
+    let whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
     if (user.role === "guru") {
-      whereClause.exam = await examWhereForTeacher(user)
+      whereClause.exam = await cbtResultsWhereForTeacher(user)
     }
 
     const participant = await prisma.examParticipant.findFirst({

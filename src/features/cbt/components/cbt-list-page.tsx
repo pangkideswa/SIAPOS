@@ -378,7 +378,11 @@ export function CBTListPage() {
     setIsLoading(true)
     try {
       const res = await fetch(`/api/exams/${deletingItem.id}`, { method: "DELETE" })
-      if (!res.ok) throw new Error()
+      if (!res.ok) {
+        const error = await res.json().catch(() => null)
+        toast.error(typeof error?.message === "string" ? error.message : "Gagal menghapus CBT")
+        return
+      }
       toast.success("CBT berhasil dihapus")
       await fetchCbts()
       setDeleteDialogOpen(false)

@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
+  Download,
   Search,
   Eye,
   Users,
@@ -24,15 +25,30 @@ import {
   BarChart3,
   GraduationCap,
 } from "lucide-react"
+import { toast } from "sonner"
+import type { HasilUjian } from "@/features/hasil-ujian/types/hasil-ujian"
 import { useAuth } from "@/contexts/auth-context"
 import {
-  KELAS_HASIL_OPTIONS,
-  MATA_PELAJARAN_OPTIONS,
-  JENIS_UJIAN_OPTIONS,
   STATUS_HASIL_OPTIONS,
   STATUS_HASIL_COLORS,
   JENIS_UJIAN_COLORS,
 } from "@/features/hasil-ujian/constants/hasil-ujian.constants"
+
+type ResultRow = Pick<HasilUjian,
+  "id" | "siswa_nama" | "siswa_nis" | "siswa_kelas" | "nama_ujian"
+  | "mata_pelajaran" | "guru_nama" | "jenis_ujian" | "tanggal" | "nilai" | "status"
+  | "waktu_mulai" | "waktu_selesai"
+> & { ujian_id: number; kelas_ujian: string }
+
+function filterOptions(values: string[]) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"))
+}
+
+const exportDate = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+})
 
 type SortKey = "siswa_nama" | "nilai" | "tanggal" | "jenis_ujian" | "status"
 type SortDir = "asc" | "desc"
@@ -41,17 +57,24 @@ export function HasilUjianListPage() {
   const router = useRouter()
   const { user } = useAuth()
   const isSiswa = user?.role === "siswa"
+  const isTeacher = user?.role === "guru"
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin"
+  const canExport = isTeacher || isAdmin
 
   const [search, setSearch] = useState("")
   const [kelasFilter, setKelasFilter] = useState<string>("semua")
   const [mapelFilter, setMapelFilter] = useState<string>("semua")
+  const [examFilter, setExamFilter] = useState("semua")
+  const [teacherFilter, setTeacherFilter] = useState("semua")
   const [jenisFilter, setJenisFilter] = useState<string>("semua")
   const [statusFilter, setStatusFilter] = useState<string>("semua")
   const [page, setPage] = useState(1)
   const [sortKey, setSortKey] = useState<SortKey>("tanggal")
   const [sortDir, setSortDir] = useState<SortDir>("desc")
   
-  const [results, setResults] = useState<any[]>([])
+  const [results, setResults] = useState<ResultRow[]>([])
+  const [loadError, setLoadError] = useState("")
+  const [isExporting, setIsExporting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
   const perPage = 10
@@ -63,11 +86,13 @@ export function HasilUjianListPage() {
       try {
         const res = await fetch("/api/exams/results")
         const json = await res.json()
-        if (json.success) {
-          setResults(json.data)
+        if (!res.ok || !json.success) {
+          setLoadError(json.message || "Gagal memuat hasil ujian.")
+          return
         }
-      } catch (error) {
-        console.error("Failed to fetch results", error)
+        setResults(json.data)
+      } catch {
+        setLoadError("Gagal memuat hasil ujian. Muat ulang halaman untuk mencoba lagi.")
       } finally {
         setIsLoading(false)
       }
@@ -75,13 +100,16 @@ export function HasilUjianListPage() {
     fetchData()
   }, [])
 
-  const baseData = useMemo(() => {
-    return results
+  const examOptions = useMemo(() => {
+    const exams = new Map(results.map(({ ujian_id, nama_ujian, kelas_ujian }) => [
+      ujian_id, `${nama_ujian} · ${kelas_ujian} (#${ujian_id})`,
+    ]))
+    return [...exams].sort(([, a], [, b]) => a.localeCompare(b, "id"))
   }, [results])
 
   const summaryData = useMemo(() => {
-    const graded = baseData.filter((h) => h.nilai !== null)
-    const total = baseData.length
+    const graded = results.filter((h) => h.nilai !== null)
+    const total = results.length
     const rataRata =
       graded.length > 0
         ? Math.round(
@@ -100,10 +128,10 @@ export function HasilUjianListPage() {
     const persentaseLulus =
       graded.length > 0 ? Math.round((lulus / graded.length) * 100) : 0
     return { total, rataRata, tertinggi, terendah, persentaseLulus }
-  }, [baseData])
+  }, [results])
 
   const filteredData = useMemo(() => {
-    const data = baseData.filter((item) => {
+    const data = results.filter((item) => {
       const matchesSearch =
         !search ||
         item.siswa_nama.toLowerCase().includes(search.toLowerCase()) ||
@@ -120,6 +148,8 @@ export function HasilUjianListPage() {
         statusFilter === "semua" || item.status === statusFilter
       return (
         matchesSearch && matchesKelas && matchesMapel && matchesJenis && matchesStatus
+        && (examFilter === "semua" || String(item.ujian_id) === examFilter)
+        && (!isAdmin || teacherFilter === "semua" || item.guru_nama === teacherFilter)
       )
     })
 
@@ -161,13 +191,40 @@ export function HasilUjianListPage() {
     })
 
     return data
-  }, [baseData, search, kelasFilter, mapelFilter, jenisFilter, statusFilter, sortKey, sortDir])
+  }, [results, search, kelasFilter, mapelFilter, jenisFilter, statusFilter, examFilter, teacherFilter, isAdmin, sortKey, sortDir])
 
   const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage
   )
+
+  async function handleExport() {
+    if (!canExport || filteredData.length === 0) return
+
+    setIsExporting(true)
+    try {
+      const { exportToExcel } = await import("@/lib/excel-export")
+      exportToExcel(filteredData.map((row) => ({
+        "Nama Siswa": row.siswa_nama,
+        NIS: row.siswa_nis,
+        Kelas: row.siswa_kelas,
+        Ujian: row.nama_ujian,
+        "ID Ujian": row.ujian_id,
+        Jenis: row.jenis_ujian,
+        "Mata Pelajaran": row.mata_pelajaran,
+        Guru: row.guru_nama,
+        Nilai: row.nilai,
+        Status: row.status,
+        "Mulai (WIB)": row.waktu_mulai ? exportDate.format(new Date(row.waktu_mulai)) : "",
+        "Selesai (WIB)": row.waktu_selesai ? exportDate.format(new Date(row.waktu_selesai)) : "",
+      })), "Hasil_Ujian", "Hasil Ujian")
+    } catch {
+      toast.error("Gagal mengekspor hasil ujian.")
+    } finally {
+      setIsExporting(false)
+    }
+  }
 
   function formatDate(dateStr: string) {
     return new Date(dateStr).toLocaleDateString("id-ID", {
@@ -315,8 +372,14 @@ export function HasilUjianListPage() {
         description={
           isSiswa
             ? "Lihat hasil ujian dan review jawaban Anda."
-            : "Kelola dan lihat seluruh hasil ujian siswa."
+            : isTeacher ? "Lihat hasil CBT yang Anda ampu atau buat." : "Lihat seluruh hasil ujian siswa."
         }
+        action={canExport && (
+          <Button onClick={handleExport} disabled={isLoading || isExporting || filteredData.length === 0}>
+            <Download className="mr-2 h-4 w-4" />
+            {isExporting ? "Mengekspor…" : "Ekspor Excel"}
+          </Button>
+        )}
       />
 
       {/* Summary Cards */}
@@ -399,7 +462,7 @@ export function HasilUjianListPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -424,7 +487,7 @@ export function HasilUjianListPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Kelas</SelectItem>
-            {KELAS_HASIL_OPTIONS.map((kelas: string) => (
+            {filterOptions(results.map((row) => row.siswa_kelas)).map((kelas: string) => (
               <SelectItem key={kelas} value={kelas}>
                 {kelas}
               </SelectItem>
@@ -443,13 +506,43 @@ export function HasilUjianListPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Mapel</SelectItem>
-            {MATA_PELAJARAN_OPTIONS.map((mapel: string) => (
+            {filterOptions(results.map((row) => row.mata_pelajaran)).map((mapel: string) => (
               <SelectItem key={mapel} value={mapel}>
                 {mapel}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        <Select value={examFilter} onValueChange={(value) => {
+          setExamFilter(value ?? "semua")
+          setPage(1)
+        }}>
+          <SelectTrigger aria-label="Filter ujian" className="w-full sm:w-[220px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="semua">Semua ujian</SelectItem>
+            {examOptions.map(([id, label]) => (
+              <SelectItem key={id} value={String(id)}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {isAdmin && (
+          <Select value={teacherFilter} onValueChange={(value) => {
+            setTeacherFilter(value ?? "semua")
+            setPage(1)
+          }}>
+            <SelectTrigger aria-label="Filter guru" className="w-full sm:w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="semua">Semua guru</SelectItem>
+              {filterOptions(results.map((row) => row.guru_nama)).map((name) => (
+                <SelectItem key={name} value={name}>{name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         <Select
           value={jenisFilter === "semua" ? undefined : jenisFilter}
           onValueChange={(v: string | null) => {
@@ -462,7 +555,7 @@ export function HasilUjianListPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Jenis</SelectItem>
-            {JENIS_UJIAN_OPTIONS.map((jenis: string) => (
+            {filterOptions(results.map((row) => row.jenis_ujian)).map((jenis: string) => (
               <SelectItem key={jenis} value={jenis}>
                 {jenis}
               </SelectItem>
@@ -518,10 +611,11 @@ export function HasilUjianListPage() {
         page={page}
         perPage={perPage}
         total={filteredData.length}
-        onPageChange={setPage}        columns={columns}
+        onPageChange={setPage}
+        columns={columns}
         data={paginatedData as unknown as Record<string, unknown>[]}
-        loading={false}
-        emptyMessage="Tidak ada hasil ujian ditemukan"
+        loading={isLoading}
+        emptyMessage={loadError || "Tidak ada hasil ujian ditemukan"}
         onRowClick={(item) => {
           const prefix = isSiswa ? "siswa" : "guru"
           router.push(`/${prefix}/hasil-ujian/${String(item.id)}`)

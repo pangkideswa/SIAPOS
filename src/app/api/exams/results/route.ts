@@ -1,21 +1,22 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { examWhereForTeacher, requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
+import { cbtResultsWhereForTeacher, requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
+import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(request: NextRequest) {
   try {
     const user = await requireApiUser("super_admin", "admin", "guru", "siswa")
     
-    let whereClause: any = {}
+    let whereClause: Prisma.ExamParticipantWhereInput = {}
 
     if (user.role === "siswa") {
       const student = await getExamStudentProfile(user)
       if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
       whereClause = { student_id: student.id, status: { in: ["SELESAI", "CURANG"] } }
     } else if (user.role === "guru") {
-      whereClause.exam = await examWhereForTeacher(user)
+      whereClause.exam = await cbtResultsWhereForTeacher(user)
     }
 
     const participants = await prisma.examParticipant.findMany({
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
         exam: {
           select: {
             id: true,
+            kelas: true,
             judul: true,
             tipe: true,
             kkm: true,
@@ -42,12 +44,14 @@ export async function GET(request: NextRequest) {
             durasi_menit: true,
             paket_soal: {
               select: {
-                mata_pelajaran: true
+                mata_pelajaran: true,
+                guru: { select: { nama_lengkap: true } }
               }
             },
             teaching_class: {
               select: {
-                guru_nama: true
+                guru_nama: true,
+                teacher: { select: { nama_lengkap: true } }
               }
             }
           }
@@ -93,9 +97,12 @@ export async function GET(request: NextRequest) {
         siswa_nis: p.student.nis,
         siswa_kelas: p.student.kelas || "-",
         mata_pelajaran: p.exam.paket_soal.mata_pelajaran,
-        guru_nama: p.exam.teaching_class?.guru_nama || "Sistem",
+        guru_nama: p.exam.teaching_class?.teacher?.nama_lengkap
+          || p.exam.teaching_class?.guru_nama || p.exam.paket_soal.guru?.nama_lengkap || "Sistem",
+        ujian_id: p.exam_id,
+        kelas_ujian: p.exam.kelas || p.student.kelas || "-",
         nama_ujian: p.exam.judul,
-        jenis_ujian: p.exam.tipe,
+        jenis_ujian: p.exam.tipe === "QUIZ" ? "Quiz" : p.exam.tipe,
         durasi: p.exam.durasi_menit || 0,
         waktu_mulai: p.waktu_mulai?.toISOString() || "",
         waktu_selesai: p.waktu_selesai?.toISOString() || "",
@@ -106,7 +113,7 @@ export async function GET(request: NextRequest) {
         jumlah_salah,
         jumlah_kosong,
         status: statusHasil,
-        catatan_evaluasi: (p as any).catatan_guru || "",
+        catatan_evaluasi: p.catatan_guru || "",
       }
     })
 
