@@ -6,6 +6,7 @@ import {
   isAdmin,
   requireApiUser,
   allowedTeachingClassIdsFor,
+  assertTeachingClassAccess,
   getTeacherProfile,
 } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
@@ -85,6 +86,15 @@ export async function POST(request: NextRequest) {
           if (!kelas) kelas = tc.kelas
         }
       }
+    }
+
+    if (user.role === "guru") {
+      if (teaching_class_id) await assertTeachingClassAccess(user, teaching_class_id)
+      const teacher = await getTeacherProfile(user)
+      if (!teacher || !await prisma.paketSoal.findFirst({
+        where: { id: Number(body.paket_soal_id), guru_id: teacher.id },
+        select: { id: true },
+      })) return apiError(new Error("Paket soal tidak tersedia untuk guru ini."), 403)
     }
 
     const createdItem = await examService.create({

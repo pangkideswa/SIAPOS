@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useRef, useEffect } from "react"
 import {
   Dialog,
@@ -31,6 +32,7 @@ interface ImportAIDialogProps {
 export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialogProps) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [grade, setGrade] = useState("")
   const [mataPelajaran, setMataPelajaran] = useState("")
   const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([])
   const [dragActive, setDragActive] = useState(false)
@@ -102,6 +104,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
       const formData = new FormData()
       formData.append("file", selectedFile)
       formData.append("mata_pelajaran", mataPelajaran)
+      formData.append("tingkat", grade)
 
       const response = await fetch("/api/exams/bank/import", {
         method: "POST",
@@ -178,6 +181,13 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
                     {sub.name}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+            <Label htmlFor="import-grade">Kelas</Label>
+            <Select value={grade} onValueChange={(value) => setGrade(value ?? "")}>
+              <SelectTrigger id="import-grade"><SelectValue placeholder="Pilih kelas" /></SelectTrigger>
+              <SelectContent>
+                {QUESTION_GRADES.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -261,7 +271,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
               <Button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!selectedFile || !mataPelajaran}
+                disabled={!selectedFile || !mataPelajaran || !grade}
               >
                 <CheckCircle2 className="mr-2 h-4 w-4" />
                 Mulai Impor

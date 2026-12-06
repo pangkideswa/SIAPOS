@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -36,6 +37,7 @@ export function BankSoalListPage() {
   const basePath = pathname?.startsWith("/guru") ? "/guru" : "/admin"
   const [search, setSearch] = useState("")
   const [tipeFilter, setTipeFilter] = useState<string>("semua")
+  const [gradeFilter, setGradeFilter] = useState("semua")
   const [mapelFilter, setMapelFilter] = useState<string>("semua")
   const [guruFilter, setGuruFilter] = useState<string>("semua")
   const [kesulitanFilter, setKesulitanFilter] = useState<string>("semua")
@@ -71,6 +73,12 @@ export function BankSoalListPage() {
           kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
+          pilihan: d.tipe_soal === "PILIHAN_GANDA"
+            ? Object.fromEntries(["A", "B", "C", "D", "E"].map((key, i) => [key, d.options?.[i]?.teks ?? ""]))
+            : null,
+          jawaban_benar: d.tipe_soal === "PILIHAN_GANDA"
+            ? (["A", "B", "C", "D", "E"][d.options?.findIndex((option: { is_correct: boolean }) => option.is_correct)] ?? "")
+            : (d.options?.find((option: { is_correct: boolean }) => option.is_correct)?.teks ?? ""),
           gambar_url: (d.lampiran as { url?: string } | null)?.url ?? null,
         }))
         setData(mapped)
@@ -94,7 +102,8 @@ export function BankSoalListPage() {
     const matchesGuru = guruFilter === "semua" || item.guru_nama === guruFilter
     const matchesKesulitan = kesulitanFilter === "semua" || item.kesulitan === kesulitanFilter
     const matchesStatus = statusFilter === "semua" || item.status === statusFilter
-    return matchesSearch && matchesTipe && matchesMapel && matchesGuru && matchesKesulitan && matchesStatus
+    const matchesGrade = gradeFilter === "semua" || (item.tingkat ?? "belum") === gradeFilter
+    return matchesGrade && matchesSearch && matchesTipe && matchesMapel && matchesGuru && matchesKesulitan && matchesStatus
   })
 
   const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage)
@@ -144,6 +153,7 @@ export function BankSoalListPage() {
       header: "Pertanyaan",
       render: (item) => <span className="line-clamp-1 max-w-[200px]">{String(item.pertanyaan)}</span>,
     },
+    { key: "tingkat", header: "Kelas", render: (item) => String(item.tingkat ?? "Belum diisi") },
     { key: "mata_pelajaran", header: "Mapel", render: (item) => String(item.mata_pelajaran) },
     { key: "guru_nama", header: "Guru", render: (item) => String(item.guru_nama) },
     {
@@ -190,6 +200,11 @@ export function BankSoalListPage() {
       // Map frontend fields to database fields
       const dbPayload = {
         ...formData,
+        options: formData.tipe_soal === "Pilihan Ganda"
+          ? Object.entries(formData.pilihan ?? {})
+              .filter(([, text]) => text.trim())
+              .map(([key, text]) => ({ teks: text.trim(), is_correct: key === formData.jawaban_benar }))
+          : [{ teks: formData.jawaban_benar.trim(), is_correct: true }],
         tipe_soal: formData.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
         kesulitan: formData.kesulitan === "Mudah" ? "MUDAH" : formData.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
         status: formData.status === "Aktif" ? "PUBLISH" : "DRAFT",
@@ -316,6 +331,14 @@ export function BankSoalListPage() {
           <SelectContent>
             <SelectItem value="semua">Tipe</SelectItem>
             {TIPE_SOAL_OPTIONS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={gradeFilter} onValueChange={(value) => { if (value) { setGradeFilter(value); setPage(1) } }}>
+          <SelectTrigger aria-label="Filter kelas" className="w-full sm:w-[140px]"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="semua">Semua kelas</SelectItem>
+            <SelectItem value="belum">Belum diisi</SelectItem>
+            {QUESTION_GRADES.map((grade) => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={mapelFilter === "semua" ? undefined : mapelFilter} onValueChange={(v) => { if (v) { setMapelFilter(v); setPage(1) } }}>

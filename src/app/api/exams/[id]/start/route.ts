@@ -1,8 +1,8 @@
 import "server-only"
 import { NextRequest } from "next/server"
-import { examService } from "@/services/exam.service"
+import { doesExamMatchStudentClass, examDeadline, examService } from "@/services/exam.service"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser, getStudentProfile } from "@/auth/api-authorization"
+import { requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
 
 interface QuestionOption {
   id: number
@@ -46,7 +46,7 @@ export async function POST(
   try {
     const { id } = await params
     const user = await requireApiUser("siswa")
-    const student = await getStudentProfile(user)
+    const student = await getExamStudentProfile(user)
     if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
 
     const examId = Number(id)
@@ -56,89 +56,47 @@ export async function POST(
     const exam = await examService.getById(examId)
     if (!exam) return apiError(new Error("Ujian tidak ditemukan"), 404)
 
-    // 2. Validate Exam Status
-    if (exam.tipe !== "QUIZ" && exam.status !== "PUBLISH" && exam.status !== "SELESAI") {
-      return apiError(new Error("Ujian ini belum dipublikasikan oleh Guru"), 403)
+    if (!doesExamMatchStudentClass(exam.kelas, exam.teaching_class?.kelas, student.kelas || student.classroom?.name || "")) {
+      return apiError(new Error("Ujian tidak tersedia untuk kelas Anda."), 403)
+    }
+    if (exam.status !== "PUBLISH" && exam.status !== "SELESAI") {
+      return apiError(new Error("Ujian belum dipublikasikan."), 403)
     }
 
-    // 3. Check or Enroll Participant
-    let participant = await examService.getParticipant(examId, student.id)
-    if (!participant) {
-      await examService.enrollStudent(examId, student.id)
-      participant = await examService.getParticipant(examId, student.id)
-    }
-    if (!participant) {
-      return apiError(new Error("Gagal mendaftarkan peserta ujian"), 500)
-    }
-
-    const now = new Date()
-    // If student hasn't started yet, enforce start and end schedule window
-    if (participant.status === "BELUM_MULAI") {
-      if (exam.waktu_mulai && now < new Date(exam.waktu_mulai)) {
-        return apiError(new Error("Waktu pelaksanaan ujian belum dimulai"), 403)
-      }
-      if (exam.waktu_selesai && now > new Date(exam.waktu_selesai)) {
-        return apiError(new Error("Waktu pelaksanaan ujian telah berakhir"), 403)
-      }
-    }
-
-    // Parse request body for token or start signal if present
+    const now = Date.now()
     const body = await request.json().catch(() => ({}))
-    const providedToken = body?.token ? String(body.token).trim().toUpperCase() : null
-    const isExplicitStart = !!body?.start
-
-    // Token Validation: required if exam has token, participant is BELUM_MULAI, and student clicked start
-    if (exam.token && exam.token.trim() !== "") {
-      if (participant.status === "BELUM_MULAI" && isExplicitStart) {
-        if (!providedToken) {
-          return apiError(new Error("Token Ujian wajib diisi."), 400)
-        }
-        if (providedToken !== exam.token.trim().toUpperCase()) {
-          return apiError(new Error("Token Ujian salah. Pastikan huruf dan angka sudah sesuai dengan pengawas."), 400)
-        }
+    let participant = await examService.getParticipant(examId, student.id)
+    if (!participant || participant.status === "BELUM_MULAI") {
+      if (exam.status !== "PUBLISH"
+        || (exam.waktu_mulai && now < exam.waktu_mulai.getTime())
+        || (exam.waktu_selesai && now >= exam.waktu_selesai.getTime())) {
+        return apiError(new Error("Ujian berada di luar jadwal pelaksanaan."), 403)
       }
-    }
-
-    // Start exam timestamp when student explicitly starts
-    if (participant.status === "BELUM_MULAI" && isExplicitStart) {
-      await examService.startExam(participant.id)
-    }
-
-    // Refresh participant with answers
-    participant = await examService.getParticipant(examId, student.id)
-    if (!participant) {
-      return apiError(new Error("Data peserta ujian tidak ditemukan"), 404)
-    }
-
-    // 4. Calculate accurate remaining time (Server-side truth)
-    const durationMinutes = exam.durasi_menit || 60
-    const durationSeconds = durationMinutes * 60
-    let remainingSeconds = durationSeconds
-
-    if (participant.status === "MENGERJAKAN" && participant.waktu_mulai) {
-      const startTime = new Date(participant.waktu_mulai).getTime()
-      const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000))
-      remainingSeconds = Math.max(0, durationSeconds - elapsedSeconds)
-
-      if (exam.waktu_selesai) {
-        const scheduleRemaining = Math.max(0, Math.floor((new Date(exam.waktu_selesai).getTime() - Date.now()) / 1000))
-        remainingSeconds = Math.min(remainingSeconds, scheduleRemaining)
-      }
-
-      // If time has completely expired and participant has not submitted yet, auto-submit
-      if (remainingSeconds <= 0) {
-        await examService.submitExam(participant.id)
+      if (body.start === true) {
+        const token = typeof body.token === "string" ? body.token.trim().toUpperCase() : ""
+        if (exam.token && token !== exam.token.trim().toUpperCase()) {
+          return apiError(new Error("Token ujian tidak sesuai."), 400)
+        }
+        if (!exam.paket_soal?.items.length) return apiError(new Error("Paket ujian belum berisi soal."), 409)
+        if (!participant) await examService.enrollStudent(examId, student.id)
+        participant = await examService.getParticipant(examId, student.id)
+        if (!participant) return apiError(new Error("Gagal mendaftarkan peserta."), 500)
+        await examService.startExam(participant.id)
         participant = await examService.getParticipant(examId, student.id)
       }
     }
 
-    if (!participant) {
-      return apiError(new Error("Data peserta tidak ditemukan"), 404)
+    let remainingSeconds = (exam.durasi_menit || 60) * 60
+    if (participant?.status === "MENGERJAKAN" && participant.waktu_mulai) {
+      remainingSeconds = Math.max(0, Math.ceil((examDeadline(exam, participant.waktu_mulai) - Date.now()) / 1000))
+      if (exam.status === "SELESAI" || remainingSeconds <= 0) {
+        await examService.submitExam(participant.id)
+        participant = await examService.getParticipant(examId, student.id)
+      }
     }
-
     // 5. Sanitize questions & options (NEVER leak is_correct or pembahasan)
     let rawItems: QuestionItem[] =
-      participant.status === "CURANG"
+      participant?.status !== "MENGERJAKAN"
         ? []
         : (exam.paket_soal?.items || []).map((item) => ({
             id: item.bank_soal.id,
@@ -156,13 +114,13 @@ export async function POST(
 
     // 6. Deterministic Shuffle per participant
     if (exam.acak_urutan_soal) {
-      rawItems = shuffleWithSeed(rawItems, participant.id * 10007 + exam.id)
+      rawItems = shuffleWithSeed(rawItems, (participant?.id ?? 0) * 10007 + exam.id)
     }
 
     if (exam.acak_urutan_jawaban) {
       rawItems = rawItems.map((q) => ({
         ...q,
-        options: q.options ? shuffleWithSeed(q.options, participant.id * 997 + q.id) : [],
+        options: q.options ? shuffleWithSeed(q.options, (participant?.id ?? 0) * 997 + q.id) : [],
       }))
     }
 
@@ -200,10 +158,21 @@ export async function POST(
     }
 
     return ok({
-      participant,
+      participant: participant && {
+        id: participant.id,
+        status: participant.status,
+        waktu_mulai: participant.waktu_mulai,
+        violation_count: participant.violation_count,
+        nilai_akhir: exam.tampilkan_nilai && participant.status === "SELESAI" ? participant.nilai_akhir : null,
+        answers: participant.status === "MENGERJAKAN" ? participant.answers.map((answer) => ({
+          bank_soal_id: answer.bank_soal_id,
+          selected_option_id: answer.selected_option_id,
+          jawaban_esai: answer.jawaban_esai,
+        })) : [],
+      },
       exam: sanitizedExam,
       remaining_seconds: remainingSeconds,
-      total_soal: rawItems.length,
+      total_soal: exam.paket_soal?.items.length ?? 0,
     }, "Ujian berhasil dimuat")
   } catch (error) {
     return apiError(error)

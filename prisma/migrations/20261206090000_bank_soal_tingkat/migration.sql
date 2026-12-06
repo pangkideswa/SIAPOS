@@ -1,0 +1,1 @@
+ALTER TABLE "bank_soal" ADD COLUMN IF NOT EXISTS "tingkat" TEXT;

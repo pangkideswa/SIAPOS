@@ -1,5 +1,6 @@
 "use client"
 
+import { questionMatchesPackage } from "@/lib/question-grade"
 import { useState, useEffect, useMemo } from "react"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
@@ -89,6 +90,7 @@ export function PaketSoalFormDialog({
             status: d.status === "PUBLISH" ? "Aktif" : "Draft",
             guru_nama: d.guru?.nama_lengkap || "Sistem",
             mata_pelajaran: d.mata_pelajaran || "Umum",
+            tingkat: d.tingkat ?? null,
             guru_id: d.guru_id ?? null,
           }))
           setBankSoal(mapped)
@@ -148,6 +150,10 @@ export function PaketSoalFormDialog({
   }, [editingItem, open])
 
   function handleChange(field: keyof PaketSoalFormData, value: string | number | number[] | null) {
+    if ((field === "tingkat" || field === "mata_pelajaran") && value !== form[field]) {
+      setSelectedSoalIds([])
+      setWeights({})
+    }
     setForm((prev) => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }))
   }
@@ -168,7 +174,7 @@ export function PaketSoalFormDialog({
 
   function toggleAllSoal(filtered: BankSoal[]) {
     const allSelected = filtered.every((s) => selectedSoalIds.includes(s.id))
-    const next = allSelected ? [] : Array.from(new Set([...selectedSoalIds, ...filtered.map((s) => s.id)]))
+    const next = allSelected ? selectedSoalIds.filter((id) => !filtered.some((item) => item.id === id)) : Array.from(new Set([...selectedSoalIds, ...filtered.map((s) => s.id)]))
     setSelectedSoalIds(next)
     setForm((f) => ({ ...f, soal_ids: next }))
 
@@ -237,9 +243,13 @@ export function PaketSoalFormDialog({
       const matchesMapel = mapelFilter === "semua" || item.mata_pelajaran === mapelFilter
       const matchesGuru = guruFilter === "semua" || item.guru_nama === guruFilter
 
+      const retained = editingItem?.soal_ids.includes(item.id)
+        && (editingItem.tingkat || "Semua") === form.tingkat
+        && editingItem.mata_pelajaran === form.mata_pelajaran
       return matchesSearch && matchesMapel && matchesGuru
+        && (retained || questionMatchesPackage(item, form.tingkat, form.mata_pelajaran))
     })
-  }, [bankSoal, soalSearch, mapelFilter, guruFilter])
+  }, [bankSoal, soalSearch, mapelFilter, guruFilter, editingItem, form.tingkat, form.mata_pelajaran])
 
   const allFilteredSelected = filteredBankSoal.length > 0 && filteredBankSoal.every((s) => selectedSoalIds.includes(s.id))
 
@@ -327,6 +337,9 @@ export function PaketSoalFormDialog({
                         <SelectValue placeholder="Pilih Tingkat" />
                       </SelectTrigger>
                       <SelectContent>
+                        {editingItem?.tingkat && !TINGKAT_PAKET_OPTIONS.some((grade) => grade === editingItem.tingkat) && (
+                          <SelectItem value={editingItem.tingkat}>{editingItem.tingkat}</SelectItem>
+                        )}
                         {TINGKAT_PAKET_OPTIONS.map((t) => (
                           <SelectItem key={t} value={t}>
                             {t === "Semua" ? "Semua Tingkat" : `Kelas ${t}`}
@@ -531,7 +544,7 @@ export function PaketSoalFormDialog({
                               </td>
                               <td className="px-3 py-2.5">
                                 <Badge variant="outline" className="text-[11px] font-normal border-border bg-background">
-                                  {soal.mata_pelajaran || "Umum"}
+                                  {soal.mata_pelajaran || "Umum"} · {soal.tingkat ?? "Kelas belum diisi"}
                                 </Badge>
                               </td>
                               <td className="px-3 py-2.5">

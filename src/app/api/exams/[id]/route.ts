@@ -1,8 +1,9 @@
 import "server-only"
 import { NextRequest } from "next/server"
+import { prisma } from "@/lib/prisma"
 import { examService } from "@/services/exam.service"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser } from "@/auth/api-authorization"
+import { assertExamStaffAccess, assertTeachingClassAccess, getTeacherId, requireApiUser } from "@/auth/api-authorization"
 
 export async function GET(
   request: NextRequest,
@@ -10,21 +11,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const user = await requireApiUser()
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
     const item = await examService.getById(Number(id))
-    if (!item) return apiError(new Error("Exam tidak ditemukan"), 404)
-
-    // Security: Do NOT leak correct answers to students during the exam!
-    if (user.role === "siswa" && item.paket_soal?.items) {
-      item.paket_soal.items.forEach((paketItem: any) => {
-        if (paketItem.bank_soal?.options) {
-          paketItem.bank_soal.options.forEach((opt: any) => {
-            delete opt.is_correct;
-          })
-        }
-      })
-    }
-
     return ok(item)
   } catch (error) {
     return apiError(error)
@@ -37,8 +26,19 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
     const body = await request.json()
+    if (user.role === "guru") {
+      if (body.teaching_class_id) await assertTeachingClassAccess(user, Number(body.teaching_class_id))
+      if (body.paket_soal_id) {
+        const teacherId = await getTeacherId(user)
+        if (!teacherId || !await prisma.paketSoal.findFirst({
+          where: { id: Number(body.paket_soal_id), guru_id: teacherId },
+          select: { id: true },
+        })) return apiError(new Error("Paket soal tidak tersedia untuk guru ini."), 403)
+      }
+    }
     
     let kelas = body.kelas
     if (!kelas && body.teaching_class_id) {
@@ -78,7 +78,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
     await examService.delete(Number(id))
     return ok(null, "Exam berhasil dihapus")
   } catch (error) {

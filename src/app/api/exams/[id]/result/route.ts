@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser, getStudentProfile } from "@/auth/api-authorization"
+import { assertExamStaffAccess, requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(
@@ -20,12 +20,13 @@ export async function GET(
     let targetStudentId: number | undefined
 
     if (user.role === "siswa") {
-      const student = await getStudentProfile(user)
+      const student = await getExamStudentProfile(user)
       if (!student) {
         return apiError(new Error("Profil siswa tidak ditemukan"), 404)
       }
       targetStudentId = student.id
     } else {
+      await assertExamStaffAccess(user, examId)
       const studentIdParam = request.nextUrl.searchParams.get("student_id")
       if (studentIdParam) {
         targetStudentId = Number(studentIdParam)
@@ -80,7 +81,13 @@ export async function GET(
 
     // Cek apakah siswa berhak melihat rincian nilai & pembahasan
     const isTeacherOrAdmin = user.role !== "siswa"
-    const canViewScore = isTeacherOrAdmin || !!exam.tampilkan_nilai
+    if (!isTeacherOrAdmin && participant.status !== "SELESAI" && participant.status !== "CURANG") {
+      return apiError(new Error("Hasil tersedia setelah sesi selesai."), 403)
+    }
+    const canViewScore = isTeacherOrAdmin || (participant.status === "SELESAI" && exam.tampilkan_nilai)
+    const canViewKey = isTeacherOrAdmin || (canViewScore && (
+      exam.status === "SELESAI" || Boolean(exam.waktu_selesai && exam.waktu_selesai.getTime() <= Date.now())
+    ))
 
     // Susun response paket soal dan opsi
     const mappedItems = (exam.paket_soal?.items || []).map((item) => {
@@ -91,7 +98,7 @@ export async function GET(
       let safePembahasan = q.pembahasan
 
       // Jika siswa belum diizinkan melihat kunci/nilai, sembunyikan kunci & pembahasan
-      if (!canViewScore) {
+      if (!canViewKey) {
         safeOptions = q.options.map((opt) => ({
           ...opt,
           is_correct: false,
@@ -111,8 +118,8 @@ export async function GET(
               id: studentAnswer.id,
               selected_option_id: studentAnswer.selected_option_id,
               jawaban_esai: studentAnswer.jawaban_esai,
-              is_correct: canViewScore ? studentAnswer.is_correct : null,
-              nilai: canViewScore ? studentAnswer.nilai : null,
+              is_correct: canViewKey ? studentAnswer.is_correct : null,
+              nilai: canViewKey ? studentAnswer.nilai : null,
             }
           : null,
       }
@@ -162,8 +169,8 @@ export async function GET(
         bank_soal_id: a.bank_soal_id,
         selected_option_id: a.selected_option_id,
         jawaban_esai: a.jawaban_esai,
-        is_correct: canViewScore ? a.is_correct : null,
-        nilai: canViewScore ? a.nilai : null,
+        is_correct: canViewKey ? a.is_correct : null,
+        nilai: canViewKey ? a.nilai : null,
       })),
     }
 

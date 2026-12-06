@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma"
+import { AppError } from "@/lib/api-utils"
+import { gradeLevel } from "@/lib/question-grade"
+import type { Prisma } from "@/generated/prisma/client"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
 
 export type ExamCreateInput = {
@@ -39,7 +42,7 @@ function extractGradeLevel(kelasText: string): "X" | "XI" | "XII" | null {
   return null
 }
 
-function doesExamMatchStudentClass(
+export function doesExamMatchStudentClass(
   examKelas: string | null | undefined,
   teachingClassKelas: string | null | undefined,
   studentKelas: string
@@ -65,6 +68,57 @@ function doesExamMatchStudentClass(
   }
 
   return false
+}
+
+export function examDeadline(exam: { durasi_menit: number | null; waktu_selesai: Date | null }, started: Date) {
+  return Math.min(started.getTime() + (exam.durasi_menit || 60) * 60_000,
+    exam.waktu_selesai?.getTime() ?? Infinity)
+}
+
+type AnswerInput = { bank_soal_id: number; selected_option_id?: number | string | null; jawaban_esai?: string | null }
+
+async function lockParticipant(tx: Prisma.TransactionClient, id: number) {
+  await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${id} FOR UPDATE`
+}
+
+async function validateCbtPlan(data: ExamUpdateInput) {
+  if (data.tipe !== "CBT") return
+  if ((data.waktu_mulai && Number.isNaN(data.waktu_mulai.getTime()))
+    || (data.waktu_selesai && Number.isNaN(data.waktu_selesai.getTime()))
+    || (data.durasi_menit != null && (!Number.isSafeInteger(data.durasi_menit) || data.durasi_menit <= 0))) {
+    throw new AppError("Waktu atau durasi ujian tidak valid.", 400)
+  }
+  if (data.waktu_mulai && data.waktu_selesai && data.waktu_mulai >= data.waktu_selesai) {
+    throw new AppError("Waktu selesai harus setelah waktu mulai.", 400)
+  }
+  if (data.status !== "PUBLISH") return
+  if (!data.waktu_mulai || !data.waktu_selesai || !data.durasi_menit) {
+    throw new AppError("Isi jadwal dan durasi sebelum mempublikasikan CBT.", 400)
+  }
+  if (!data.teaching_class_id && !data.kelas?.trim()) {
+    throw new AppError("Tentukan kelas peserta sebelum mempublikasikan CBT.", 400)
+  }
+
+  const paket = await prisma.paketSoal.findUnique({
+    where: { id: data.paket_soal_id },
+    select: { tingkat: true, mata_pelajaran: true, _count: { select: { items: true } } },
+  })
+  if (!paket?._count.items) throw new AppError("Paket ujian belum berisi soal.", 400)
+  const teachingClass = data.teaching_class_id ? await prisma.teachingClass.findUnique({
+    where: { id: data.teaching_class_id },
+    select: { kelas: true, mata_pelajaran: true },
+  }) : null
+  const targetClass = data.kelas || teachingClass?.kelas
+  if (!targetClass?.trim()) throw new AppError("Kelas peserta belum ditentukan.", 400)
+  const targetGrade = extractGradeLevel(targetClass)
+  const packageGrade = gradeLevel(paket.tingkat)
+  if (packageGrade && targetGrade && packageGrade !== targetGrade) {
+    throw new AppError("Kelas paket soal berbeda dari kelas ujian.", 400)
+  }
+  if (teachingClass?.mata_pelajaran && paket.mata_pelajaran.trim().toLowerCase()
+    !== teachingClass.mata_pelajaran.trim().toLowerCase()) {
+    throw new AppError("Mata pelajaran paket soal berbeda dari kelas mengajar.", 400)
+  }
 }
 
 export const examService = {
@@ -107,7 +161,6 @@ export const examService = {
             OR: [
               { status: "PUBLISH" as const },
               { status: "SELESAI" as const },
-              ...(tipe === "QUIZ" ? [{ status: "DRAFT" as const }] : []),
             ],
           },
           ...(tipe ? [{ tipe }] : []),
@@ -163,7 +216,7 @@ export const examService = {
         paket_soal: {
           include: {
             guru: {
-              select: { nama_lengkap: true }
+              select: { id: true, nama_lengkap: true }
             },
             items: {
               include: { bank_soal: { include: { options: true } } },
@@ -173,6 +226,7 @@ export const examService = {
         },
         teaching_class: {
           select: {
+            kelas: true,
             guru_nama: true,
             mata_pelajaran: true,
             teacher: {
@@ -185,6 +239,7 @@ export const examService = {
   },
 
   async create(data: ExamCreateInput) {
+    await validateCbtPlan(data)
     const isCbt = (data.tipe ?? "QUIZ") === "CBT"
     const token = data.token || (isCbt ? generateExamToken() : null)
 
@@ -211,6 +266,21 @@ export const examService = {
   },
 
   async update(id: number, data: ExamUpdateInput) {
+    const existing = await prisma.exam.findUniqueOrThrow({ where: { id } })
+    if (data.paket_soal_id !== undefined && data.paket_soal_id !== existing.paket_soal_id
+      && await prisma.examParticipant.count({ where: { exam_id: id, waktu_mulai: { not: null } } })) {
+      throw new AppError("Paket ujian tidak dapat diganti setelah peserta mulai.", 409)
+    }
+    await validateCbtPlan({
+      tipe: data.tipe ?? existing.tipe,
+      paket_soal_id: data.paket_soal_id ?? existing.paket_soal_id,
+      teaching_class_id: data.teaching_class_id ?? existing.teaching_class_id ?? undefined,
+      kelas: data.kelas ?? existing.kelas ?? undefined,
+      durasi_menit: data.durasi_menit ?? existing.durasi_menit ?? undefined,
+      waktu_mulai: data.waktu_mulai ?? existing.waktu_mulai ?? undefined,
+      waktu_selesai: data.waktu_selesai ?? existing.waktu_selesai ?? undefined,
+      status: data.status ?? existing.status,
+    })
     return await prisma.exam.update({
       where: { id },
       data: {
@@ -235,6 +305,9 @@ export const examService = {
   },
 
   async delete(id: number) {
+    if (await prisma.examParticipant.count({ where: { exam_id: id } })) {
+      throw new AppError("Ujian yang sudah memiliki peserta tidak dapat dihapus.", 409)
+    }
     return await prisma.exam.delete({
       where: { id },
     })
@@ -242,19 +315,9 @@ export const examService = {
 
   // Participant endpoints
   async enrollStudent(examId: number, studentId: number) {
-    return await prisma.examParticipant.upsert({
-      where: {
-        exam_id_student_id: {
-          exam_id: examId,
-          student_id: studentId,
-        },
-      },
-      update: {},
-      create: {
-        exam_id: examId,
-        student_id: studentId,
-        status: "BELUM_MULAI",
-      },
+    return prisma.examParticipant.createMany({
+      data: { exam_id: examId, student_id: studentId },
+      skipDuplicates: true,
     })
   },
 
@@ -273,51 +336,119 @@ export const examService = {
   },
 
   async startExam(participantId: number) {
-    return await prisma.examParticipant.update({
-      where: { id: participantId },
-      data: {
-        status: "MENGERJAKAN",
-        waktu_mulai: new Date(),
-      }
-    })
-  },
-
-  async saveAnswer(participantId: number, bankSoalId: number, selectedOptionId?: number, jawabanEsai?: string) {
-    return await prisma.examAnswer.upsert({
-      where: {
-        participant_id_bank_soal_id: {
-          participant_id: participantId,
-          bank_soal_id: bankSoalId
-        }
-      },
-      update: {
-        selected_option_id: selectedOptionId,
-        jawaban_esai: jawabanEsai,
-      },
-      create: {
-        participant_id: participantId,
-        bank_soal_id: bankSoalId,
-        selected_option_id: selectedOptionId,
-        jawaban_esai: jawabanEsai,
-      }
+    return prisma.examParticipant.updateMany({
+      where: { id: participantId, status: "BELUM_MULAI" },
+      data: { status: "MENGERJAKAN", waktu_mulai: new Date() },
     })
   },
 
   async submitExam(participantId: number) {
-    const participant = await prisma.examParticipant.findUnique({
-      where: { id: participantId },
-      include: {
-        answers: true,
-        exam: {
-          include: {
-            paket_soal: {
-              include: {
-                items: {
-                  include: {
-                    bank_soal: {
-                      include: {
-                        options: true
-                      }
+    return prisma.$transaction(async (tx) => {
+      await lockParticipant(tx, participantId)
+      const participant = await tx.examParticipant.findUniqueOrThrow({ where: { id: participantId } })
+      if (participant.status === "SELESAI") return participant
+      if (participant.status !== "MENGERJAKAN") throw new AppError("Sesi ujian tidak aktif.", 409)
+      return gradeExam(tx, participantId)
+    })
+  },
+
+  async recordStudentAnswers(
+    participantId: number,
+    studentId: number,
+    action: "save" | "submit" | "violation",
+    answers: AnswerInput[],
+    instant: boolean,
+  ) {
+    const receivedAt = Date.now()
+    return prisma.$transaction(async (tx) => {
+      await lockParticipant(tx, participantId)
+      const participant = await tx.examParticipant.findUnique({
+        where: { id: participantId },
+        include: { exam: { include: { paket_soal: { include: {
+          items: { include: { bank_soal: { include: { options: true } } } },
+        } } } } },
+      })
+      if (!participant || participant.student_id !== studentId) {
+        throw new AppError("Sesi ujian tidak ditemukan.", 404)
+      }
+      if (participant.status === "SELESAI" && action === "submit") return studentResult(participant, participant.exam.tampilkan_nilai)
+      if (participant.status !== "MENGERJAKAN" || !participant.waktu_mulai) {
+        throw new AppError("Sesi ujian tidak aktif.", 409)
+      }
+
+      const expired = participant.exam.status !== "PUBLISH"
+        || receivedAt >= examDeadline(participant.exam, participant.waktu_mulai)
+      if (expired) {
+        if (action === "submit") {
+          return {
+            ...studentResult(await gradeExam(tx, participantId), participant.exam.tampilkan_nilai),
+            late: true,
+          }
+        }
+        throw new AppError("Waktu ujian berakhir.", 409)
+      }
+
+      if (action === "violation") {
+        const updated = await tx.examParticipant.update({
+          where: { id: participantId }, data: { violation_count: { increment: 1 } },
+        })
+        if (!instant && updated.violation_count < 3) return studentResult(updated, false)
+        await gradeExam(tx, participantId)
+        const locked = await tx.examParticipant.update({
+          where: { id: participantId },
+          data: { status: "CURANG", catatan_guru: "Sesi dihentikan oleh pengawasan ujian." },
+        })
+        return studentResult(locked, false)
+      }
+
+      const questions = new Map(participant.exam.paket_soal.items.map(({ bank_soal }) => [bank_soal.id, bank_soal]))
+      for (const answer of answers) {
+        const question = questions.get(answer?.bank_soal_id)
+        if (!question) throw new AppError("Soal tidak termasuk dalam paket ujian.", 400)
+        const selected = answer.selected_option_id == null ? null : Number(answer.selected_option_id)
+        const essay = answer.jawaban_esai ?? null
+        if (question.tipe_soal === "PILIHAN_GANDA"
+          ? essay !== null || (selected !== null && !question.options.some((option) => option.id === selected))
+          : selected !== null || (essay !== null && typeof essay !== "string")) {
+          throw new AppError("Jawaban tidak sesuai jenis atau pilihan soal.", 400)
+        }
+        const identity = { participant_id: participantId, bank_soal_id: question.id }
+        const data = { selected_option_id: selected, jawaban_esai: essay }
+        await tx.examAnswer.upsert({
+          where: { participant_id_bank_soal_id: identity },
+          update: data,
+          create: { ...identity, ...data },
+        })
+      }
+      return action === "submit"
+        ? studentResult(await gradeExam(tx, participantId), participant.exam.tampilkan_nilai)
+        : null
+    }, { maxWait: 10_000, timeout: 15_000 })
+  },
+}
+
+function studentResult(
+  participant: { id: number; status: string; violation_count: number; nilai_akhir: number | null },
+  showScore: boolean,
+) {
+  const { id, status, violation_count, nilai_akhir } = participant
+  return { id, status, violation_count, nilai_akhir: showScore ? nilai_akhir : null }
+}
+
+async function gradeExam(tx: Prisma.TransactionClient, participantId: number) {
+  const participant = await tx.examParticipant.findUnique({
+    where: { id: participantId },
+    include: {
+      answers: true,
+      exam: {
+        include: {
+          paket_soal: {
+            include: {
+              items: {
+                include: {
+                  bank_soal: {
+                    include: {
+                      options: true
                     }
                   }
                 }
@@ -326,74 +457,74 @@ export const examService = {
           }
         }
       }
-    })
+    }
+  })
 
-    if (!participant) throw new Error("Participant not found")
+  if (!participant) throw new Error("Participant not found")
 
-    let totalScore = 0
-    let maxPossibleScore = 0
+  let totalScore = 0
+  let maxPossibleScore = 0
 
-    const paketItems = participant.exam?.paket_soal?.items || []
+  const paketItems = participant.exam?.paket_soal?.items || []
 
-    for (const item of paketItems) {
-      maxPossibleScore += item.bobot
-      
-      const answer = participant.answers.find(a => a.bank_soal_id === item.bank_soal_id)
-      if (answer) {
-        let isCorrect: boolean | null = false
-        let itemScore: number | null = 0
+  for (const item of paketItems) {
+    maxPossibleScore += item.bobot
 
-        if (item.bank_soal.tipe_soal === "PILIHAN_GANDA" && answer.selected_option_id) {
-          const correctOption = item.bank_soal.options.find(o => o.is_correct)
-          isCorrect = !!correctOption && correctOption.id === answer.selected_option_id
-          itemScore = isCorrect ? item.bobot : 0
-        } else if (item.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai) {
-          const correctOption = item.bank_soal.options.find(o => o.is_correct)
-          const studentAns = answer.jawaban_esai.toLowerCase().trim()
-          
-          if (correctOption && correctOption.teks) {
-            const correctAns = correctOption.teks.toLowerCase().trim()
-            // Check exact match or keyword inclusion
-            if (studentAns === correctAns || (correctAns.length >= 3 && (studentAns.includes(correctAns) || correctAns.includes(studentAns)))) {
-              isCorrect = true
-              itemScore = item.bobot
-            } else {
-              // Not automatically matched: leave as pending teacher/AI review
-              isCorrect = null
-              itemScore = null
-            }
+    const answer = participant.answers.find(a => a.bank_soal_id === item.bank_soal_id)
+    if (answer) {
+      let isCorrect: boolean | null = false
+      let itemScore: number | null = 0
+
+      if (item.bank_soal.tipe_soal === "PILIHAN_GANDA" && answer.selected_option_id) {
+        const correctOption = item.bank_soal.options.find(o => o.is_correct)
+        isCorrect = !!correctOption && correctOption.id === answer.selected_option_id
+        itemScore = isCorrect ? item.bobot : 0
+      } else if (item.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai) {
+        const correctOption = item.bank_soal.options.find(o => o.is_correct)
+        const studentAns = answer.jawaban_esai.toLowerCase().trim()
+
+        if (correctOption && correctOption.teks) {
+          const correctAns = correctOption.teks.toLowerCase().trim()
+          // Only an exact match receives automatic essay credit.
+          if (studentAns === correctAns) {
+            isCorrect = true
+            itemScore = item.bobot
           } else {
-            // No rubric option present yet: leave as pending review
+            // Not automatically matched: leave as pending teacher/AI review
             isCorrect = null
             itemScore = null
           }
+        } else {
+          // No rubric option present yet: leave as pending review
+          isCorrect = null
+          itemScore = null
         }
+      }
 
-        // Update answer in DB
-        await prisma.examAnswer.update({
-          where: { id: answer.id },
-          data: { 
-            is_correct: isCorrect,
-            nilai: itemScore
-          }
-        });
-
-        if (itemScore && itemScore > 0) {
-          totalScore += itemScore;
+      // Update answer in DB
+      await tx.examAnswer.update({
+        where: { id: answer.id },
+        data: {
+          is_correct: isCorrect,
+          nilai: itemScore
         }
+      });
+
+      if (itemScore && itemScore > 0) {
+        totalScore += itemScore;
       }
     }
-
-    const finalScore = maxPossibleScore > 0 ? (totalScore / maxPossibleScore) * 100 : 0;
-    const roundedScore = Math.round(finalScore * 100) / 100;
-
-    return await prisma.examParticipant.update({
-      where: { id: participantId },
-      data: {
-        status: "SELESAI",
-        waktu_selesai: new Date(),
-        nilai_akhir: roundedScore
-      }
-    });
   }
+
+  const finalScore = maxPossibleScore > 0 ? (totalScore / maxPossibleScore) * 100 : 0;
+  const roundedScore = Math.round(finalScore * 100) / 100;
+
+  return await tx.examParticipant.update({
+    where: { id: participantId },
+    data: {
+      status: "SELESAI",
+      waktu_selesai: new Date(),
+      nilai_akhir: roundedScore
+    }
+  });
 }

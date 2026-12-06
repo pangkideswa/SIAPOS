@@ -499,6 +499,7 @@ export const BankSoalScalarFieldEnum = {
   kode_soal: 'kode_soal',
   mata_pelajaran: 'mata_pelajaran',
   pertanyaan: 'pertanyaan',
+  tingkat: 'tingkat',
   tipe_soal: 'tipe_soal',
   kesulitan: 'kesulitan',
   status: 'status',

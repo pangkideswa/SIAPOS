@@ -1,5 +1,6 @@
 "use client"
 
+import { examTimeInput } from "@/lib/exam-datetime"
 import { useState, useEffect } from "react"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
@@ -82,8 +83,8 @@ export function QuizFormDialog({
         paket_soal_id: editingItem.paket_soal_id,
         teaching_class_id: editingItem.teaching_class_id ?? null,
         kelas: editingItem.kelas,
-        tanggal_mulai: editingItem.tanggal_mulai.slice(0, 16),
-        tanggal_berakhir: editingItem.tanggal_berakhir.slice(0, 16),
+        tanggal_mulai: examTimeInput(editingItem.tanggal_mulai),
+        tanggal_berakhir: examTimeInput(editingItem.tanggal_berakhir),
         durasi: editingItem.durasi,
         percobaan_maksimal: editingItem.percobaan_maksimal,
         acak_urutan_soal: editingItem.acak_urutan_soal,
@@ -109,6 +110,9 @@ export function QuizFormDialog({
     if (!form.teaching_class_id && !form.kelas) newErrors.teaching_class_id = "Kelas Mengajar wajib dipilih"
     if (!form.tanggal_mulai) newErrors.tanggal_mulai = "Tanggal mulai wajib diisi"
     if (!form.tanggal_berakhir) newErrors.tanggal_berakhir = "Tanggal berakhir wajib diisi"
+    if (form.tanggal_berakhir && form.tanggal_mulai >= form.tanggal_berakhir) {
+      newErrors.tanggal_berakhir = "Waktu selesai harus setelah waktu mulai"
+    }
     if (form.durasi <= 0) newErrors.durasi = "Durasi harus lebih dari 0"
     if (form.percobaan_maksimal <= 0) newErrors.percobaan_maksimal = "Percobaan maksimal harus lebih dari 0"
     setErrors(newErrors)

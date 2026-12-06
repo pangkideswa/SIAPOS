@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useEffect, useRef } from "react"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
@@ -78,6 +79,7 @@ export function BankSoalFormDialog({
         pilihan: editingItem.pilihan,
         jawaban_benar: editingItem.jawaban_benar,
         mata_pelajaran: editingItem.mata_pelajaran,
+        tingkat: editingItem.tingkat ?? null,
         guru_id: editingItem.guru_id ?? null,
         kesulitan: editingItem.kesulitan,
         status: editingItem.status,
@@ -121,6 +123,7 @@ export function BankSoalFormDialog({
   function validate(): boolean {
     const newErrors: Record<string, string> = {}
     if (!form.pertanyaan.trim()) newErrors.pertanyaan = "Pertanyaan wajib diisi"
+    if (!editingItem && !form.tingkat) newErrors.tingkat = "Kelas wajib dipilih"
     if (!form.mata_pelajaran) newErrors.mata_pelajaran = "Mata pelajaran wajib dipilih"
     if (!form.guru_id) newErrors.guru_id = "Guru wajib dipilih"
     if (form.tipe_soal === "Pilihan Ganda") {
@@ -333,6 +336,16 @@ export function BankSoalFormDialog({
                 </SelectContent>
               </Select>
               {errors.mata_pelajaran && <p className="text-xs text-destructive">{errors.mata_pelajaran}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="bank-soal-tingkat">Kelas</Label>
+              <Select value={form.tingkat ?? ""} onValueChange={(value) => handleChange("tingkat", value || null)}>
+                <SelectTrigger id="bank-soal-tingkat"><SelectValue placeholder="Pilih kelas" /></SelectTrigger>
+                <SelectContent>
+                  {QUESTION_GRADES.map((grade) => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {errors.tingkat && <p className="text-xs text-destructive">{errors.tingkat}</p>}
             </div>
             <div className="space-y-2">
               <Label>Guru *</Label>

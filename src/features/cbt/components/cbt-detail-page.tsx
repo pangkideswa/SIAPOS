@@ -337,12 +337,13 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       const json = await res.json()
 
       if (json.success) {
-        toast.success(json.message || "Aksi berhasil dieksekusi")
+        if (json.data?.failed) toast.warning(json.message)
+        else toast.success(json.message || "Aksi berhasil dieksekusi")
         setActionType(null)
         setSelectedParticipant(null)
         await loadData(true)
       } else {
-        toast.error(json.error || "Gagal mengeksekusi aksi")
+        toast.error(json.error || json.message || "Gagal mengeksekusi aksi")
       }
     } catch (error) {
       toast.error("Gagal menghubungi server")

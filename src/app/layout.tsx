@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next"
-import { Plus_Jakarta_Sans } from "next/font/google"
+import localFont from "next/font/local"
 import { QueryProvider } from '@/providers/query-provider'
 import { ThemeProvider } from "@/components/theme-provider"
 import { SettingsProvider } from "@/contexts/settings-context"
 import { getCachedSettings } from "@/lib/settings"
 import "./globals.css"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-const jakartaSans = Plus_Jakarta_Sans({
+const jakartaSans = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
   display: "swap",
 })
 

@@ -142,6 +142,7 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
       const createdItem = await bankSoalService.create({
         kode_soal: kode,
         mata_pelajaran,
+        tingkat: tingkat ? String(tingkat).trim() : null,
         pertanyaan: q.pertanyaan || "Pertanyaan kosong",
         tipe_soal: qType,
         kesulitan: ["MUDAH", "SEDANG", "SULIT"].includes(q.kesulitan) ? q.kesulitan : "SEDANG",

@@ -81,7 +81,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
     <div className="space-y-6">
       <PageHeader
         title={soal.kode_soal}
-        description={`Soal ${tipeLabel} — ${soal.mata_pelajaran}`}
+        description={`Soal ${tipeLabel} · ${soal.mata_pelajaran} · ${soal.tingkat ? "Kelas " + soal.tingkat : "Kelas belum diisi"}`}
         action={
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => router.push(`${basePath}/bank-soal`)}>

@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser } from "@/auth/api-authorization"
+import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { examService } from "@/services/exam.service"
 
@@ -11,7 +11,8 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)
@@ -40,7 +41,7 @@ export async function GET(
       where: { exam_id: examId },
       include: {
         student: {
-          include: { user: true },
+          select: { id: true, nama_lengkap: true, nisn: true, nis: true, kelas: true },
         },
         answers: true,
       },
@@ -57,7 +58,7 @@ export async function GET(
           kelas: targetClass,
           status: "Aktif",
         },
-        include: { user: true },
+        select: { id: true, nama_lengkap: true, nisn: true, nis: true, kelas: true },
         orderBy: { nama_lengkap: "asc" },
       })
     }
@@ -116,7 +117,8 @@ export async function POST(
 ) {
   try {
     const { id } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)
@@ -129,6 +131,8 @@ export async function POST(
       if (!participant_id) {
         return apiError(new Error("ID peserta wajib disertakan"), 400)
       }
+      const participant = await prisma.examParticipant.findFirst({ where: { id: participant_id, exam_id: examId } })
+      if (!participant) return apiError(new Error("Peserta tidak ditemukan."), 404)
       const result = await examService.submitExam(participant_id)
       return ok(result, "Ujian siswa berhasil diselesaikan secara paksa")
     }
@@ -143,9 +147,11 @@ export async function POST(
         select: { id: true },
       })
 
+      let completed = 0
       for (const p of activeParticipants) {
         try {
           await examService.submitExam(p.id)
+          completed++
         } catch (e) {
           console.error(`Gagal force submit peserta ${p.id}:`, e)
         }
@@ -163,30 +169,34 @@ export async function POST(
         return apiError(new Error("ID peserta wajib disertakan"), 400)
       }
 
-      const existing = await prisma.examParticipant.findUnique({
-        where: { id: participant_id },
+      const existing = await prisma.examParticipant.findFirst({
+        where: { id: participant_id, exam_id: examId },
       })
       if (!existing) return apiError(new Error("Peserta tidak ditemukan"), 404)
 
       if (type === "restart") {
         // Complete restart: remove answers and set to BELUM_MULAI
-        await prisma.examAnswer.deleteMany({
-          where: { participant_id },
-        })
+        const updated = await prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${existing.id} FOR UPDATE`
+          await tx.examAnswer.deleteMany({
+            where: { participant_id },
+          })
 
-        const updated = await prisma.examParticipant.update({
-          where: { id: participant_id },
-          data: {
-            status: "BELUM_MULAI",
-            waktu_mulai: null,
-            waktu_selesai: null,
-            nilai_akhir: null,
-            violation_count: 0,
-            catatan_guru: "Ujian di-reset ulang total oleh guru/pengawas.",
-          },
+          return tx.examParticipant.update({
+            where: { id: participant_id },
+            data: {
+              status: "BELUM_MULAI",
+              waktu_mulai: null,
+              waktu_selesai: null,
+              nilai_akhir: null,
+              violation_count: 0,
+              catatan_guru: "Ujian di-reset ulang total oleh guru/pengawas.",
+            },
+          })
         })
         return ok(updated, "Sesi ujian siswa berhasil di-reset ulang dari awal")
       } else {
+        if (existing.status !== "CURANG") return apiError(new Error("Sesi tidak sedang dikunci."), 409)
         // Unlock only: clear violations and allow student to continue
         const updated = await prisma.examParticipant.update({
           where: { id: participant_id },

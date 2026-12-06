@@ -70,6 +70,25 @@ export async function getTeacherProfile(user: ApiUser) {
   })
 }
 
+export async function examWhereForTeacher(user: ApiUser) {
+  if (isAdmin(user)) return {}
+  const teacherId = await getTeacherId(user)
+  if (!teacherId) throw new AppError("Profil guru tidak ditemukan.", 403)
+  return { OR: [
+    { teaching_class_id: { in: [...await allowedTeachingClassIdsFor(user)] } },
+    { paket_soal: { guru_id: teacherId } },
+  ] }
+}
+
+export async function assertExamStaffAccess(user: ApiUser, examId: number) {
+  if (!Number.isSafeInteger(examId)) throw new AppError("ID ujian tidak valid.", 400)
+  const exam = await prisma.exam.findFirst({
+    where: { id: examId, ...await examWhereForTeacher(user) },
+    select: { id: true },
+  })
+  if (!exam) throw new NotFoundError("Ujian tidak ditemukan.")
+}
+
 export async function getStudentId(user: ApiUser): Promise<number | null> {
   if (isAdmin(user)) return null
   if (user.role !== "siswa") return null
@@ -91,6 +110,14 @@ export async function getStudentProfile(user: ApiUser) {
       ],
     },
     select: { id: true, kelas: true, classroom_id: true },
+  })
+}
+
+export async function getExamStudentProfile(user: ApiUser) {
+  if (user.role !== "siswa") return null
+  return prisma.student.findFirst({
+    where: { user_id: user.id },
+    select: { id: true, kelas: true, classroom_id: true, classroom: { select: { name: true } } },
   })
 }
 

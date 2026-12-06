@@ -19,6 +19,7 @@ export interface BankSoal {
   pilihan: PilihanGanda | null
   jawaban_benar: string
   mata_pelajaran: string
+  tingkat: string | null
   guru_nama: string
   guru_id: number | null
   kesulitan: KesulitanSoal

@@ -50,11 +50,16 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
   const [exam, setExam] = useState<any>(null)
   const [participant, setParticipant] = useState<any>(null)
+  const [totalSoal, setTotalSoal] = useState(0)
   const [soalList, setSoalList] = useState<any[]>([])
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<CBTAnswer[]>([])
   const [timeLeft, setTimeLeft] = useState(0)
+  const pendingSave = useRef(Promise.resolve())
+  const latestAnswers = useRef(new Map<number, string>())
+  const submitting = useRef(false)
+  const finishRef = useRef<() => Promise<void>>(async () => {})
   const targetEndTimeRef = useRef<number | null>(null)
   const lastViolationRef = useRef<number>(0)
 
@@ -114,6 +119,10 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           setIsCurang(false)
           setIsFinished(false)
           setParticipant(payload.participant)
+          setSoalList(payload.exam.soal_items)
+          const remaining = payload.remaining_seconds ?? 0
+          setTimeLeft(remaining)
+          targetEndTimeRef.current = Date.now() + remaining * 1000
           setViolationCount(payload.participant.violation_count || 0)
           toast.success("Ujian telah dibuka kembali oleh pengawas! Memasuki ujian...")
           if (!document.fullscreenElement) {
@@ -181,6 +190,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           setExam(loadedExam)
           setParticipant(loadedParticipant)
           setSoalList(items)
+          setTotalSoal(payload.total_soal ?? items.length)
           setViolationCount(loadedParticipant?.violation_count || 0)
 
           if (loadedParticipant?.status === "CURANG") {
@@ -228,7 +238,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
               const parsed = JSON.parse(cachedAnswers)
               Object.keys(parsed).forEach((k) => {
                 const sId = Number(k)
-                if (parsed[sId]) {
+                if (typeof parsed[sId] === "string") {
                   initialAnswersMap[sId] = {
                     ...(initialAnswersMap[sId] || { soal_id: sId, ditandai: false }),
                     jawaban: parsed[sId],
@@ -254,12 +264,9 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
           setAnswers(Object.values(initialAnswersMap))
 
-          // If time is already up for an exam that is currently in progress, auto-finish
-          if (loadedParticipant?.status === "MENGERJAKAN" && remainingSecs <= 0) {
-            handleFinish()
-          }
+
         } else {
-          toast.error(json.error || "Gagal memuat ujian")
+          toast.error(json.error || json.message || "Gagal memuat ujian")
         }
       } catch (error) {
         toast.error("Terjadi gangguan koneksi internet")
@@ -276,12 +283,12 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
     const timer = setInterval(() => {
       const now = Date.now()
-      const diff = Math.max(0, Math.round((targetEndTimeRef.current! - now) / 1000))
+      const diff = Math.max(0, Math.ceil((targetEndTimeRef.current! - now) / 1000))
       setTimeLeft(diff)
 
       if (diff <= 0) {
         clearInterval(timer)
-        handleFinish()
+        void finishRef.current()
       }
     }, 1000)
 
@@ -293,6 +300,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
     if (!isStarted || isFinished || isCurang || !participant) return
 
     const triggerViolation = async (reason: string, instant = false) => {
+      if (submitting.current) return
       const now = Date.now()
       if (!instant && now - lastViolationRef.current < 1500) {
         return
@@ -428,9 +436,13 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       if (json.data || json.success) {
         const payload = json.data || json
         setParticipant(payload.participant)
-        const remainingSecs = (payload.remaining_seconds && payload.remaining_seconds > 0)
-          ? payload.remaining_seconds
-          : (exam.durasi_menit || 60) * 60
+        setExam(payload.exam)
+        setSoalList(payload.exam.soal_items)
+        if (payload.participant?.status === "SELESAI") {
+          setIsFinished(true)
+          return
+        }
+        const remainingSecs = payload.remaining_seconds ?? 0
         setTimeLeft(remainingSecs)
         targetEndTimeRef.current = Date.now() + remainingSecs * 1000
 
@@ -439,7 +451,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           document.documentElement.requestFullscreen().catch(() => {})
         }
       } else {
-        toast.error(json.error || "Gagal memulai ujian")
+        toast.error(json.error || json.message || "Gagal memulai ujian")
       }
     } catch (e) {
       toast.error("Terjadi gangguan koneksi internet")
@@ -458,9 +470,10 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   // Handle Answer with Instant LocalStorage & Auto-Save
   const handleAnswer = useCallback(
     async (jawaban: string) => {
-      if (!currentSoal || !participant) return
+      if (!currentSoal || !participant || submitting.current || Date.now() >= (targetEndTimeRef.current ?? 0)) return
 
       setSaveStatus("saving")
+      latestAnswers.current.set(currentSoal.id, jawaban)
 
       // 1. Update State
       setAnswers((prev) => {
@@ -482,31 +495,45 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       }
 
       // 3. Auto-save to Server
-      try {
-        const payload = {
-          participant_id: participant.id,
-          action: "save",
-          answers: [
-            {
-              bank_soal_id: currentSoal.id,
-              selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-              jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null,
-            },
-          ],
-        }
-        const res = await fetch("/api/exams/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-        if (res.ok) {
-          setSaveStatus("saved")
-        } else {
+      pendingSave.current = pendingSave.current.then(async () => {
+        if (submitting.current || latestAnswers.current.get(currentSoal.id) !== jawaban) return
+        try {
+          const payload = {
+            participant_id: participant.id,
+            action: "save",
+            answers: [
+              {
+                bank_soal_id: currentSoal.id,
+                selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
+                jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null,
+              },
+            ],
+          }
+          const res = await fetch("/api/exams/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(8_000),
+          })
+          if (res.ok && latestAnswers.current.get(currentSoal.id) === jawaban) {
+            try {
+              const key = `cbt_answers_${participant.id}`
+              const cached = JSON.parse(localStorage.getItem(key) || "{}")
+              if (cached[currentSoal.id] === jawaban) {
+                delete cached[currentSoal.id]
+                localStorage.setItem(key, JSON.stringify(cached))
+              }
+            } catch {
+              // Server has already acknowledged the answer.
+            }
+            setSaveStatus("saved")
+          } else if (!res.ok) {
+            setSaveStatus("offline")
+          }
+        } catch {
           setSaveStatus("offline")
         }
-      } catch (e) {
-        setSaveStatus("offline")
-      }
+      })
     },
     [currentSoal, participant]
   )
@@ -534,22 +561,20 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
   // Handle Final Submission
   async function handleFinish() {
+    if (!participant?.id || submitting.current) return
+    submitting.current = true
     setShowFinishDialog(false)
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(console.error)
-    }
-    setIsFinished(true)
     setIsLoading(true)
 
     try {
       const formattedAnswers = answers
-        .filter((a) => a.jawaban && a.jawaban.trim() !== "")
+        .filter((a) => a.jawaban.trim() || latestAnswers.current.has(a.soal_id))
         .map((a) => {
           const soal = soalList.find((s) => s.id === a.soal_id)
           const isPilihanGanda = soal?.tipe_soal === "PILIHAN_GANDA"
           return {
             bank_soal_id: a.soal_id,
-            selected_option_id: isPilihanGanda && !isNaN(Number(a.jawaban)) ? Number(a.jawaban) : undefined,
+            selected_option_id: isPilihanGanda && a.jawaban.trim() ? Number(a.jawaban) : null,
             jawaban_esai: !isPilihanGanda ? a.jawaban : undefined,
           }
         })
@@ -563,25 +588,34 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15_000),
       })
       const json = await res.json()
-      if ((json.success || json.data) && json.data) {
+      if (res.ok && json.data?.status === "SELESAI") {
         setParticipant(json.data)
+        setIsFinished(true)
+        if (document.fullscreenElement) document.exitFullscreen().catch(console.error)
         // Clean local cache after successful submission
         if (participant?.id) {
           localStorage.removeItem(`cbt_answers_${participant.id}`)
           localStorage.removeItem(`cbt_bookmarks_${participant.id}`)
         }
-        toast.success("Ujian berhasil dikumpulkan!")
+        if (json.data.late) toast.warning("Waktu ujian habis. Jawaban yang sudah diterima server telah dikumpulkan.")
+        else toast.success("Ujian berhasil dikumpulkan!")
       } else {
         toast.error(json.error || json.message || "Gagal mengumpulkan ujian")
       }
     } catch (e) {
-      toast.error("Gagal mengirim jawaban akhir. Hubungi pengawas ujian.")
+      toast.error("Pengumpulan belum terkonfirmasi. Coba kumpulkan lagi atau hubungi pengawas.")
     } finally {
+      submitting.current = false
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    finishRef.current = handleFinish
+  })
 
   function formatTime(seconds: number) {
     const h = Math.floor(seconds / 3600)
@@ -646,7 +680,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
     )
   }
 
-  if (!exam || soalList.length === 0) {
+  if (!exam || (!isFinished && totalSoal === 0)) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <p className="text-muted-foreground">Ujian CBT tidak ditemukan atau paket soal belum terisi.</p>
@@ -674,7 +708,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-lg border p-4 text-center bg-card">
             <p className="text-sm text-muted-foreground">Total Soal</p>
-            <p className="text-2xl font-bold">{soalList.length} Butir</p>
+            <p className="text-2xl font-bold">{totalSoal} Butir</p>
           </div>
           <div className="rounded-lg border p-4 text-center bg-card">
             <p className="text-sm text-muted-foreground">Durasi Ujian</p>
@@ -782,7 +816,9 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           </div>
         ) : (
           <div className="rounded-lg border p-6 max-w-md mx-auto bg-muted/40 text-sm text-muted-foreground space-y-2">
-            <p className="font-medium text-foreground">Jawaban Anda berhasil disimpan!</p>
+            <p className="font-medium text-foreground">
+              {participant?.late ? "Jawaban yang tersimpan di server telah dikumpulkan." : "Jawaban Anda berhasil dikumpulkan."}
+            </p>
             <p>
               Hasil evaluasi dan nilai ujian akhir akan diumumkan oleh guru atau pihak sekolah setelah seluruh periode ujian berakhir.
             </p>

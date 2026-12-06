@@ -1,5 +1,6 @@
 "use client"
 
+import { examTimeIso } from "@/lib/exam-datetime"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -201,8 +202,8 @@ export function QuizListPage() {
       const dbPayload = {
         ...formData,
         tipe: "QUIZ",
-        waktu_mulai: formData.tanggal_mulai ? new Date(formData.tanggal_mulai).toISOString() : undefined,
-        waktu_selesai: formData.tanggal_berakhir ? new Date(formData.tanggal_berakhir).toISOString() : undefined,
+        waktu_mulai: examTimeIso(formData.tanggal_mulai),
+        waktu_selesai: examTimeIso(formData.tanggal_berakhir),
         durasi_menit: formData.durasi,
         status: formData.status === "Publish" ? "PUBLISH" : formData.status === "Ditutup" ? "SELESAI" : "DRAFT",
       }

@@ -308,6 +308,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData()
 
     const file = formData.get("file")
+    const tingkat = String(formData.get("tingkat") || "").trim() || null
     const mataPelajaran = String(formData.get("mata_pelajaran") || "").trim()
 
     if (!mataPelajaran) {
@@ -374,6 +375,7 @@ export async function POST(request: NextRequest) {
       const item = await bankSoalService.create({
         kode_soal: `IMP-${prefix}-${stamp}-${i + 1}`,
         mata_pelajaran: mataPelajaran,
+        tingkat,
         pertanyaan: q.pertanyaan,
         tipe_soal: q.tipe_soal,
         kesulitan: q.kesulitan,

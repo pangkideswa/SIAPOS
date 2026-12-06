@@ -45,6 +45,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
   
   const [quiz, setQuiz] = useState<any>(null)
   const [participant, setParticipant] = useState<any>(null)
+  const [totalSoal, setTotalSoal] = useState(0)
   const [soalList, setSoalList] = useState<any[]>([])
   
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -182,6 +183,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
              items = [...items].sort(() => Math.random() - 0.5)
           }
           setSoalList(items)
+          setTotalSoal(payload.total_soal ?? items.length)
           setTimeLeft(payload.remaining_seconds ?? ((loadedExam?.durasi_menit || 60) * 60))
           
           // Load previous answers
@@ -355,13 +357,22 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     }
 
     try {
-      await fetch(`/api/exams/${id}/start`, {
+      const response = await fetch(`/api/exams/${id}/start`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ start: true }),
       })
-    } catch (e) {
-      console.error(e)
+      const result = await response.json()
+      if (!response.ok || !result.data?.participant) {
+        toast.error(result.error || "Kuis gagal dimulai")
+        return
+      }
+      setParticipant(result.data.participant)
+      setSoalList(result.data.exam.soal_items)
+      setTimeLeft(result.data.remaining_seconds)
+    } catch {
+      toast.error("Koneksi terputus saat memulai kuis")
+      return
     }
     setIsStarted(true)
     if (document.documentElement.requestFullscreen) {
@@ -420,10 +431,6 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
 
   async function handleFinish() {
     setShowFinishDialog(false)
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(console.error)
-    }
-    setIsFinished(true)
     setIsLoading(true)
     try {
       const payload = {
@@ -435,8 +442,12 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
          body: JSON.stringify(payload)
       })
       const json = await res.json()
-      if (json.success) {
-         setParticipant(json.data)
+      if (res.ok && json.data?.status === "SELESAI") {
+        setParticipant(json.data)
+        setIsFinished(true)
+        if (document.fullscreenElement) document.exitFullscreen().catch(console.error)
+      } else {
+        toast.error(json.error || "Pengumpulan belum terkonfirmasi. Coba lagi.")
       }
     } catch (e) {
       toast.error("Gagal mengirim jawaban akhir")
@@ -506,7 +517,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     )
   }
 
-  if (!quiz || soalList.length === 0) {
+  if (!quiz || (!isFinished && totalSoal === 0)) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <p className="text-muted-foreground">Kuis tidak ditemukan atau butir soal masih kosong.</p>
@@ -536,7 +547,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs">
             <p className="text-xs text-muted-foreground font-semibold">Total Soal</p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{soalList.length}</p>
+            <p className="text-2xl font-bold text-foreground mt-0.5">{totalSoal}</p>
           </div>
           <div className="rounded-2xl border border-border/80 bg-card p-4 text-center shadow-xs">
             <p className="text-xs text-muted-foreground font-semibold">Durasi Kuis</p>

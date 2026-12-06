@@ -2,7 +2,7 @@ import "server-only"
 import { NextRequest } from "next/server"
 import { bankSoalService } from "@/services/bank-soal.service"
 import { ok, created, apiError } from "@/lib/api-utils"
-import { isAdmin, requireApiUser } from "@/auth/api-authorization"
+import { getTeacherId, requireApiUser } from "@/auth/api-authorization"
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,13 +31,8 @@ export async function POST(request: NextRequest) {
     const user = await requireApiUser("super_admin", "admin", "guru")
     const body = await request.json()
     
-    let guruId = body.guru_id
-    if (user.role === "guru" && !guruId) {
-      const teacher = await import("@/lib/prisma").then(m => m.prisma.teacher.findUnique({
-        where: { user_id: user.id }
-      }))
-      guruId = teacher?.id
-    }
+    const guruId = user.role === "guru" ? await getTeacherId(user) : body.guru_id
+    if (user.role === "guru" && !guruId) return apiError(new Error("Profil guru tidak ditemukan."), 403)
 
     const createdItem = await bankSoalService.create({
       ...body,

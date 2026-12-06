@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser, getStudentProfile, isAdmin } from "@/auth/api-authorization"
+import { requireApiUser, getExamStudentProfile, examWhereForTeacher } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(
@@ -16,14 +16,12 @@ export async function GET(
     // Authorization check
     let whereClause: any = { id: participantId }
     if (user.role === "siswa") {
-      const student = await getStudentProfile(user)
+      const student = await getExamStudentProfile(user)
       if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
       whereClause.student_id = student.id
+      whereClause.status = { in: ["SELESAI", "CURANG"] }
     } else if (user.role === "guru") {
-      const teacher = await prisma.teacher.findUnique({ where: { user_id: user.id } })
-      if (teacher) {
-        whereClause.exam = { teaching_class: { teacher_id: teacher.id } }
-      }
+      whereClause.exam = await examWhereForTeacher(user)
     }
 
     const participant = await prisma.examParticipant.findFirst({
@@ -58,6 +56,9 @@ export async function GET(
 
     if (!exam) return apiError(new Error("Ujian tidak ditemukan"), 404)
 
+    const showScore = user.role !== "siswa" || exam.tampilkan_nilai
+    const showKey = user.role !== "siswa" || (showScore && (exam.status === "SELESAI"
+      || Boolean(exam.waktu_selesai && exam.waktu_selesai.getTime() <= Date.now())))
     // Map to detail format
     let statusHasil = "Menunggu Penilaian"
     let jumlah_benar = 0
@@ -65,7 +66,7 @@ export async function GET(
     let jumlah_kosong = 0
     const jumlah_soal = participant.answers.length
 
-    const soal_review = participant.answers.map((a, i) => {
+    const soal_review = showKey ? participant.answers.map((a, i) => {
       let jawabanPesertaTeks = null
       let jawabanBenarTeks = "-"
       
@@ -99,9 +100,9 @@ export async function GET(
         jawaban_benar: jawabanBenarTeks,
         status
       }
-    })
+    }) : []
 
-    if (participant.status === "SELESAI" && participant.nilai_akhir !== null) {
+    if (showScore && participant.status === "SELESAI" && participant.nilai_akhir !== null) {
       statusHasil = participant.nilai_akhir >= exam.kkm ? "Lulus" : "Tidak Lulus"
     } else if (participant.status === "MENGERJAKAN") {
       statusHasil = "Menunggu Penilaian"
@@ -121,7 +122,7 @@ export async function GET(
       waktu_mulai: participant.waktu_mulai?.toISOString() || "",
       waktu_selesai: participant.waktu_selesai?.toISOString() || "",
       tanggal: participant.created_at.toISOString(),
-      nilai: participant.nilai_akhir,
+      nilai: showScore ? participant.nilai_akhir : null,
       jumlah_soal,
       jumlah_benar,
       jumlah_salah,
@@ -151,10 +152,7 @@ export async function PUT(
     // Authorization check
     let whereClause: any = { id: participantId }
     if (user.role === "guru") {
-      const teacher = await prisma.teacher.findUnique({ where: { user_id: user.id } })
-      if (teacher) {
-        whereClause.exam = { teaching_class: { teacher_id: teacher.id } }
-      }
+      whereClause.exam = await examWhereForTeacher(user)
     }
 
     const participant = await prisma.examParticipant.findFirst({

@@ -41,6 +41,7 @@ export type BankSoalMinAggregateOutputType = {
   kode_soal: string | null
   mata_pelajaran: string | null
   pertanyaan: string | null
+  tingkat: string | null
   tipe_soal: $Enums.QuestionType | null
   kesulitan: $Enums.QuestionDifficulty | null
   status: $Enums.BankSoalStatus | null
@@ -55,6 +56,7 @@ export type BankSoalMaxAggregateOutputType = {
   kode_soal: string | null
   mata_pelajaran: string | null
   pertanyaan: string | null
+  tingkat: string | null
   tipe_soal: $Enums.QuestionType | null
   kesulitan: $Enums.QuestionDifficulty | null
   status: $Enums.BankSoalStatus | null
@@ -69,6 +71,7 @@ export type BankSoalCountAggregateOutputType = {
   kode_soal: number
   mata_pelajaran: number
   pertanyaan: number
+  tingkat: number
   tipe_soal: number
   kesulitan: number
   status: number
@@ -96,6 +99,7 @@ export type BankSoalMinAggregateInputType = {
   kode_soal?: true
   mata_pelajaran?: true
   pertanyaan?: true
+  tingkat?: true
   tipe_soal?: true
   kesulitan?: true
   status?: true
@@ -110,6 +114,7 @@ export type BankSoalMaxAggregateInputType = {
   kode_soal?: true
   mata_pelajaran?: true
   pertanyaan?: true
+  tingkat?: true
   tipe_soal?: true
   kesulitan?: true
   status?: true
@@ -124,6 +129,7 @@ export type BankSoalCountAggregateInputType = {
   kode_soal?: true
   mata_pelajaran?: true
   pertanyaan?: true
+  tingkat?: true
   tipe_soal?: true
   kesulitan?: true
   status?: true
@@ -226,6 +232,7 @@ export type BankSoalGroupByOutputType = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat: string | null
   tipe_soal: $Enums.QuestionType
   kesulitan: $Enums.QuestionDifficulty
   status: $Enums.BankSoalStatus
@@ -264,6 +271,7 @@ export type BankSoalWhereInput = {
   kode_soal?: Prisma.StringFilter<"BankSoal"> | string
   mata_pelajaran?: Prisma.StringFilter<"BankSoal"> | string
   pertanyaan?: Prisma.StringFilter<"BankSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"BankSoal"> | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFilter<"BankSoal"> | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
@@ -283,6 +291,7 @@ export type BankSoalOrderByWithRelationInput = {
   kode_soal?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
   pertanyaan?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrderInput | Prisma.SortOrder
   tipe_soal?: Prisma.SortOrder
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -305,6 +314,7 @@ export type BankSoalWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.BankSoalWhereInput | Prisma.BankSoalWhereInput[]
   mata_pelajaran?: Prisma.StringFilter<"BankSoal"> | string
   pertanyaan?: Prisma.StringFilter<"BankSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"BankSoal"> | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFilter<"BankSoal"> | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
@@ -324,6 +334,7 @@ export type BankSoalOrderByWithAggregationInput = {
   kode_soal?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
   pertanyaan?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrderInput | Prisma.SortOrder
   tipe_soal?: Prisma.SortOrder
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -347,6 +358,7 @@ export type BankSoalScalarWhereWithAggregatesInput = {
   kode_soal?: Prisma.StringWithAggregatesFilter<"BankSoal"> | string
   mata_pelajaran?: Prisma.StringWithAggregatesFilter<"BankSoal"> | string
   pertanyaan?: Prisma.StringWithAggregatesFilter<"BankSoal"> | string
+  tingkat?: Prisma.StringNullableWithAggregatesFilter<"BankSoal"> | string | null
   tipe_soal?: Prisma.EnumQuestionTypeWithAggregatesFilter<"BankSoal"> | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyWithAggregatesFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusWithAggregatesFilter<"BankSoal"> | $Enums.BankSoalStatus
@@ -361,6 +373,7 @@ export type BankSoalCreateInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -379,6 +392,7 @@ export type BankSoalUncheckedCreateInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -396,6 +410,7 @@ export type BankSoalUpdateInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -414,6 +429,7 @@ export type BankSoalUncheckedUpdateInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -432,6 +448,7 @@ export type BankSoalCreateManyInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -446,6 +463,7 @@ export type BankSoalUpdateManyMutationInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -460,6 +478,7 @@ export type BankSoalUncheckedUpdateManyInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -485,6 +504,7 @@ export type BankSoalCountOrderByAggregateInput = {
   kode_soal?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
   pertanyaan?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   tipe_soal?: Prisma.SortOrder
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -505,6 +525,7 @@ export type BankSoalMaxOrderByAggregateInput = {
   kode_soal?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
   pertanyaan?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   tipe_soal?: Prisma.SortOrder
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -519,6 +540,7 @@ export type BankSoalMinOrderByAggregateInput = {
   kode_soal?: Prisma.SortOrder
   mata_pelajaran?: Prisma.SortOrder
   pertanyaan?: Prisma.SortOrder
+  tingkat?: Prisma.SortOrder
   tipe_soal?: Prisma.SortOrder
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -638,6 +660,7 @@ export type BankSoalCreateWithoutGuruInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -655,6 +678,7 @@ export type BankSoalUncheckedCreateWithoutGuruInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -701,6 +725,7 @@ export type BankSoalScalarWhereInput = {
   kode_soal?: Prisma.StringFilter<"BankSoal"> | string
   mata_pelajaran?: Prisma.StringFilter<"BankSoal"> | string
   pertanyaan?: Prisma.StringFilter<"BankSoal"> | string
+  tingkat?: Prisma.StringNullableFilter<"BankSoal"> | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFilter<"BankSoal"> | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
@@ -715,6 +740,7 @@ export type BankSoalCreateWithoutOptionsInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -732,6 +758,7 @@ export type BankSoalUncheckedCreateWithoutOptionsInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -764,6 +791,7 @@ export type BankSoalUpdateWithoutOptionsInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -781,6 +809,7 @@ export type BankSoalUncheckedUpdateWithoutOptionsInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -797,6 +826,7 @@ export type BankSoalCreateWithoutPaket_itemsInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -814,6 +844,7 @@ export type BankSoalUncheckedCreateWithoutPaket_itemsInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -846,6 +877,7 @@ export type BankSoalUpdateWithoutPaket_itemsInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -863,6 +895,7 @@ export type BankSoalUncheckedUpdateWithoutPaket_itemsInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -879,6 +912,7 @@ export type BankSoalCreateWithoutAnswersInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -896,6 +930,7 @@ export type BankSoalUncheckedCreateWithoutAnswersInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -928,6 +963,7 @@ export type BankSoalUpdateWithoutAnswersInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -945,6 +981,7 @@ export type BankSoalUncheckedUpdateWithoutAnswersInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -962,6 +999,7 @@ export type BankSoalCreateManyGuruInput = {
   kode_soal: string
   mata_pelajaran: string
   pertanyaan: string
+  tingkat?: string | null
   tipe_soal?: $Enums.QuestionType
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
@@ -975,6 +1013,7 @@ export type BankSoalUpdateWithoutGuruInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -992,6 +1031,7 @@ export type BankSoalUncheckedUpdateWithoutGuruInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -1009,6 +1049,7 @@ export type BankSoalUncheckedUpdateManyWithoutGuruInput = {
   kode_soal?: Prisma.StringFieldUpdateOperationsInput | string
   mata_pelajaran?: Prisma.StringFieldUpdateOperationsInput | string
   pertanyaan?: Prisma.StringFieldUpdateOperationsInput | string
+  tingkat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tipe_soal?: Prisma.EnumQuestionTypeFieldUpdateOperationsInput | $Enums.QuestionType
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
@@ -1072,6 +1113,7 @@ export type BankSoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   kode_soal?: boolean
   mata_pelajaran?: boolean
   pertanyaan?: boolean
+  tingkat?: boolean
   tipe_soal?: boolean
   kesulitan?: boolean
   status?: boolean
@@ -1092,6 +1134,7 @@ export type BankSoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kode_soal?: boolean
   mata_pelajaran?: boolean
   pertanyaan?: boolean
+  tingkat?: boolean
   tipe_soal?: boolean
   kesulitan?: boolean
   status?: boolean
@@ -1108,6 +1151,7 @@ export type BankSoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kode_soal?: boolean
   mata_pelajaran?: boolean
   pertanyaan?: boolean
+  tingkat?: boolean
   tipe_soal?: boolean
   kesulitan?: boolean
   status?: boolean
@@ -1124,6 +1168,7 @@ export type BankSoalSelectScalar = {
   kode_soal?: boolean
   mata_pelajaran?: boolean
   pertanyaan?: boolean
+  tingkat?: boolean
   tipe_soal?: boolean
   kesulitan?: boolean
   status?: boolean
@@ -1134,7 +1179,7 @@ export type BankSoalSelectScalar = {
   updated_at?: boolean
 }
 
-export type BankSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_soal" | "mata_pelajaran" | "pertanyaan" | "tipe_soal" | "kesulitan" | "status" | "pembahasan" | "lampiran" | "guru_id" | "created_at" | "updated_at", ExtArgs["result"]["bankSoal"]>
+export type BankSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_soal" | "mata_pelajaran" | "pertanyaan" | "tingkat" | "tipe_soal" | "kesulitan" | "status" | "pembahasan" | "lampiran" | "guru_id" | "created_at" | "updated_at", ExtArgs["result"]["bankSoal"]>
 export type BankSoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   guru?: boolean | Prisma.BankSoal$guruArgs<ExtArgs>
   options?: boolean | Prisma.BankSoal$optionsArgs<ExtArgs>
@@ -1162,6 +1207,7 @@ export type $BankSoalPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     kode_soal: string
     mata_pelajaran: string
     pertanyaan: string
+    tingkat: string | null
     tipe_soal: $Enums.QuestionType
     kesulitan: $Enums.QuestionDifficulty
     status: $Enums.BankSoalStatus
@@ -1601,6 +1647,7 @@ export interface BankSoalFieldRefs {
   readonly kode_soal: Prisma.FieldRef<"BankSoal", 'String'>
   readonly mata_pelajaran: Prisma.FieldRef<"BankSoal", 'String'>
   readonly pertanyaan: Prisma.FieldRef<"BankSoal", 'String'>
+  readonly tingkat: Prisma.FieldRef<"BankSoal", 'String'>
   readonly tipe_soal: Prisma.FieldRef<"BankSoal", 'QuestionType'>
   readonly kesulitan: Prisma.FieldRef<"BankSoal", 'QuestionDifficulty'>
   readonly status: Prisma.FieldRef<"BankSoal", 'BankSoalStatus'>

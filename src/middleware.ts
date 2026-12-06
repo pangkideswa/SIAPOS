@@ -9,7 +9,7 @@ const rateLimitCache = new LRUCache<string, { count: number; expiresAt: number }
   ttl: 60000, // 1 minute max TTL
 })
 
-function applyRateLimit(ip: string, pathname: string): boolean {
+function applyRateLimit(ip: string, pathname: string, userId?: string): boolean {
   const now = Date.now()
   let limit = 200 // default max requests per 10s (safe for shared school NAT IP)
   let windowMs = 10000 // 10 seconds
@@ -24,7 +24,9 @@ function applyRateLimit(ip: string, pathname: string): boolean {
     return true // only limit APIs for now
   }
 
-  const key = `${ip}:${pathname.split('/')[2] || 'global'}`
+  const bucket = pathname.split('/')[2] || 'global'
+  const actor = bucket === 'exams' && userId ? `user:${userId}` : `ip:${ip}`
+  const key = `${actor}:${bucket}`
   const entry = rateLimitCache.get(key)
 
   if (!entry || now > entry.expiresAt) {
@@ -83,7 +85,7 @@ export default NextAuth(authConfig).auth((req) => {
   // karena isStaticAsset mengabaikan /api
   if (!pathname.startsWith("/_next") && !pathname.includes(".")) {
     const ip = req.headers.get("x-forwarded-for") ?? "127.0.0.1"
-    if (!applyRateLimit(ip, pathname)) {
+    if (!applyRateLimit(ip, pathname, req.auth?.user?.id)) {
       return new NextResponse("Too Many Requests", { status: 429 })
     }
   }

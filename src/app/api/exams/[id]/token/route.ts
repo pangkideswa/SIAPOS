@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser } from "@/auth/api-authorization"
+import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 
 // Character set without confusing letters (0, O, 1, I)
@@ -21,7 +21,8 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)
@@ -45,7 +46,8 @@ export async function POST(
 ) {
   try {
     const { id } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)

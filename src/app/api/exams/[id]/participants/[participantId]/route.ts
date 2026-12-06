@@ -1,7 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
-import { requireApiUser } from "@/auth/api-authorization"
+import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 
 export async function GET(
@@ -10,7 +10,8 @@ export async function GET(
 ) {
   try {
     const { id, participantId } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     const pId = Number(participantId)
@@ -117,7 +118,8 @@ export async function POST(
 ) {
   try {
     const { id, participantId } = await params
-    await requireApiUser("super_admin", "admin", "guru")
+    const user = await requireApiUser("super_admin", "admin", "guru")
+    await assertExamStaffAccess(user, Number(id))
 
     const examId = Number(id)
     const pId = Number(participantId)

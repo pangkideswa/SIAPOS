@@ -36,7 +36,7 @@ export const userRepository = {
     return prisma.user.findFirst({
       where: {
         OR: [
-          { email: identifier.toLowerCase() },
+          { email: { equals: identifier, mode: "insensitive" } },
           { username: identifier },
           { nip: identifier },
           { nisn: identifier },

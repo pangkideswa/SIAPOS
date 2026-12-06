@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -39,29 +40,14 @@ interface AIPackageGeneratorDialogProps {
 export function AIPackageGeneratorDialog({ open, onOpenChange, onSuccess }: AIPackageGeneratorDialogProps) {
   const [isGenerating, setIsGenerating] = useState(false)
   const [subjects, setSubjects] = useState<{id: number, name: string}[]>([])
-  const [classes, setClasses] = useState<{id: number, name: string}[]>([])
 
   useEffect(() => {
     async function fetchMasterData() {
       try {
-        const [resSubjects, resClasses] = await Promise.all([
-          fetch("/api/subjects"),
-          fetch("/api/classes")
-        ])
+        const resSubjects = await fetch("/api/subjects")
         
-        const [dataSubjects, dataClasses] = await Promise.all([
-          resSubjects.json(),
-          resClasses.json()
-        ])
-
-        if (dataSubjects.data) {
-          const items = dataSubjects.data.data ? dataSubjects.data.data : dataSubjects.data
-          setSubjects(items)
-        }
-        if (dataClasses.data) {
-          const items = dataClasses.data.data ? dataClasses.data.data : dataClasses.data
-          setClasses(items)
-        }
+        const result = await resSubjects.json()
+        if (result.data) setSubjects(result.data.data ?? result.data)
       } catch (error) {
         console.error("Gagal memuat data master", error)
       }
@@ -170,11 +156,7 @@ export function AIPackageGeneratorDialog({ open, onOpenChange, onSuccess }: AIPa
                   <SelectValue placeholder="Pilih kelas..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {classes.length > 0 ? classes.map((c) => (
-                    <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
-                  )) : (
-                    <SelectItem value="loading" disabled>Memuat kelas...</SelectItem>
-                  )}
+                  {QUESTION_GRADES.map((grade) => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
                 </SelectContent>
               </Select>
               {errors.tingkat && <p className="text-xs text-destructive">{errors.tingkat.message}</p>}
