@@ -17,7 +17,12 @@ export async function POST(request: NextRequest) {
     const teacherId = user.role === "guru" ? await getTeacherId(user) : null
     if (user.role === "guru" && !teacherId) return apiError(new Error("Profil guru tidak ditemukan."), 403)
     const result = await bankSoalService.bulkDelete(ids, teacherId ?? undefined)
-    return ok({ count: result.count }, `${result.count} soal berhasil dihapus`)
+    const skipped = new Set(ids).size - result.count
+    const skippedMessage = `${skipped} soal dilewati karena masih dipakai dalam paket atau jawaban ujian, atau tidak dapat diakses.`
+    const message = skipped
+      ? `${result.count ? `${result.count} soal dihapus. ` : ""}${skippedMessage}`
+      : `${result.count} soal berhasil dihapus`
+    return ok({ count: result.count, skipped }, message)
   } catch (error) {
     return apiError(error)
   }

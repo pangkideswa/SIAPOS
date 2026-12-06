@@ -107,6 +107,11 @@ export function BankSoalListPage() {
   })
 
   const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage)
+  const pageIds = paginatedData.map(({ id }) => id)
+  const filteredIds = filteredData.map(({ id }) => id)
+  const selectedIdSet = new Set(selectedIds)
+  const allFilteredSelected = filteredIds.length === selectedIds.length
+    && filteredIds.every((id) => selectedIdSet.has(id))
   
   const mapelOptions = Array.from(new Set(data.map(d => d.mata_pelajaran))).filter(Boolean)
   const guruOptions = Array.from(new Set(data.map(d => d.guru_nama))).filter(Boolean)
@@ -116,15 +121,13 @@ export function BankSoalListPage() {
       key: "select",
       header: (
         <Checkbox
-          checked={paginatedData.length > 0 && selectedIds.length === paginatedData.length}
+          checked={pageIds.length > 0 && pageIds.every((id) => selectedIdSet.has(id))}
           onCheckedChange={(checked) => {
-            if (checked) {
-              setSelectedIds(paginatedData.map((d) => Number(d.id)))
-            } else {
-              setSelectedIds([])
-            }
+            setSelectedIds((previous) => checked
+              ? [...new Set([...previous, ...pageIds])]
+              : previous.filter((id) => !pageIds.includes(id)))
           }}
-          aria-label="Select all"
+          aria-label="Pilih semua soal di halaman ini"
         />
       ),
       className: "w-[40px]",
@@ -268,9 +271,10 @@ export function BankSoalListPage() {
       })
       const result = await res.json()
       if (res.ok) {
-        toast.success(result.message || `${selectedIds.length} soal berhasil dihapus`)
+        if (result.data?.skipped) toast.warning(result.message)
+        else toast.success(result.message)
         setSelectedIds([])
-        fetchBankSoal()
+        await fetchBankSoal()
       } else {
         toast.error(result.message || "Gagal menghapus soal")
       }
@@ -414,8 +418,13 @@ export function BankSoalListPage() {
       
       {/* Floating Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border shadow-lg rounded-full px-6 py-3 flex items-center gap-4 animate-in slide-in-from-bottom-10 fade-in">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border shadow-lg rounded-2xl px-4 py-3 flex flex-wrap justify-center items-center gap-2 w-max max-w-[calc(100%-2rem)] animate-in slide-in-from-bottom-10 fade-in">
           <span className="text-sm font-medium">{selectedIds.length} soal terpilih</span>
+          {filteredIds.length > 0 && !allFilteredSelected && (
+            <Button variant="outline" size="sm" onClick={() => setSelectedIds(filteredIds)}>
+              Pilih semua {filteredIds.length} hasil filter
+            </Button>
+          )}
           <Button variant="destructive" size="sm" className="rounded-full" onClick={handleBulkDelete}>
             <Trash2 className="h-4 w-4 mr-2" />
             Hapus Terpilih
