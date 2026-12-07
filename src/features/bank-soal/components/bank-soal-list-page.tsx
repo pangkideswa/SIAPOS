@@ -186,7 +186,14 @@ export function BankSoalListPage() {
           <Button variant="ghost" size="icon" className="h-8 w-8" title="Edit" aria-label="Edit" onClick={() => { setEditingItem(item as unknown as BankSoal); setFormDialogOpen(true) }}>
             <Pencil className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Salin" aria-label="Salin" onClick={() => toast.success(`Soal ${String(item.kode_soal)} berhasil disalin`)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            title="Salin"
+            aria-label="Salin"
+            onClick={() => handleDuplicate(item as unknown as BankSoal)}
+          >
             <Copy className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" title="Hapus" aria-label="Hapus" onClick={() => { setDeletingItem(item as unknown as BankSoal); setDeleteDialogOpen(true) }}>
@@ -234,6 +241,40 @@ export function BankSoalListPage() {
       setEditingItem(null)
     } catch (err) {
       toast.error("Gagal menyimpan soal")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  async function handleDuplicate(item: BankSoal) {
+    setIsLoading(true)
+    try {
+      const options = item.tipe_soal === "Pilihan Ganda"
+        ? Object.entries(item.pilihan ?? {})
+            .filter(([, text]) => text.trim())
+            .map(([key, text]) => ({ teks: text.trim(), is_correct: key === item.jawaban_benar }))
+        : [{ teks: (item.jawaban_benar || "Kunci Jawaban").trim(), is_correct: true }]
+
+      const res = await fetch("/api/exams/bank", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kode_soal: `${item.kode_soal}-COPY-${Date.now().toString().slice(-4)}`,
+          mata_pelajaran: item.mata_pelajaran,
+          pertanyaan: item.pertanyaan,
+          tipe_soal: item.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+          kesulitan: item.kesulitan === "Mudah" ? "MUDAH" : item.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
+          status: item.status === "Aktif" ? "PUBLISH" : "DRAFT",
+          lampiran: item.gambar_url ? { url: item.gambar_url } : null,
+          guru_id: item.guru_id ?? undefined,
+          options,
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast.success(`Soal ${item.kode_soal} berhasil disalin`)
+      await fetchBankSoal()
+    } catch {
+      toast.error("Gagal menyalin soal")
     } finally {
       setIsLoading(false)
     }

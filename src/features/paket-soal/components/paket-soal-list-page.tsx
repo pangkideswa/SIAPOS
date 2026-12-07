@@ -177,7 +177,14 @@ export function PaketSoalListPage() {
           >
             <Pencil className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Duplikat" aria-label="Duplikat" onClick={() => toast.success(`Paket soal ${String(item.nama_paket)} berhasil diduplikat`)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            title="Duplikat"
+            aria-label="Duplikat"
+            onClick={() => handleDuplicate(item as unknown as PaketSoal)}
+          >
             <Copy className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" title="Hapus" aria-label="Hapus" onClick={() => { setDeletingItem(item as unknown as PaketSoal); setDeleteDialogOpen(true) }}>
@@ -187,6 +194,44 @@ export function PaketSoalListPage() {
       ),
     },
   ]
+
+  async function handleDuplicate(item: PaketSoal) {
+    setIsLoading(true)
+    try {
+      const detailRes = await fetch(`/api/exams/packages/${item.id}`)
+      const detailJson = await detailRes.json()
+      const detail = detailJson.data || detailJson
+
+      const res = await fetch("/api/exams/packages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kode_paket: `PKG-${Date.now()}`,
+          judul: `${detail.judul || item.nama_paket} (Salinan)`,
+          deskripsi: detail.deskripsi ?? item.deskripsi ?? "",
+          mata_pelajaran: detail.mata_pelajaran || item.mata_pelajaran,
+          tingkat: detail.tingkat ?? (item.tingkat && item.tingkat !== "Semua" ? item.tingkat : null),
+          durasi_menit: detail.durasi_menit ?? item.durasi ?? 60,
+          guru_id: detail.guru_id ?? item.guru_id ?? undefined,
+          status: "DRAFT",
+          items: Array.isArray(detail.items)
+            ? detail.items.map((it: any, index: number) => ({
+                bank_soal_id: it.bank_soal_id,
+                bobot: Number(it.bobot) || 1,
+                nomor_urut: it.nomor_urut ?? index + 1,
+              }))
+            : [],
+        }),
+      })
+      if (!res.ok) throw new Error()
+      toast.success(`Paket soal ${item.nama_paket} berhasil diduplikat`)
+      await fetchPaketSoal()
+    } catch {
+      toast.error("Gagal menduplikat paket soal")
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   async function handleSubmit(formData: PaketSoalFormData) {
     setIsLoading(true)

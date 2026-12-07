@@ -172,31 +172,6 @@ export function NilaiAkademikSiswaPage() {
         emptyMessage="Tidak ada data nilai"
         onRowClick={(item) => handleDetail(items.find((d) => d.id === item.id)!)}
       />
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-muted-foreground">
-            Menampilkan {(page - 1) * PER_PAGE + 1}-
-            {Math.min(page * PER_PAGE, filteredData.length)} dari{" "}
-            {filteredData.length} data
-          </p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="px-3 py-1 text-sm rounded-md border border-border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted"
-            >
-              Sebelumnya
-            </button>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="px-3 py-1 text-sm rounded-md border border-border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted"
-            >
-              Selanjutnya
-            </button>
-          </div>
-        </div>
-      )}
 
       <NilaiAkademikDetailDialog
         open={detailOpen}

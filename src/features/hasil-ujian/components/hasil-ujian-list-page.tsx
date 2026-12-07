@@ -621,32 +621,6 @@ export function HasilUjianListPage() {
           router.push(`/${prefix}/hasil-ujian/${String(item.id)}`)
         }}
       />
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Halaman {page} dari {totalPages} ({filteredData.length} data)
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-            >
-              Sebelumnya
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page >= totalPages}
-            >
-              Selanjutnya
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
