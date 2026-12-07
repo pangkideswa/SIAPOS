@@ -193,7 +193,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
             <span className="truncate font-semibold">
               <span className="hidden sm:inline">{dateLabel}, </span>
               <span className="sm:hidden">{shortDateLabel}, </span>
-              {timeLabel} WIB
+              <span className="font-mono tabular-nums">{timeLabel}</span> WIB
             </span>
           </div>
         </div>
@@ -212,7 +212,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
         <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full bg-card border border-border">
           <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
           <span>
-            {dateLabel}, {timeLabel} WIB
+            {dateLabel}, <span className="font-mono tabular-nums">{timeLabel}</span> WIB
           </span>
         </div>
 

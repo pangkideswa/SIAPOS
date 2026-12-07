@@ -8,6 +8,7 @@ import { z } from "zod"
 import { useAuth } from "@/contexts/auth-context"
 import { useSettings } from "@/contexts/settings-context"
 import { Button } from "@/components/ui/button"
+import { InstallAppButton } from "@/components/auth/install-app-button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -292,6 +293,8 @@ export function LoginForm() {
           Masuk dengan Google
         </Button>
       </div>
+
+      <InstallAppButton />
 
       {/* Support & Contact Admin Links */}
       <div className="mt-6 text-center text-xs text-muted-foreground space-y-1.5">

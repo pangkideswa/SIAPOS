@@ -173,7 +173,7 @@ export function Navbar() {
             transition={{ type: "spring", stiffness: 350, damping: 28 }}
             className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[95vw]"
           >
-            <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-card/90 dark:bg-card/95 border border-border/80 shadow-2xl shadow-primary/10 backdrop-blur-xl">
+            <div className="flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-card/90 dark:bg-card/95 border border-border/80 shadow-2xl shadow-primary/10 backdrop-blur-xl">
               {/* Mini Brand Logo in Capsule */}
               <button
                 type="button"
@@ -199,7 +199,7 @@ export function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className={`relative px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 flex items-center gap-1 select-none whitespace-nowrap active:scale-[0.98] ${
+                      className={`relative px-2 sm:px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 flex items-center gap-1 select-none whitespace-nowrap active:scale-[0.98] ${
                         isActive
                           ? "bg-primary text-white font-semibold active:bg-blue-700"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted/80 active:bg-primary/10 active:text-primary"
@@ -215,14 +215,12 @@ export function Navbar() {
               <div className="w-px h-4 bg-border/80 shrink-0" />
 
               {/* Floating Quick Action */}
-              <Link href="/masuk">
-                <Button
-                  size="sm"
-                  className="h-8 px-3 text-xs font-bold gap-1 rounded-full bg-primary text-white hover:bg-primary/90 active:bg-blue-700 active:scale-95 shadow-sm shadow-primary/20 transition-all"
-                >
-                  <LogIn className="h-3 w-3" />
-                  <span>Masuk</span>
-                </Button>
+              <Link
+                href="/masuk"
+                className="inline-flex h-7 sm:h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-transparent bg-primary px-2 sm:px-3 text-xs font-bold text-white shadow-sm shadow-primary/20 transition-all hover:bg-primary/90 active:bg-blue-700 active:scale-95 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <LogIn className="size-3 sm:size-3.5" aria-hidden />
+                <span>Masuk</span>
               </Link>
             </div>
           </motion.div>
