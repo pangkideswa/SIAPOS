@@ -604,6 +604,7 @@ model AppSetting {
 
 enum QuestionType {
   PILIHAN_GANDA
+  ISIAN_SINGKAT
   ESAI
 }
 

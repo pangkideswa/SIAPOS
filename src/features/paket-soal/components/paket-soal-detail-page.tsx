@@ -241,7 +241,9 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                 const soal = item.bank_soal
                 const isEsai =
                   soal?.tipe_soal === "ESAI" ||
-                  soal?.tipe_soal === "Essay" ||
+                  soal?.tipe_soal === "Essay"
+                const isShortAnswer =
+                  soal?.tipe_soal === "ISIAN_SINGKAT" ||
                   soal?.tipe_soal === "Isian Singkat"
 
                 return (
@@ -268,15 +270,17 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                           <Badge
                             className={
                               TIPE_SOAL_COLORS[soal?.tipe_soal] ||
-                              (isEsai
+                              (isEsai || isShortAnswer
                                 ? "bg-purple-100 text-purple-700"
                                 : "bg-blue-100 text-blue-700")
                             }
                           >
                             {soal?.tipe_soal === "PILIHAN_GANDA"
                               ? "Pilihan Ganda"
+                              : isShortAnswer
+                              ? "Isian Singkat"
                               : isEsai
-                              ? "Esai / Isian"
+                              ? "Esai"
                               : soal?.tipe_soal}
                           </Badge>
                           <Badge

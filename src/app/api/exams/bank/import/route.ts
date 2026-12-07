@@ -11,7 +11,7 @@ import { BUCKETS, getPublicUrl, getSupabaseAdmin } from "@/lib/storage/supabase-
 
 type ParsedQuestion = {
   pertanyaan: string
-  tipe_soal: "PILIHAN_GANDA" | "ESAI"
+  tipe_soal: "PILIHAN_GANDA" | "ISIAN_SINGKAT" | "ESAI"
   kesulitan: "MUDAH" | "SEDANG" | "SULIT"
   pembahasan?: string
   lampiran?: { url: string } | null
@@ -108,7 +108,7 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
   for (const block of blocks) {
     const questionLines: string[] = []
     const options: { label: string; teks: string }[] = []
-    let tipeExplicit: "PILIHAN_GANDA" | "ESAI" | null = null
+    let tipeExplicit: ParsedQuestion["tipe_soal"] | null = null
     let kesulitan: "MUDAH" | "SEDANG" | "SULIT" = "SEDANG"
     let kunci = ""
     let pembahasan = ""
@@ -133,11 +133,10 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
       if (tipeMatch) {
         inMeta = true
         const val = tipeMatch[1].trim().toUpperCase()
-        // Short answers use the existing typed-answer (ESAI) format and keep their written key.
         const isShortAnswer = /^ISIAN[\s_-]+SINGKAT$/.test(val)
-        tipeExplicit = isShortAnswer || val.includes("ESAI") || val.includes("ESSAY")
-          ? "ESAI"
-          : "PILIHAN_GANDA"
+        tipeExplicit = isShortAnswer
+          ? "ISIAN_SINGKAT"
+          : val.includes("ESAI") || val.includes("ESSAY") ? "ESAI" : "PILIHAN_GANDA"
         continue
       }
 
@@ -176,9 +175,11 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     if (!pertanyaan) continue
 
     const lampiran = gambarUrl ? { url: gambarUrl } : null
-    const isEsai = tipeExplicit === "ESAI" || (tipeExplicit === null && options.length < 2 && Boolean(kunci))
+    const writtenType = tipeExplicit === "ISIAN_SINGKAT" ? "ISIAN_SINGKAT" : "ESAI"
+    const isWritten = tipeExplicit === "ESAI" || tipeExplicit === "ISIAN_SINGKAT"
+      || (tipeExplicit === null && options.length < 2 && Boolean(kunci))
 
-    if (!isEsai && options.length >= 2) {
+    if (!isWritten && options.length >= 2) {
       const keyLetter = kunci.trim().toUpperCase().charAt(0)
       let hasCorrect = false
       const mapped = options.map((opt) => {
@@ -196,10 +197,10 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
         lampiran,
         pilihan_ganda: mapped,
       })
-    } else if (isEsai && kunci) {
+    } else if (isWritten && kunci) {
       results.push({
         pertanyaan,
-        tipe_soal: "ESAI",
+        tipe_soal: writtenType,
         kesulitan,
         pembahasan: pembahasan || undefined,
         lampiran,
@@ -222,7 +223,7 @@ async function extractWithAI(
   const ai = new GoogleGenAI({ apiKey })
   const instruction = `Ekstrak semua butir soal ujian dari dokumen ini menjadi array JSON.
 Aturan:
-- tipe_soal: "PILIHAN_GANDA" jika ada opsi pilihan, atau "ESAI" jika uraian/isian.
+- tipe_soal: "PILIHAN_GANDA" jika ada opsi pilihan, "ISIAN_SINGKAT" untuk jawaban pendek berkunci, atau "ESAI" untuk uraian.
 - kesulitan: salah satu dari "MUDAH", "SEDANG", "SULIT".
 - Untuk PILIHAN_GANDA: isi pilihan_ganda (array { teks, is_correct }), tepat 1 is_correct = true. Jika kunci tidak tertulis, tentukan jawaban paling tepat.
 - Untuk ESAI: isi jawaban_benar_esai dengan kunci jawaban singkat.
@@ -243,7 +244,7 @@ Aturan:
       type: Type.OBJECT,
       properties: {
         pertanyaan: { type: Type.STRING },
-        tipe_soal: { type: Type.STRING },
+        tipe_soal: { type: Type.STRING, enum: ["PILIHAN_GANDA", "ISIAN_SINGKAT", "ESAI"] },
         kesulitan: { type: Type.STRING },
         pembahasan: { type: Type.STRING },
         gambar_url: { type: Type.STRING },
@@ -280,6 +281,7 @@ Aturan:
       const isPg =
         q.tipe_soal === "PILIHAN_GANDA" ||
         (Array.isArray(q.pilihan_ganda) && q.pilihan_ganda.length >= 2)
+      const writtenType = q.tipe_soal === "ISIAN_SINGKAT" ? "ISIAN_SINGKAT" : "ESAI"
       const options = isPg && Array.isArray(q.pilihan_ganda)
         ? q.pilihan_ganda.map((o: any) => ({
             teks: String(o?.teks || "Opsi"),
@@ -296,7 +298,7 @@ Aturan:
 
       return {
         pertanyaan: String(q.pertanyaan).trim(),
-        tipe_soal: isPg ? "PILIHAN_GANDA" : "ESAI",
+        tipe_soal: isPg ? "PILIHAN_GANDA" : writtenType,
         kesulitan: normalizeDifficulty(q.kesulitan),
         pembahasan: q.pembahasan ? String(q.pembahasan).trim() : undefined,
         lampiran: imgUrl ? { url: imgUrl } : null,

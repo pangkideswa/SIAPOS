@@ -69,7 +69,9 @@ export function BankSoalListPage() {
         const sourceData = Array.isArray(json.data) ? json.data : (json.data?.data || [])
         const mapped = sourceData.map((d: any) => ({
           ...d,
-          tipe_soal: d.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Essay",
+          tipe_soal: d.tipe_soal === "PILIHAN_GANDA"
+            ? "Pilihan Ganda"
+            : d.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Essay",
           kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
@@ -215,7 +217,9 @@ export function BankSoalListPage() {
               .filter(([, text]) => text.trim())
               .map(([key, text]) => ({ teks: text.trim(), is_correct: key === formData.jawaban_benar }))
           : [{ teks: formData.jawaban_benar.trim(), is_correct: true }],
-        tipe_soal: formData.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+        tipe_soal: formData.tipe_soal === "Pilihan Ganda"
+          ? "PILIHAN_GANDA"
+          : formData.tipe_soal === "Isian Singkat" ? "ISIAN_SINGKAT" : "ESAI",
         kesulitan: formData.kesulitan === "Mudah" ? "MUDAH" : formData.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
         status: formData.status === "Aktif" ? "PUBLISH" : "DRAFT",
         lampiran: formData.gambar_url?.trim() ? { url: formData.gambar_url.trim() } : null,
@@ -262,7 +266,9 @@ export function BankSoalListPage() {
           kode_soal: `${item.kode_soal}-COPY-${Date.now().toString().slice(-4)}`,
           mata_pelajaran: item.mata_pelajaran,
           pertanyaan: item.pertanyaan,
-          tipe_soal: item.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+          tipe_soal: item.tipe_soal === "Pilihan Ganda"
+            ? "PILIHAN_GANDA"
+            : item.tipe_soal === "Isian Singkat" ? "ISIAN_SINGKAT" : "ESAI",
           kesulitan: item.kesulitan === "Mudah" ? "MUDAH" : item.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
           status: item.status === "Aktif" ? "PUBLISH" : "DRAFT",
           lampiran: item.gambar_url ? { url: item.gambar_url } : null,

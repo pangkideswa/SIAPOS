@@ -505,7 +505,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
               {
                 bank_soal_id: currentSoal.id,
                 selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-                jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null,
+                jawaban_esai: currentSoal.tipe_soal !== "PILIHAN_GANDA" ? jawaban : null,
               },
             ],
           }
@@ -1017,7 +1017,9 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-primary">Soal No. {currentIndex + 1}</span>
                     <Badge variant="outline" className="text-xs">
-                      {currentSoal.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Esai"}
+                      {currentSoal.tipe_soal === "PILIHAN_GANDA"
+                        ? "Pilihan Ganda"
+                        : currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Esai"}
                     </Badge>
                   </div>
                   <Button
@@ -1086,14 +1088,14 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 )}
 
                 {/* Essay Area */}
-                {currentSoal.tipe_soal === "ESAI" && (
+                {currentSoal.tipe_soal !== "PILIHAN_GANDA" && (
                   <div className="space-y-2 pt-2">
                     <label className="text-xs font-semibold text-muted-foreground uppercase">Tuliskan Jawaban Anda:</label>
                     <textarea
                       value={answers.find((a) => a.soal_id === currentSoal.id)?.jawaban ?? ""}
                       onChange={(e) => handleAnswer(e.target.value)}
-                      placeholder="Ketik uraian jawaban secara lengkap di sini..."
-                      className={`w-full p-4 rounded-xl border-2 border-border focus:border-primary outline-none transition-colors min-h-[160px] ${textSizeClass}`}
+                      placeholder={currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "Ketik jawaban singkat..." : "Ketik uraian jawaban secara lengkap di sini..."}
+                      className={`w-full p-4 rounded-xl border-2 border-border focus:border-primary outline-none transition-colors ${currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "min-h-[80px]" : "min-h-[160px]"} ${textSizeClass}`}
                     />
                   </div>
                 )}

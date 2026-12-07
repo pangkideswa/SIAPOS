@@ -85,7 +85,9 @@ export function PaketSoalFormDialog({
             id: d.id,
             kode_soal: d.kode_soal,
             pertanyaan: d.pertanyaan,
-            tipe_soal: d.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Essay",
+            tipe_soal: d.tipe_soal === "PILIHAN_GANDA"
+              ? "Pilihan Ganda"
+              : d.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Essay",
             kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
             status: d.status === "PUBLISH" ? "Aktif" : "Draft",
             guru_nama: d.guru?.nama_lengkap || "Sistem",
@@ -198,7 +200,9 @@ export function PaketSoalFormDialog({
       const soal = bankSoal.find((s) => s.id === id)
       return {
         bank_soal_id: id,
-        tipe_soal: soal?.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+        tipe_soal: soal?.tipe_soal === "Pilihan Ganda"
+          ? "PILIHAN_GANDA"
+          : soal?.tipe_soal === "Isian Singkat" ? "ISIAN_SINGKAT" : "ESAI",
         nomor_urut: idx + 1,
       }
     })

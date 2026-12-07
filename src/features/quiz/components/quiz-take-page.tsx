@@ -406,7 +406,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
          answers: [{
             bank_soal_id: currentSoal.id,
             selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-            jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null
+            jawaban_esai: currentSoal.tipe_soal !== "PILIHAN_GANDA" ? jawaban : null
          }]
       }
       await fetch("/api/exams/submit", {
@@ -736,7 +736,11 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
             {currentSoal && (
               <div className="max-w-3xl mx-auto space-y-6">
                 <div className="flex items-start justify-between">
-                  <Badge className="bg-primary/10 text-primary">{currentSoal.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Esai"}</Badge>
+                  <Badge className="bg-primary/10 text-primary">
+                    {currentSoal.tipe_soal === "PILIHAN_GANDA"
+                      ? "Pilihan Ganda"
+                      : currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Esai"}
+                  </Badge>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -791,13 +795,13 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                   </div>
                 )}
 
-                {currentSoal.tipe_soal === "ESAI" && (
+                {currentSoal.tipe_soal !== "PILIHAN_GANDA" && (
                   <div>
                     <textarea
                       value={answers.find((a) => a.soal_id === currentSoal.id)?.jawaban ?? ""}
                       onChange={(e) => handleAnswer(e.target.value)}
-                      placeholder="Ketik jawaban Anda..."
-                      className="w-full px-4 py-3 rounded-lg border-2 border-border focus:border-primary outline-none transition-colors text-sm min-h-[150px]"
+                      placeholder={currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "Ketik jawaban singkat..." : "Ketik jawaban Anda..."}
+                      className={`w-full px-4 py-3 rounded-lg border-2 border-border focus:border-primary outline-none transition-colors text-sm ${currentSoal.tipe_soal === "ISIAN_SINGKAT" ? "min-h-[80px]" : "min-h-[150px]"}`}
                     />
                   </div>
                 )}

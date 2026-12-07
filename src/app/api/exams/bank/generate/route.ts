@@ -25,11 +25,11 @@ export async function POST(request: NextRequest) {
       guruId = teacher?.id
     }
 
-    const typeMapping: Record<string, "PILIHAN_GANDA" | "ESAI"> = {
+    const typeMapping: Record<string, "PILIHAN_GANDA" | "ISIAN_SINGKAT" | "ESAI"> = {
       "Pilihan Ganda": "PILIHAN_GANDA",
       "Essay": "ESAI",
       "Benar / Salah": "PILIHAN_GANDA", // fallback
-      "Isian Singkat": "ESAI"
+      "Isian Singkat": "ISIAN_SINGKAT"
     }
 
     const qType = typeMapping[tipe_soal] || "PILIHAN_GANDA"

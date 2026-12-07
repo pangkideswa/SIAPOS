@@ -65,11 +65,14 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
         if (opt.is_correct) soal.jawaban_benar = letters[index]
       }
     })
+  } else if (soal.options) {
+    soal.jawaban_benar = soal.options.find((opt: { is_correct: boolean }) => opt.is_correct)?.teks ?? ""
   }
 
   const tipeSoalMap: Record<string, string> = {
     PILIHAN_GANDA: "Pilihan Ganda",
-    ESAI: "Isian Singkat", // Or "Essay"
+    ISIAN_SINGKAT: "Isian Singkat",
+    ESAI: "Essay",
     "Benar / Salah": "Benar / Salah"
   }
 
@@ -149,7 +152,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
             </Card>
           )}
 
-          {soal.tipe_soal === "ESAI" && (
+          {(soal.tipe_soal === "ISIAN_SINGKAT" || soal.tipe_soal === "ESAI") && (
             <Card>
               <CardHeader>
                 <CardTitle>Jawaban</CardTitle>

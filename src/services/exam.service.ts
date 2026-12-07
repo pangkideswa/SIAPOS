@@ -479,26 +479,21 @@ async function gradeExam(tx: Prisma.TransactionClient, participantId: number) {
         const correctOption = item.bank_soal.options.find(o => o.is_correct)
         isCorrect = !!correctOption && correctOption.id === answer.selected_option_id
         itemScore = isCorrect ? item.bobot : 0
-      } else if (item.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai) {
+      } else if (item.bank_soal.tipe_soal === "ISIAN_SINGKAT" && answer.jawaban_esai) {
         const correctOption = item.bank_soal.options.find(o => o.is_correct)
         const studentAns = answer.jawaban_esai.toLowerCase().trim()
 
         if (correctOption && correctOption.teks) {
           const correctAns = correctOption.teks.toLowerCase().trim()
-          // Only an exact match receives automatic essay credit.
-          if (studentAns === correctAns) {
-            isCorrect = true
-            itemScore = item.bobot
-          } else {
-            // Not automatically matched: leave as pending teacher/AI review
-            isCorrect = null
-            itemScore = null
-          }
+          isCorrect = studentAns === correctAns
+          itemScore = isCorrect ? item.bobot : 0
         } else {
-          // No rubric option present yet: leave as pending review
-          isCorrect = null
-          itemScore = null
+          isCorrect = false
+          itemScore = 0
         }
+      } else if (item.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai) {
+        isCorrect = null
+        itemScore = null
       }
 
       // Update answer in DB
