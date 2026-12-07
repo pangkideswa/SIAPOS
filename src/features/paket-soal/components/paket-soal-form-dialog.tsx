@@ -575,7 +575,7 @@ export function PaketSoalFormDialog({
                                     <Input
                                       type="number"
                                       min={0.5}
-                                      step={0.5}
+                                      step="any"
                                       disabled={!canEditWeights}
                                       value={currentWeight}
                                       onChange={(e) => {
