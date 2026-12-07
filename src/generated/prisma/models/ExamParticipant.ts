@@ -666,14 +666,6 @@ export type EnumExamParticipantStatusFieldUpdateOperationsInput = {
   set?: $Enums.ExamParticipantStatus
 }
 
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ExamParticipantCreateNestedOneWithoutAnswersInput = {
   create?: Prisma.XOR<Prisma.ExamParticipantCreateWithoutAnswersInput, Prisma.ExamParticipantUncheckedCreateWithoutAnswersInput>
   connectOrCreate?: Prisma.ExamParticipantCreateOrConnectWithoutAnswersInput

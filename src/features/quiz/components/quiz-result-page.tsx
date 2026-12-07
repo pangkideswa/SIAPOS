@@ -61,7 +61,7 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
   
   participant.answers.forEach((ans: any) => {
     if (ans.is_correct) totalBenar++
-    else if (ans.selected_option_id) totalSalah++
+    else if (ans.is_correct === false) totalSalah++
   })
   
   const waktuMulai = new Date(participant.waktu_mulai || participant.created_at).getTime()
@@ -94,9 +94,9 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
                 </div>
                 <div className="text-center sm:text-left">
                   <p className="text-sm text-muted-foreground">Nilai Anda</p>
-                  <p className="text-5xl font-bold text-primary">{totalNilai}</p>
+                  <p className="text-5xl font-bold text-primary">{participant.nilai_akhir ?? "—"}</p>
                   <Badge className={lulus ? "bg-green-100 text-green-800 mt-2" : "bg-red-100 text-red-800 mt-2"}>
-                    {lulus ? "Lulus" : "Tidak Lulus"}
+                    {exam.can_view_score === false ? "Nilai disembunyikan" : participant.nilai_akhir == null ? "Menunggu Penilaian" : lulus ? "Lulus" : "Tidak Lulus"}
                   </Badge>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
             </Card>
           </div>
 
-          <Card>
+          {exam.can_view_key && <Card>
             <CardHeader>
               <CardTitle>Pembahasan</CardTitle>
             </CardHeader>
@@ -135,8 +135,8 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
               {soalList.map((soal: any, index: number) => {
                 const answer = participant.answers.find((a: any) => a.bank_soal_id === soal.id)
                 const isCorrect = answer?.is_correct
-                const correctOption = soal.options?.find((o: any) => o.is_correct)
-                const selectedOption = soal.options?.find((o: any) => o.id === answer?.selected_option_id)
+                const correctOption = soal.options?.filter((o: any) => o.is_correct).map((o: any) => o.teks).join(", ")
+                const selectedOption = soal.options?.filter((o: any) => o.id === answer?.selected_option_id || answer?.selected_option_ids?.includes(o.id)).map((o: any) => o.teks).join(", ")
                 
                 return (
                   <div key={soal.id} className={`p-4 rounded-lg border ${isCorrect ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}>
@@ -146,15 +146,15 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
                       </span>
                       <div className="flex-1 space-y-2">
                         <p className="text-sm font-medium">{soal.pertanyaan}</p>
-                        {soal.tipe_soal === "PILIHAN_GANDA" && (
+                        {(
                           <div className="space-y-1 mt-2 text-sm">
-                            <p className="text-muted-foreground">Jawaban Anda: <span className="font-semibold text-foreground">{selectedOption?.teks || "(Kosong)"}</span></p>
-                            <p className="text-muted-foreground">Kunci Jawaban: <span className="font-semibold text-foreground">{correctOption?.teks || "(Tidak ada)"}</span></p>
+                            <p className="text-muted-foreground">Jawaban Anda: <span className="font-semibold text-foreground">{answer?.jawaban_esai || selectedOption || "(Kosong)"}</span></p>
+                            <p className="text-muted-foreground">Kunci Jawaban: <span className="font-semibold text-foreground">{correctOption || "(Tidak ada)"}</span></p>
                           </div>
                         )}
                         <div className="flex items-center gap-2 mt-2">
                           <Badge className={isCorrect ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                            {isCorrect ? "Benar" : "Salah"}
+                            {isCorrect == null && soal.tipe_soal === "ESAI" ? "Menunggu penilaian" : isCorrect ? "Benar" : "Salah"}
                           </Badge>
                         </div>
                       </div>
@@ -163,7 +163,7 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
                 )
               })}
             </CardContent>
-          </Card>
+          </Card>}
         </div>
 
         <div className="space-y-4">

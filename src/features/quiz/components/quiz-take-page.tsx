@@ -1,5 +1,6 @@
 "use client"
 
+import { answerPayload, answerText, isChoiceQuestion, QUESTION_LABELS, selectedChoice, toggleChoice } from "@/lib/question-type"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -190,7 +191,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
           if (payload.participant?.answers) {
              const prevAnswers = payload.participant.answers.map((a: any) => ({
                 soal_id: a.bank_soal_id,
-                jawaban: a.selected_option_id ? String(a.selected_option_id) : (a.jawaban_esai || ""),
+                jawaban: answerText(a),
                 ditandai: false
              }))
              setAnswers(prevAnswers)
@@ -403,11 +404,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
       const payload = {
          participant_id: participant.id,
          action: "save",
-         answers: [{
-            bank_soal_id: currentSoal.id,
-            selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-            jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null
-         }]
+         answers: [answerPayload(currentSoal.id, currentSoal.tipe_soal, jawaban)]
       }
       await fetch("/api/exams/submit", {
          method: "POST",
@@ -435,7 +432,10 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     try {
       const payload = {
          participant_id: participant.id,
-         action: "submit"
+         action: "submit",
+         answers: answers.map((answer) => answerPayload(
+           answer.soal_id, soalList.find((question) => question.id === answer.soal_id)?.tipe_soal, answer.jawaban,
+         )),
       }
       const res = await fetch("/api/exams/submit", {
          method: "POST",
@@ -604,6 +604,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
 
   if (isFinished) {
     const nilai = participant?.nilai_akhir ?? 0
+    const hasFinalScore = quiz.tampilkan_nilai && participant?.nilai_akhir != null
     const lulus = nilai >= (quiz.kkm ?? 75)
 
     return (
@@ -619,7 +620,8 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
             </div>
           )}
           <div className="text-center">
-            <h2 className="text-2xl font-bold">{lulus ? "Selamat! Anda Lulus" : "Belum Lulus (Di bawah KKM)"}</h2>
+            <h2 className="text-2xl font-bold">{hasFinalScore ? (lulus ? "Selamat! Anda Lulus" : "Belum Lulus (Di bawah KKM)")
+              : quiz.tampilkan_nilai ? "Menunggu Penilaian" : "Kuis Telah Dikumpulkan"}</h2>
             <p className="text-muted-foreground mt-1">{quiz.judul}</p>
           </div>
         </div>
@@ -627,7 +629,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         <div className="grid grid-cols-1 gap-4 max-w-sm mx-auto">
           <div className="rounded-lg border p-4 text-center">
             <p className="text-sm text-muted-foreground">Nilai Akhir</p>
-            <p className="text-4xl font-bold text-primary">{Math.round(nilai)}</p>
+            <p className="text-4xl font-bold text-primary">{hasFinalScore ? Math.round(nilai) : "—"}</p>
             <p className="text-xs text-muted-foreground mt-2">KKM: {quiz.kkm ?? 75}</p>
           </div>
         </div>
@@ -736,7 +738,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
             {currentSoal && (
               <div className="max-w-3xl mx-auto space-y-6">
                 <div className="flex items-start justify-between">
-                  <Badge className="bg-primary/10 text-primary">{currentSoal.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Esai"}</Badge>
+                  <Badge className="bg-primary/10 text-primary">{QUESTION_LABELS[currentSoal.tipe_soal as keyof typeof QUESTION_LABELS]}</Badge>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -764,15 +766,19 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
 
                 <div className="text-base leading-relaxed whitespace-pre-wrap">{currentSoal.pertanyaan}</div>
 
-                {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (
+                {isChoiceQuestion(currentSoal.tipe_soal) && currentSoal.options && (
                   <div className="space-y-3">
                     {currentSoal.options.map((opt: any, i: number) => {
                       const letter = String.fromCharCode(65 + i)
-                      const isSelected = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban === String(opt.id)
+                      const selection = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban ?? ""
+                      const isSelected = selectedChoice(selection, opt.id)
                       return (
                         <button
                           key={opt.id}
-                          onClick={() => handleAnswer(String(opt.id))}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleAnswer(currentSoal.tipe_soal === "PILIHAN_GANDA_KOMPLEKS"
+                            ? toggleChoice(selection, opt.id) : String(opt.id))}
                           className={`w-full flex items-start gap-3 p-4 rounded-lg border-2 text-left transition-colors ${
                             isSelected
                               ? "border-primary bg-primary/5"
@@ -791,6 +797,15 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                   </div>
                 )}
 
+                {currentSoal.tipe_soal === "ISIAN_SINGKAT" && (
+                  <input
+                    aria-label="Jawaban Isian Singkat"
+                    value={answers.find((answer) => answer.soal_id === currentSoal.id)?.jawaban ?? ""}
+                    onChange={(event) => handleAnswer(event.target.value)}
+                    placeholder="Ketik jawaban singkat"
+                    className="w-full rounded-lg border-2 border-border px-4 py-3 text-sm"
+                  />
+                )}
                 {currentSoal.tipe_soal === "ESAI" && (
                   <div>
                     <textarea

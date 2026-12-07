@@ -423,6 +423,7 @@ export const TahunAkademikScalarFieldEnum = {
   tanggal_mulai: 'tanggal_mulai',
   tanggal_selesai: 'tanggal_selesai',
   is_active: 'is_active',
+  semesters: 'semesters',
   keterangan: 'keterangan',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -504,6 +505,8 @@ export const BankSoalScalarFieldEnum = {
   kesulitan: 'kesulitan',
   status: 'status',
   pembahasan: 'pembahasan',
+  rubrik: 'rubrik',
+  bobot_default: 'bobot_default',
   lampiran: 'lampiran',
   guru_id: 'guru_id',
   created_at: 'created_at',
@@ -567,6 +570,7 @@ export const ExamScalarFieldEnum = {
   acak_urutan_soal: 'acak_urutan_soal',
   acak_urutan_jawaban: 'acak_urutan_jawaban',
   tampilkan_nilai: 'tampilkan_nilai',
+  bulatkan_nilai: 'bulatkan_nilai',
   token: 'token',
   status: 'status',
   created_at: 'created_at',
@@ -600,6 +604,7 @@ export const ExamAnswerScalarFieldEnum = {
   participant_id: 'participant_id',
   bank_soal_id: 'bank_soal_id',
   selected_option_id: 'selected_option_id',
+  selected_option_ids: 'selected_option_ids',
   jawaban_esai: 'jawaban_esai',
   is_correct: 'is_correct',
   nilai: 'nilai'

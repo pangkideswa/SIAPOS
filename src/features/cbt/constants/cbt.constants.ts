@@ -48,6 +48,7 @@ export const EMPTY_CBT_FORM: CBTExamFormData = {
   acak_soal: true,
   acak_jawaban: true,
   tampilkan_nilai: true,
+  bulatkan_nilai: false,
   izinkan_kembali: true,
   auto_submit: true,
   status: "Publish",

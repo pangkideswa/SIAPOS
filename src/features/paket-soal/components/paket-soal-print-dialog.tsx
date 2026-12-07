@@ -187,7 +187,7 @@ export function PaketSoalPrintDialog({
               {items.map((it, idx) => {
                 const soal = it.bank_soal
                 const isPG =
-                  soal?.tipe_soal === "PILIHAN_GANDA" ||
+                  soal?.tipe_soal === "PILIHAN_GANDA" || soal?.tipe_soal === "PILIHAN_GANDA_KOMPLEKS" ||
                   soal?.tipe_soal === "Pilihan Ganda" ||
                   soal?.tipe_soal === "BENAR_SALAH" ||
                   soal?.tipe_soal === "Benar / Salah"

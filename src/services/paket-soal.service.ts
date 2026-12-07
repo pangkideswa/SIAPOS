@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 import type { BankSoalStatus } from "@/generated/prisma/enums"
-import { distributeProportionalWeights } from "@/lib/cbt-scoring"
 
 export type PaketSoalCreateInput = {
   kode_paket: string
@@ -33,6 +32,9 @@ async function validatePackageQuestions(
   existingGrade?: string | null,
 ) {
   if (grade != null && grade !== existingGrade && !isQuestionGrade(grade)) throw new AppError("Kelas paket tidak valid.", 400)
+  if (items.some((item) => !Number.isFinite(item.bobot) || item.bobot <= 0)) {
+    throw new AppError("Bobot setiap soal harus lebih besar dari nol.", 400)
+  }
   const ids = items.map((item) => item.bank_soal_id)
   const questions = await tx.bankSoal.findMany({
     where: { id: { in: ids } },
@@ -85,21 +87,8 @@ export const paketSoalService = {
 
   async create(data: PaketSoalCreateInput) {
     return prisma.$transaction(async (tx) => {
-      let itemsToCreate = data.items
-      const bankRecords = await validatePackageQuestions(tx, itemsToCreate ?? [], data.tingkat, data.mata_pelajaran)
-      if (itemsToCreate && itemsToCreate.length > 0) {
-        const allDefault = itemsToCreate.every(i => i.bobot === 1 || i.bobot === 0)
-        if (allDefault && itemsToCreate.length !== 100) {
-          const mapType = new Map(bankRecords.map(b => [b.id, b.tipe_soal]))
-          const withTypes = itemsToCreate.map(i => ({
-            bank_soal_id: i.bank_soal_id,
-            tipe_soal: mapType.get(i.bank_soal_id) || "PILIHAN_GANDA",
-            nomor_urut: i.nomor_urut
-          }))
-          itemsToCreate = distributeProportionalWeights(withTypes, 100)
-        }
-      }
-
+      const itemsToCreate = data.items
+      await validatePackageQuestions(tx, itemsToCreate ?? [], data.tingkat, data.mata_pelajaran)
       return await tx.paketSoal.create({
         data: {
           kode_paket: data.kode_paket,

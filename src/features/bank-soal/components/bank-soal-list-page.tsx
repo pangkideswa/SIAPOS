@@ -1,5 +1,6 @@
 "use client"
 
+import { isChoiceQuestion, QUESTION_LABELS } from "@/lib/question-type"
 import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
@@ -69,16 +70,18 @@ export function BankSoalListPage() {
         const sourceData = Array.isArray(json.data) ? json.data : (json.data?.data || [])
         const mapped = sourceData.map((d: any) => ({
           ...d,
-          tipe_soal: d.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Essay",
+          tipe_soal: d.tipe_soal === "ESAI" ? "Essay" : QUESTION_LABELS[d.tipe_soal as keyof typeof QUESTION_LABELS],
           kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
-          pilihan: d.tipe_soal === "PILIHAN_GANDA"
+          pilihan: isChoiceQuestion(d.tipe_soal)
             ? Object.fromEntries(["A", "B", "C", "D", "E"].map((key, i) => [key, d.options?.[i]?.teks ?? ""]))
             : null,
-          jawaban_benar: d.tipe_soal === "PILIHAN_GANDA"
-            ? (["A", "B", "C", "D", "E"][d.options?.findIndex((option: { is_correct: boolean }) => option.is_correct)] ?? "")
-            : (d.options?.find((option: { is_correct: boolean }) => option.is_correct)?.teks ?? ""),
+          jawaban_benar: isChoiceQuestion(d.tipe_soal)
+            ? d.options?.flatMap((option: { is_correct: boolean }, i: number) =>
+                option.is_correct ? [String.fromCharCode(65 + i)] : []).join(",") ?? ""
+            : d.options?.filter((option: { is_correct: boolean }) => option.is_correct)
+                .map((option: { teks: string }) => option.teks).join(" | ") ?? "",
           gambar_url: (d.lampiran as { url?: string } | null)?.url ?? null,
         }))
         setData(mapped)
@@ -201,14 +204,20 @@ export function BankSoalListPage() {
     setIsLoading(true)
     try {
       // Map frontend fields to database fields
+      const type = formData.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA"
+        : formData.tipe_soal === "Pilihan Ganda Kompleks" ? "PILIHAN_GANDA_KOMPLEKS"
+        : formData.tipe_soal === "Isian Singkat" ? "ISIAN_SINGKAT" : "ESAI"
+      const keys = formData.jawaban_benar.split(",").map((key) => key.trim())
+      const textKeys = type === "ISIAN_SINGKAT"
+        ? formData.jawaban_benar.split("|") : [formData.jawaban_benar]
       const dbPayload = {
         ...formData,
-        options: formData.tipe_soal === "Pilihan Ganda"
+        options: isChoiceQuestion(type)
           ? Object.entries(formData.pilihan ?? {})
               .filter(([, text]) => text.trim())
-              .map(([key, text]) => ({ teks: text.trim(), is_correct: key === formData.jawaban_benar }))
-          : [{ teks: formData.jawaban_benar.trim(), is_correct: true }],
-        tipe_soal: formData.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+              .map(([key, text]) => ({ teks: text.trim(), is_correct: keys.includes(key) }))
+          : textKeys.map((value) => value.trim()).filter(Boolean).map((teks) => ({ teks, is_correct: true })),
+        tipe_soal: type,
         kesulitan: formData.kesulitan === "Mudah" ? "MUDAH" : formData.kesulitan === "Sedang" ? "SEDANG" : "SULIT",
         status: formData.status === "Aktif" ? "PUBLISH" : "DRAFT",
         lampiran: formData.gambar_url?.trim() ? { url: formData.gambar_url.trim() } : null,
@@ -219,21 +228,21 @@ export function BankSoalListPage() {
           method: "PUT",
           body: JSON.stringify(dbPayload)
         })
-        if (!res.ok) throw new Error()
+        if (!res.ok) throw new Error((await res.json()).message || "Gagal menyimpan soal")
         toast.success("Soal berhasil diperbarui")
       } else {
         const res = await fetch("/api/exams/bank", {
           method: "POST",
           body: JSON.stringify(dbPayload)
         })
-        if (!res.ok) throw new Error()
+        if (!res.ok) throw new Error((await res.json()).message || "Gagal menyimpan soal")
         toast.success("Soal berhasil ditambahkan")
       }
       await fetchBankSoal()
       setFormDialogOpen(false)
       setEditingItem(null)
     } catch (err) {
-      toast.error("Gagal menyimpan soal")
+      toast.error(err instanceof Error ? err.message : "Gagal menyimpan soal")
     } finally {
       setIsLoading(false)
     }

@@ -31,6 +31,7 @@ export type ExamAnswerAvgAggregateOutputType = {
   participant_id: number | null
   bank_soal_id: number | null
   selected_option_id: number | null
+  selected_option_ids: number | null
   nilai: number | null
 }
 
@@ -39,6 +40,7 @@ export type ExamAnswerSumAggregateOutputType = {
   participant_id: number | null
   bank_soal_id: number | null
   selected_option_id: number | null
+  selected_option_ids: number[]
   nilai: number | null
 }
 
@@ -67,6 +69,7 @@ export type ExamAnswerCountAggregateOutputType = {
   participant_id: number
   bank_soal_id: number
   selected_option_id: number
+  selected_option_ids: number
   jawaban_esai: number
   is_correct: number
   nilai: number
@@ -79,6 +82,7 @@ export type ExamAnswerAvgAggregateInputType = {
   participant_id?: true
   bank_soal_id?: true
   selected_option_id?: true
+  selected_option_ids?: true
   nilai?: true
 }
 
@@ -87,6 +91,7 @@ export type ExamAnswerSumAggregateInputType = {
   participant_id?: true
   bank_soal_id?: true
   selected_option_id?: true
+  selected_option_ids?: true
   nilai?: true
 }
 
@@ -115,6 +120,7 @@ export type ExamAnswerCountAggregateInputType = {
   participant_id?: true
   bank_soal_id?: true
   selected_option_id?: true
+  selected_option_ids?: true
   jawaban_esai?: true
   is_correct?: true
   nilai?: true
@@ -212,6 +218,7 @@ export type ExamAnswerGroupByOutputType = {
   participant_id: number
   bank_soal_id: number
   selected_option_id: number | null
+  selected_option_ids: number[]
   jawaban_esai: string | null
   is_correct: boolean | null
   nilai: number | null
@@ -245,6 +252,7 @@ export type ExamAnswerWhereInput = {
   participant_id?: Prisma.IntFilter<"ExamAnswer"> | number
   bank_soal_id?: Prisma.IntFilter<"ExamAnswer"> | number
   selected_option_id?: Prisma.IntNullableFilter<"ExamAnswer"> | number | null
+  selected_option_ids?: Prisma.IntNullableListFilter<"ExamAnswer">
   jawaban_esai?: Prisma.StringNullableFilter<"ExamAnswer"> | string | null
   is_correct?: Prisma.BoolNullableFilter<"ExamAnswer"> | boolean | null
   nilai?: Prisma.FloatNullableFilter<"ExamAnswer"> | number | null
@@ -257,6 +265,7 @@ export type ExamAnswerOrderByWithRelationInput = {
   participant_id?: Prisma.SortOrder
   bank_soal_id?: Prisma.SortOrder
   selected_option_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  selected_option_ids?: Prisma.SortOrder
   jawaban_esai?: Prisma.SortOrderInput | Prisma.SortOrder
   is_correct?: Prisma.SortOrderInput | Prisma.SortOrder
   nilai?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -273,6 +282,7 @@ export type ExamAnswerWhereUniqueInput = Prisma.AtLeast<{
   participant_id?: Prisma.IntFilter<"ExamAnswer"> | number
   bank_soal_id?: Prisma.IntFilter<"ExamAnswer"> | number
   selected_option_id?: Prisma.IntNullableFilter<"ExamAnswer"> | number | null
+  selected_option_ids?: Prisma.IntNullableListFilter<"ExamAnswer">
   jawaban_esai?: Prisma.StringNullableFilter<"ExamAnswer"> | string | null
   is_correct?: Prisma.BoolNullableFilter<"ExamAnswer"> | boolean | null
   nilai?: Prisma.FloatNullableFilter<"ExamAnswer"> | number | null
@@ -285,6 +295,7 @@ export type ExamAnswerOrderByWithAggregationInput = {
   participant_id?: Prisma.SortOrder
   bank_soal_id?: Prisma.SortOrder
   selected_option_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  selected_option_ids?: Prisma.SortOrder
   jawaban_esai?: Prisma.SortOrderInput | Prisma.SortOrder
   is_correct?: Prisma.SortOrderInput | Prisma.SortOrder
   nilai?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -303,6 +314,7 @@ export type ExamAnswerScalarWhereWithAggregatesInput = {
   participant_id?: Prisma.IntWithAggregatesFilter<"ExamAnswer"> | number
   bank_soal_id?: Prisma.IntWithAggregatesFilter<"ExamAnswer"> | number
   selected_option_id?: Prisma.IntNullableWithAggregatesFilter<"ExamAnswer"> | number | null
+  selected_option_ids?: Prisma.IntNullableListFilter<"ExamAnswer">
   jawaban_esai?: Prisma.StringNullableWithAggregatesFilter<"ExamAnswer"> | string | null
   is_correct?: Prisma.BoolNullableWithAggregatesFilter<"ExamAnswer"> | boolean | null
   nilai?: Prisma.FloatNullableWithAggregatesFilter<"ExamAnswer"> | number | null
@@ -310,6 +322,7 @@ export type ExamAnswerScalarWhereWithAggregatesInput = {
 
 export type ExamAnswerCreateInput = {
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -322,6 +335,7 @@ export type ExamAnswerUncheckedCreateInput = {
   participant_id: number
   bank_soal_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -329,6 +343,7 @@ export type ExamAnswerUncheckedCreateInput = {
 
 export type ExamAnswerUpdateInput = {
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -341,6 +356,7 @@ export type ExamAnswerUncheckedUpdateInput = {
   participant_id?: Prisma.IntFieldUpdateOperationsInput | number
   bank_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -351,6 +367,7 @@ export type ExamAnswerCreateManyInput = {
   participant_id: number
   bank_soal_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -358,6 +375,7 @@ export type ExamAnswerCreateManyInput = {
 
 export type ExamAnswerUpdateManyMutationInput = {
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -368,6 +386,7 @@ export type ExamAnswerUncheckedUpdateManyInput = {
   participant_id?: Prisma.IntFieldUpdateOperationsInput | number
   bank_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -383,6 +402,14 @@ export type ExamAnswerOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type ExamAnswerParticipant_idBank_soal_idCompoundUniqueInput = {
   participant_id: number
   bank_soal_id: number
@@ -393,6 +420,7 @@ export type ExamAnswerCountOrderByAggregateInput = {
   participant_id?: Prisma.SortOrder
   bank_soal_id?: Prisma.SortOrder
   selected_option_id?: Prisma.SortOrder
+  selected_option_ids?: Prisma.SortOrder
   jawaban_esai?: Prisma.SortOrder
   is_correct?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
@@ -403,6 +431,7 @@ export type ExamAnswerAvgOrderByAggregateInput = {
   participant_id?: Prisma.SortOrder
   bank_soal_id?: Prisma.SortOrder
   selected_option_id?: Prisma.SortOrder
+  selected_option_ids?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
 }
 
@@ -431,6 +460,7 @@ export type ExamAnswerSumOrderByAggregateInput = {
   participant_id?: Prisma.SortOrder
   bank_soal_id?: Prisma.SortOrder
   selected_option_id?: Prisma.SortOrder
+  selected_option_ids?: Prisma.SortOrder
   nilai?: Prisma.SortOrder
 }
 
@@ -518,12 +548,22 @@ export type ExamAnswerUncheckedUpdateManyWithoutParticipantNestedInput = {
   deleteMany?: Prisma.ExamAnswerScalarWhereInput | Prisma.ExamAnswerScalarWhereInput[]
 }
 
+export type ExamAnswerCreateselected_option_idsInput = {
+  set: number[]
+}
+
+export type ExamAnswerUpdateselected_option_idsInput = {
+  set?: number[]
+  push?: number | number[]
+}
+
 export type NullableBoolFieldUpdateOperationsInput = {
   set?: boolean | null
 }
 
 export type ExamAnswerCreateWithoutBank_soalInput = {
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -534,6 +574,7 @@ export type ExamAnswerUncheckedCreateWithoutBank_soalInput = {
   id?: number
   participant_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -573,6 +614,7 @@ export type ExamAnswerScalarWhereInput = {
   participant_id?: Prisma.IntFilter<"ExamAnswer"> | number
   bank_soal_id?: Prisma.IntFilter<"ExamAnswer"> | number
   selected_option_id?: Prisma.IntNullableFilter<"ExamAnswer"> | number | null
+  selected_option_ids?: Prisma.IntNullableListFilter<"ExamAnswer">
   jawaban_esai?: Prisma.StringNullableFilter<"ExamAnswer"> | string | null
   is_correct?: Prisma.BoolNullableFilter<"ExamAnswer"> | boolean | null
   nilai?: Prisma.FloatNullableFilter<"ExamAnswer"> | number | null
@@ -580,6 +622,7 @@ export type ExamAnswerScalarWhereInput = {
 
 export type ExamAnswerCreateWithoutParticipantInput = {
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -590,6 +633,7 @@ export type ExamAnswerUncheckedCreateWithoutParticipantInput = {
   id?: number
   bank_soal_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -625,6 +669,7 @@ export type ExamAnswerCreateManyBank_soalInput = {
   id?: number
   participant_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -632,6 +677,7 @@ export type ExamAnswerCreateManyBank_soalInput = {
 
 export type ExamAnswerUpdateWithoutBank_soalInput = {
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -642,6 +688,7 @@ export type ExamAnswerUncheckedUpdateWithoutBank_soalInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   participant_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -651,6 +698,7 @@ export type ExamAnswerUncheckedUpdateManyWithoutBank_soalInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   participant_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -660,6 +708,7 @@ export type ExamAnswerCreateManyParticipantInput = {
   id?: number
   bank_soal_id: number
   selected_option_id?: number | null
+  selected_option_ids?: Prisma.ExamAnswerCreateselected_option_idsInput | number[]
   jawaban_esai?: string | null
   is_correct?: boolean | null
   nilai?: number | null
@@ -667,6 +716,7 @@ export type ExamAnswerCreateManyParticipantInput = {
 
 export type ExamAnswerUpdateWithoutParticipantInput = {
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -677,6 +727,7 @@ export type ExamAnswerUncheckedUpdateWithoutParticipantInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   bank_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -686,6 +737,7 @@ export type ExamAnswerUncheckedUpdateManyWithoutParticipantInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   bank_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
   selected_option_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  selected_option_ids?: Prisma.ExamAnswerUpdateselected_option_idsInput | number[]
   jawaban_esai?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   is_correct?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   nilai?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -698,6 +750,7 @@ export type ExamAnswerSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   participant_id?: boolean
   bank_soal_id?: boolean
   selected_option_id?: boolean
+  selected_option_ids?: boolean
   jawaban_esai?: boolean
   is_correct?: boolean
   nilai?: boolean
@@ -710,6 +763,7 @@ export type ExamAnswerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   participant_id?: boolean
   bank_soal_id?: boolean
   selected_option_id?: boolean
+  selected_option_ids?: boolean
   jawaban_esai?: boolean
   is_correct?: boolean
   nilai?: boolean
@@ -722,6 +776,7 @@ export type ExamAnswerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   participant_id?: boolean
   bank_soal_id?: boolean
   selected_option_id?: boolean
+  selected_option_ids?: boolean
   jawaban_esai?: boolean
   is_correct?: boolean
   nilai?: boolean
@@ -734,12 +789,13 @@ export type ExamAnswerSelectScalar = {
   participant_id?: boolean
   bank_soal_id?: boolean
   selected_option_id?: boolean
+  selected_option_ids?: boolean
   jawaban_esai?: boolean
   is_correct?: boolean
   nilai?: boolean
 }
 
-export type ExamAnswerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "participant_id" | "bank_soal_id" | "selected_option_id" | "jawaban_esai" | "is_correct" | "nilai", ExtArgs["result"]["examAnswer"]>
+export type ExamAnswerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "participant_id" | "bank_soal_id" | "selected_option_id" | "selected_option_ids" | "jawaban_esai" | "is_correct" | "nilai", ExtArgs["result"]["examAnswer"]>
 export type ExamAnswerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   participant?: boolean | Prisma.ExamParticipantDefaultArgs<ExtArgs>
   bank_soal?: boolean | Prisma.BankSoalDefaultArgs<ExtArgs>
@@ -764,6 +820,7 @@ export type $ExamAnswerPayload<ExtArgs extends runtime.Types.Extensions.Internal
     participant_id: number
     bank_soal_id: number
     selected_option_id: number | null
+    selected_option_ids: number[]
     jawaban_esai: string | null
     is_correct: boolean | null
     nilai: number | null
@@ -1196,6 +1253,7 @@ export interface ExamAnswerFieldRefs {
   readonly participant_id: Prisma.FieldRef<"ExamAnswer", 'Int'>
   readonly bank_soal_id: Prisma.FieldRef<"ExamAnswer", 'Int'>
   readonly selected_option_id: Prisma.FieldRef<"ExamAnswer", 'Int'>
+  readonly selected_option_ids: Prisma.FieldRef<"ExamAnswer", 'Int[]'>
   readonly jawaban_esai: Prisma.FieldRef<"ExamAnswer", 'String'>
   readonly is_correct: Prisma.FieldRef<"ExamAnswer", 'Boolean'>
   readonly nilai: Prisma.FieldRef<"ExamAnswer", 'Float'>

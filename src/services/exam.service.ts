@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { AppError } from "@/lib/api-utils"
+import { isChoiceQuestion, normalizeShortAnswer } from "@/lib/question-type"
+import { calculateFinalExamScore } from "@/lib/cbt-scoring"
 import { gradeLevel } from "@/lib/question-grade"
 import type { Prisma } from "@/generated/prisma/client"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
@@ -19,6 +21,7 @@ export type ExamCreateInput = {
   acak_urutan_soal?: boolean
   acak_urutan_jawaban?: boolean
   tampilkan_nilai?: boolean
+  bulatkan_nilai?: boolean
   token?: string | null
   status?: ExamStatus
 }
@@ -75,7 +78,7 @@ export function examDeadline(exam: { durasi_menit: number | null; waktu_selesai:
     exam.waktu_selesai?.getTime() ?? Infinity)
 }
 
-type AnswerInput = { bank_soal_id: number; selected_option_id?: number | string | null; jawaban_esai?: string | null }
+type AnswerInput = { bank_soal_id: number; selected_option_id?: number | string | null; selected_option_ids?: number[]; jawaban_esai?: string | null }
 
 async function lockParticipant(tx: Prisma.TransactionClient, id: number) {
   await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${id} FOR UPDATE`
@@ -259,6 +262,7 @@ export const examService = {
         acak_urutan_soal: data.acak_urutan_soal ?? false,
         acak_urutan_jawaban: data.acak_urutan_jawaban ?? false,
         tampilkan_nilai: data.tampilkan_nilai ?? false,
+        bulatkan_nilai: data.bulatkan_nilai ?? false,
         token: token,
         status: data.status ?? "DRAFT",
       },
@@ -270,6 +274,10 @@ export const examService = {
     if (data.paket_soal_id !== undefined && data.paket_soal_id !== existing.paket_soal_id
       && await prisma.examParticipant.count({ where: { exam_id: id, waktu_mulai: { not: null } } })) {
       throw new AppError("Paket ujian tidak dapat diganti setelah peserta mulai.", 409)
+    }
+    if (data.bulatkan_nilai !== undefined && data.bulatkan_nilai !== existing.bulatkan_nilai
+      && await prisma.examParticipant.count({ where: { exam_id: id, waktu_mulai: { not: null } } })) {
+      throw new AppError("Pembulatan nilai tidak dapat diubah setelah peserta mulai.", 409)
     }
     await validateCbtPlan({
       tipe: data.tipe ?? existing.tipe,
@@ -298,6 +306,7 @@ export const examService = {
         acak_urutan_soal: data.acak_urutan_soal,
         acak_urutan_jawaban: data.acak_urutan_jawaban,
         tampilkan_nilai: data.tampilkan_nilai,
+        bulatkan_nilai: data.bulatkan_nilai,
         token: data.token,
         status: data.status,
       },
@@ -406,14 +415,18 @@ export const examService = {
         const question = questions.get(answer?.bank_soal_id)
         if (!question) throw new AppError("Soal tidak termasuk dalam paket ujian.", 400)
         const selected = answer.selected_option_id == null ? null : Number(answer.selected_option_id)
-        const essay = answer.jawaban_esai ?? null
-        if (question.tipe_soal === "PILIHAN_GANDA"
-          ? essay !== null || (selected !== null && !question.options.some((option) => option.id === selected))
-          : selected !== null || (essay !== null && typeof essay !== "string")) {
+        const multiple = answer.selected_option_ids ?? []
+        const text = answer.jawaban_esai ?? null
+        const allowedOptions = new Set(question.options.map((option) => option.id))
+        const validMultiple = Array.isArray(multiple) && new Set(multiple).size === multiple.length
+          && multiple.every((option) => Number.isSafeInteger(option) && allowedOptions.has(option))
+        if (!validMultiple || (isChoiceQuestion(question.tipe_soal) ? text !== null : text !== null && typeof text !== "string")
+          || (question.tipe_soal !== "PILIHAN_GANDA_KOMPLEKS" && multiple.length > 0)
+          || (selected !== null && (question.tipe_soal !== "PILIHAN_GANDA" || !allowedOptions.has(selected)))) {
           throw new AppError("Jawaban tidak sesuai jenis atau pilihan soal.", 400)
         }
         const identity = { participant_id: participantId, bank_soal_id: question.id }
-        const data = { selected_option_id: selected, jawaban_esai: essay }
+        const data = { selected_option_id: selected, selected_option_ids: multiple, jawaban_esai: text }
         await tx.examAnswer.upsert({
           where: { participant_id_bank_soal_id: identity },
           update: data,
@@ -464,6 +477,7 @@ async function gradeExam(tx: Prisma.TransactionClient, participantId: number) {
 
   let totalScore = 0
   let maxPossibleScore = 0
+  let pendingEssay = false
 
   const paketItems = participant.exam?.paket_soal?.items || []
 
@@ -475,31 +489,21 @@ async function gradeExam(tx: Prisma.TransactionClient, participantId: number) {
       let isCorrect: boolean | null = false
       let itemScore: number | null = 0
 
-      if (item.bank_soal.tipe_soal === "PILIHAN_GANDA" && answer.selected_option_id) {
-        const correctOption = item.bank_soal.options.find(o => o.is_correct)
-        isCorrect = !!correctOption && correctOption.id === answer.selected_option_id
-        itemScore = isCorrect ? item.bobot : 0
-      } else if (item.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai) {
-        const correctOption = item.bank_soal.options.find(o => o.is_correct)
-        const studentAns = answer.jawaban_esai.toLowerCase().trim()
-
-        if (correctOption && correctOption.teks) {
-          const correctAns = correctOption.teks.toLowerCase().trim()
-          // Only an exact match receives automatic essay credit.
-          if (studentAns === correctAns) {
-            isCorrect = true
-            itemScore = item.bobot
-          } else {
-            // Not automatically matched: leave as pending teacher/AI review
-            isCorrect = null
-            itemScore = null
-          }
-        } else {
-          // No rubric option present yet: leave as pending review
-          isCorrect = null
-          itemScore = null
-        }
+      const type = item.bank_soal.tipe_soal
+      const keys = item.bank_soal.options.filter((option) => option.is_correct)
+      const text = normalizeShortAnswer(answer.jawaban_esai ?? "")
+      if (type === "PILIHAN_GANDA") {
+        isCorrect = keys.length === 1 && keys[0].id === answer.selected_option_id
+      } else if (type === "PILIHAN_GANDA_KOMPLEKS") {
+        const selected = new Set(answer.selected_option_ids)
+        isCorrect = keys.length > 0 && selected.size === keys.length && keys.every((key) => selected.has(key.id))
+      } else if (type === "ISIAN_SINGKAT") {
+        isCorrect = text.length > 0 && keys.some((key) => normalizeShortAnswer(key.teks) === text)
+      } else if (text) {
+        isCorrect = null
+        pendingEssay = true
       }
+      itemScore = isCorrect === null ? null : isCorrect ? item.bobot : 0
 
       // Update answer in DB
       await tx.examAnswer.update({
@@ -516,15 +520,12 @@ async function gradeExam(tx: Prisma.TransactionClient, participantId: number) {
     }
   }
 
-  const finalScore = maxPossibleScore > 0 ? (totalScore / maxPossibleScore) * 100 : 0;
-  const roundedScore = Math.round(finalScore * 100) / 100;
-
   return await tx.examParticipant.update({
     where: { id: participantId },
     data: {
       status: "SELESAI",
       waktu_selesai: new Date(),
-      nilai_akhir: roundedScore
+      nilai_akhir: pendingEssay ? null : calculateFinalExamScore(totalScore, maxPossibleScore, participant.exam.bulatkan_nilai)
     }
   });
 }

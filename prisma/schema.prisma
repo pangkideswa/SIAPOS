@@ -510,6 +510,7 @@ model TahunAkademik {
   tanggal_mulai   DateTime?
   tanggal_selesai DateTime?
   is_active       Boolean   @default(false)
+  semesters       String[]  @default([])
   keterangan      String?
   created_at      DateTime  @default(now())
   updated_at      DateTime  @updatedAt
@@ -604,6 +605,8 @@ model AppSetting {
 
 enum QuestionType {
   PILIHAN_GANDA
+  PILIHAN_GANDA_KOMPLEKS
+  ISIAN_SINGKAT
   ESAI
 }
 
@@ -646,6 +649,8 @@ model BankSoal {
   kesulitan      QuestionDifficulty @default(SEDANG)
   status         BankSoalStatus     @default(DRAFT)
   pembahasan     String?
+  rubrik         String?
+  bobot_default  Float?
   lampiran       Json?
   guru_id        Int?
   guru           Teacher?           @relation(fields: [guru_id], references: [id])
@@ -724,6 +729,7 @@ model Exam {
   acak_urutan_soal  Boolean        @default(false)
   acak_urutan_jawaban Boolean      @default(false)
   tampilkan_nilai   Boolean        @default(false)
+  bulatkan_nilai    Boolean        @default(false)
   token             String?
   status            ExamStatus     @default(DRAFT)
   created_at        DateTime       @default(now())
@@ -766,6 +772,7 @@ model ExamAnswer {
   bank_soal_id       Int
   bank_soal          BankSoal        @relation(fields: [bank_soal_id], references: [id], onDelete: Cascade)
   selected_option_id Int?
+  selected_option_ids Int[] @default([])
   jawaban_esai       String?
   is_correct         Boolean?
   nilai              Float?

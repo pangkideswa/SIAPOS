@@ -63,6 +63,7 @@ export async function PUT(
       percobaan_maksimal: body.percobaan_maksimal,
       acak_urutan_soal: body.acak_urutan_soal,
       acak_urutan_jawaban: body.acak_urutan_jawaban,
+      bulatkan_nilai: body.bulatkan_nilai,
       tampilkan_nilai: body.tampilkan_nilai,
       status: body.status
     })

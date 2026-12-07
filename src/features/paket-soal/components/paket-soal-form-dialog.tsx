@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_LABELS } from "@/lib/question-type"
 import { questionMatchesPackage } from "@/lib/question-grade"
 import { useState, useEffect, useMemo } from "react"
 import {
@@ -85,12 +86,13 @@ export function PaketSoalFormDialog({
             id: d.id,
             kode_soal: d.kode_soal,
             pertanyaan: d.pertanyaan,
-            tipe_soal: d.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Essay",
+            tipe_soal: d.tipe_soal === "ESAI" ? "Essay" : QUESTION_LABELS[d.tipe_soal as keyof typeof QUESTION_LABELS],
             kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
             status: d.status === "PUBLISH" ? "Aktif" : "Draft",
             guru_nama: d.guru?.nama_lengkap || "Sistem",
             mata_pelajaran: d.mata_pelajaran || "Umum",
             tingkat: d.tingkat ?? null,
+            bobot_default: d.bobot_default ?? null,
             guru_id: d.guru_id ?? null,
           }))
           setBankSoal(mapped)
@@ -166,7 +168,7 @@ export function PaketSoalFormDialog({
       
       // If selected newly, assign default weight 1 if not exists
       if (!isSelected && weights[id] === undefined) {
-        setWeights((w) => ({ ...w, [id]: 1 }))
+        setWeights((w) => ({ ...w, [id]: bankSoal.find((question) => question.id === id)?.bobot_default ?? 1 }))
       }
       return next
     })
@@ -182,7 +184,7 @@ export function PaketSoalFormDialog({
     setWeights((w) => {
       const updated = { ...w }
       next.forEach((id) => {
-        if (updated[id] === undefined) updated[id] = 1
+        if (updated[id] === undefined) updated[id] = bankSoal.find((question) => question.id === id)?.bobot_default ?? 1
       })
       return updated
     })
@@ -198,7 +200,7 @@ export function PaketSoalFormDialog({
       const soal = bankSoal.find((s) => s.id === id)
       return {
         bank_soal_id: id,
-        tipe_soal: soal?.tipe_soal === "Pilihan Ganda" ? "PILIHAN_GANDA" : "ESAI",
+        tipe_soal: soal?.tipe_soal,
         nomor_urut: idx + 1,
       }
     })
@@ -218,7 +220,6 @@ export function PaketSoalFormDialog({
     return selectedSoalIds.reduce((sum, id) => sum + (Number(weights[id]) || 0), 0)
   }, [selectedSoalIds, weights])
   const roundedTotalBobot = Math.round(totalBobot * 100) / 100
-  const isExact100 = Math.abs(roundedTotalBobot - 100) < 0.01
 
   // Filter options
   const mapelOptions = useMemo(() => {
@@ -288,7 +289,7 @@ export function PaketSoalFormDialog({
               <ResponsiveDialogDescription>
                 {editingItem
                   ? "Kelola butir soal, identitas guru pembuat, serta tentukan bobot mandiri tiap butir."
-                  : "Buat paket soal baru, pilih soal dari bank soal, dan tentukan bobot proporsional (Total 100)."}
+                  : "Buat paket soal baru, pilih soal dari bank soal, dan tentukan poin maksimum setiap butir."}
               </ResponsiveDialogDescription>
             </div>
             {isSuperAdminOrAdmin && (
@@ -413,15 +414,8 @@ export function PaketSoalFormDialog({
                       <SlidersHorizontal className="h-4 w-4 text-primary" />
                       <span>Butir Soal & Bobot Nilai</span>
                     </div>
-                    <Badge
-                      variant={isExact100 ? "default" : "outline"}
-                      className={`font-mono text-xs font-bold px-2 py-0.5 ${
-                        isExact100
-                          ? "bg-emerald-600 hover:bg-emerald-600 text-white"
-                          : "border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30"
-                      }`}
-                    >
-                      Total Bobot: {roundedTotalBobot} / 100 pt
+                    <Badge variant="secondary" className="font-mono text-xs">
+                      Poin Maksimum: {roundedTotalBobot}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
                       ({selectedSoalIds.length} soal terpilih)
@@ -574,8 +568,8 @@ export function PaketSoalFormDialog({
                                   <div className="flex items-center justify-end gap-1">
                                     <Input
                                       type="number"
-                                      min={0.5}
-                                      step={0.5}
+                                      min={0.01}
+                                      step="any"
                                       disabled={!canEditWeights}
                                       value={currentWeight}
                                       onChange={(e) => {
@@ -611,15 +605,7 @@ export function PaketSoalFormDialog({
 
           <ResponsiveDialogFooter className="px-4 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <span>Status Bobot:</span>
-              <strong className={isExact100 ? "text-emerald-600" : "text-amber-600"}>
-                {roundedTotalBobot} / 100 pt
-              </strong>
-              {!isExact100 && selectedSoalIds.length > 0 && (
-                <span className="text-[11px] text-amber-600 hidden sm:inline">
-                  (Disarankan 100 pt agar kalkulasi nilai otomatis 0–100)
-                </span>
-              )}
+              <span>Poin maksimum {roundedTotalBobot} · nilai akhir skala 0–100</span>
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">

@@ -70,7 +70,7 @@ export async function POST(
           bank_soal_id: item.bank_soal_id,
           pertanyaan: item.bank_soal.pertanyaan,
           bobot: item.bobot,
-          pembahasan: item.bank_soal.pembahasan || "",
+          pembahasan: item.bank_soal.rubrik || item.bank_soal.pembahasan || "",
           jawaban_benar_esai: correctOpt?.teks || item.bank_soal.pembahasan || "",
           jawaban_esai: studentAns?.jawaban_esai?.trim() || "",
         }

@@ -308,7 +308,7 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                       <Input
                         type="number"
                         min="0"
-                        step="0.5"
+                        step="any"
                         disabled={!canEditWeights}
                         value={item.bobot ?? 0}
                         onChange={(e) =>

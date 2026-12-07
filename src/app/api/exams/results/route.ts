@@ -60,7 +60,8 @@ export async function GET(request: NextRequest) {
           select: {
             is_correct: true,
             jawaban_esai: true,
-            selected_option_id: true
+            selected_option_id: true,
+            selected_option_ids: true
           }
         }
       },
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest) {
       if (showKey) p.answers.forEach(a => {
         if (a.is_correct === true) jumlah_benar++
         else if (a.is_correct === false) jumlah_salah++
-        else if (!a.selected_option_id && !a.jawaban_esai) jumlah_kosong++ // simplistic check
+        else if (!a.selected_option_id && !a.selected_option_ids.length && !a.jawaban_esai) jumlah_kosong++ // simplistic check
       })
 
       if (showScore && p.status === "SELESAI" && p.nilai_akhir !== null) {

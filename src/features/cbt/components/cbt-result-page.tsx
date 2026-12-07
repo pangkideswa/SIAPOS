@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_LABELS } from "@/lib/question-type"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -236,7 +237,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
               )}
 
               {/* Question Breakdown and Explanations */}
-              <Card>
+              {exam.can_view_key && <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <FileText className="h-4 w-4 text-primary" />
@@ -248,8 +249,8 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                     const answer = participant.answers.find((a: any) => a.bank_soal_id === soal.id)
                     const isEssay = soal.tipe_soal === "ESAI"
                     const isCorrect = answer?.is_correct
-                    const correctOption = soal.options?.find((o: any) => o.is_correct)
-                    const selectedOption = soal.options?.find((o: any) => o.id === answer?.selected_option_id)
+                    const correctOption = soal.options?.filter((o: any) => o.is_correct).map((o: any) => o.teks).join(", ")
+                    const selectedOption = soal.options?.filter((o: any) => o.id === answer?.selected_option_id || answer?.selected_option_ids?.includes(o.id)).map((o: any) => o.teks).join(", ")
 
                     return (
                       <div
@@ -277,7 +278,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                           <div className="flex-1 space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <Badge variant="outline" className="text-[10px] font-semibold">
-                                {isEssay ? "Soal Esai" : "Pilihan Ganda"} • Bobot: {soal.bobot || 10}
+                                {QUESTION_LABELS[soal.tipe_soal as keyof typeof QUESTION_LABELS]} • Bobot: {soal.bobot || 10}
                               </Badge>
                               {!isEssay && (
                                 <Badge
@@ -320,7 +321,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                                       isCorrect ? "text-green-600 dark:text-green-400" : "text-destructive"
                                     }`}
                                   >
-                                    {selectedOption?.teks || <span className="italic">Tidak dijawab</span>}
+                                    {answer?.jawaban_esai || selectedOption || <span className="italic">Tidak dijawab</span>}
                                   </span>
                                 </div>
                                 <div className="p-2.5 rounded-lg border bg-green-500/10 border-green-500/30 text-green-950 dark:text-green-200 space-y-0.5">
@@ -328,7 +329,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                                     Kunci Jawaban:
                                   </span>
                                   <span className="font-bold text-green-700 dark:text-green-300">
-                                    {correctOption?.teks || "—"}
+                                    {correctOption || "—"}
                                   </span>
                                 </div>
                               </div>
@@ -351,10 +352,10 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                             )}
 
                             {/* Discussion / Rubric */}
-                            {soal.pembahasan && (
+                            {(soal.rubrik || soal.pembahasan) && (
                               <div className="p-3 rounded-lg bg-muted/40 border text-xs text-muted-foreground space-y-1">
                                 <span className="font-bold text-foreground block">Pembahasan / Rubrik:</span>
-                                <p className="leading-relaxed">{soal.pembahasan}</p>
+                                <p className="leading-relaxed">{soal.rubrik || soal.pembahasan}</p>
                               </div>
                             )}
                           </div>
@@ -363,7 +364,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                     )
                   })}
                 </CardContent>
-              </Card>
+              </Card>}
             </>
           ) : (
             /* Confidential Result Banner */

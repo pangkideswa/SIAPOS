@@ -60,6 +60,7 @@ export function CBTFormDialog({
         acak_soal: editingItem.acak_soal,
         acak_jawaban: editingItem.acak_jawaban,
         tampilkan_nilai: editingItem.tampilkan_nilai,
+        bulatkan_nilai: editingItem.bulatkan_nilai,
         izinkan_kembali: editingItem.izinkan_kembali,
         auto_submit: editingItem.auto_submit,
         status: editingItem.status,
@@ -218,6 +219,14 @@ export function CBTFormDialog({
 
           <div className="space-y-3">
             <Label>Pengaturan</Label>
+            <label className="flex items-start gap-3 rounded-lg border p-3">
+              <input type="checkbox" checked={form.bulatkan_nilai}
+                onChange={(event) => handleChange("bulatkan_nilai", event.target.checked)} />
+              <span>
+                <span className="block text-sm font-medium">Bulatkan nilai akhir ke bilangan bulat</span>
+                <span className="block text-xs text-muted-foreground">Contoh: 36 dari 65 poin menjadi 55.</span>
+              </span>
+            </label>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <p className="text-sm font-medium">Acak Soal</p>

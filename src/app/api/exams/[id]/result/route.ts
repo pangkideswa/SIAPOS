@@ -111,12 +111,14 @@ export async function GET(
         bank_soal: {
           ...q,
           pembahasan: safePembahasan,
+          rubrik: canViewKey ? q.rubrik : null,
           options: safeOptions,
         },
         student_answer: studentAnswer
           ? {
               id: studentAnswer.id,
               selected_option_id: studentAnswer.selected_option_id,
+              selected_option_ids: studentAnswer.selected_option_ids,
               jawaban_esai: studentAnswer.jawaban_esai,
               is_correct: canViewKey ? studentAnswer.is_correct : null,
               nilai: canViewKey ? studentAnswer.nilai : null,
@@ -134,6 +136,7 @@ export async function GET(
       durasi_menit: exam.durasi_menit,
       tampilkan_nilai: exam.tampilkan_nilai,
       can_view_score: canViewScore,
+      can_view_key: canViewKey,
       waktu_mulai: exam.waktu_mulai,
       waktu_selesai: exam.waktu_selesai,
       status: exam.status,
@@ -168,6 +171,7 @@ export async function GET(
         id: a.id,
         bank_soal_id: a.bank_soal_id,
         selected_option_id: a.selected_option_id,
+        selected_option_ids: a.selected_option_ids,
         jawaban_esai: a.jawaban_esai,
         is_correct: canViewKey ? a.is_correct : null,
         nilai: canViewKey ? a.nilai : null,
@@ -183,7 +187,7 @@ export async function GET(
 
     essayItems.forEach((it) => {
       const studentAns = participant.answers.find((a) => a.bank_soal_id === it.bank_soal.id)
-      if (studentAns && studentAns.nilai !== null && studentAns.nilai !== undefined) {
+      if (!studentAns?.jawaban_esai?.trim() || studentAns.nilai !== null) {
         gradedEssayCount++
       } else {
         pendingEssayCount++

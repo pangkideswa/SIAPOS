@@ -78,6 +78,8 @@ export function BankSoalFormDialog({
         tipe_soal: editingItem.tipe_soal,
         pilihan: editingItem.pilihan,
         jawaban_benar: editingItem.jawaban_benar,
+        rubrik: editingItem.rubrik,
+        bobot_default: editingItem.bobot_default,
         mata_pelajaran: editingItem.mata_pelajaran,
         tingkat: editingItem.tingkat ?? null,
         guru_id: editingItem.guru_id ?? null,
@@ -104,7 +106,7 @@ export function BankSoalFormDialog({
 
   function handleTipeChange(tipe: string) {
     const newForm = { ...form, tipe_soal: tipe as BankSoalFormData["tipe_soal"] }
-    if (tipe === "Pilihan Ganda") {
+    if (tipe === "Pilihan Ganda" || tipe === "Pilihan Ganda Kompleks") {
       newForm.pilihan = form.pilihan ?? { A: "", B: "", C: "", D: "", E: "" }
       newForm.jawaban_benar = form.jawaban_benar || "A"
     } else if (tipe === "Benar / Salah") {
@@ -126,7 +128,7 @@ export function BankSoalFormDialog({
     if (!editingItem && !form.tingkat) newErrors.tingkat = "Kelas wajib dipilih"
     if (!form.mata_pelajaran) newErrors.mata_pelajaran = "Mata pelajaran wajib dipilih"
     if (!form.guru_id) newErrors.guru_id = "Guru wajib dipilih"
-    if (form.tipe_soal === "Pilihan Ganda") {
+    if (form.tipe_soal === "Pilihan Ganda" || form.tipe_soal === "Pilihan Ganda Kompleks") {
       if (!form.jawaban_benar) newErrors.jawaban_benar = "Jawaban benar wajib dipilih"
     } else if (form.tipe_soal === "Isian Singkat") {
       if (!form.jawaban_benar.trim()) newErrors.jawaban_benar = "Jawaban benar wajib diisi"
@@ -272,7 +274,7 @@ export function BankSoalFormDialog({
             )}
           </div>
 
-          {form.tipe_soal === "Pilihan Ganda" && form.pilihan && (
+          {(form.tipe_soal === "Pilihan Ganda" || form.tipe_soal === "Pilihan Ganda Kompleks") && form.pilihan && (
             <div className="space-y-2">
               <Label>Pilihan Jawaban</Label>
               {(["A", "B", "C", "D", "E"] as const).map((key) => (
@@ -288,9 +290,9 @@ export function BankSoalFormDialog({
             </div>
           )}
 
-          {(form.tipe_soal === "Pilihan Ganda" || form.tipe_soal === "Isian Singkat") && (
+          {(form.tipe_soal === "Pilihan Ganda" || form.tipe_soal === "Pilihan Ganda Kompleks" || form.tipe_soal === "Isian Singkat" || form.tipe_soal === "Essay") && (
             <div className="space-y-2">
-              <Label>Jawaban Benar *</Label>
+              <Label>{form.tipe_soal === "Essay" ? "Contoh Jawaban" : "Jawaban Benar"}</Label>
               {form.tipe_soal === "Pilihan Ganda" ? (
                 <Select value={form.jawaban_benar} onValueChange={(v) => v && handleChange("jawaban_benar", v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -304,12 +306,26 @@ export function BankSoalFormDialog({
                 <Input
                   value={form.jawaban_benar}
                   onChange={(e) => handleChange("jawaban_benar", e.target.value)}
-                  placeholder="Jawaban yang benar"
+                  placeholder={form.tipe_soal === "Pilihan Ganda Kompleks" ? "Contoh: B, C, D"
+                    : form.tipe_soal === "Isian Singkat" ? "Alternatif dipisahkan dengan |" : "Contoh jawaban esai"}
                 />
               )}
               {errors.jawaban_benar && <p className="text-xs text-destructive">{errors.jawaban_benar}</p>}
             </div>
           )}
+
+          {form.tipe_soal === "Essay" && (
+            <div className="space-y-2">
+              <Label htmlFor="rubrik-soal">Rubrik Penilaian</Label>
+              <textarea id="rubrik-soal" className="w-full rounded-md border bg-background p-2 text-sm"
+                value={form.rubrik ?? ""} onChange={(event) => handleChange("rubrik", event.target.value)} />
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="bobot-soal">Bobot dari Pedoman (opsional)</Label>
+            <Input id="bobot-soal" type="number" min="0.01" step="any" value={form.bobot_default ?? ""}
+              onChange={(event) => handleChange("bobot_default", event.target.value ? Number(event.target.value) : null)} />
+          </div>
 
           {form.tipe_soal === "Benar / Salah" && (
             <div className="space-y-2">

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Plus, Trash2 } from "lucide-react"
+import { Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { PageHeader } from "@/components/ui/page-header"
 import { Textarea } from "@/components/ui/textarea"
 import { apiFetch, type ApiClientError } from "@/lib/client-api"
+import { SEMESTER_OPTIONS } from "@/lib/validations/tahun-akademik.schemas"
 import type { TahunAkademikDTO } from "@/services/tahun-akademik.service"
 
 const endpoint = "/api/tahun-akademik"
@@ -27,16 +28,20 @@ function formatDate(value: unknown) {
 export default function TahunAkademikPage() {
   const queryClient = useQueryClient()
   const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<TahunAkademikDTO | null>(null)
   const [deleting, setDeleting] = useState<TahunAkademikDTO | null>(null)
   const [formError, setFormError] = useState("")
   const years = useQuery({ queryKey, queryFn: () => apiFetch<TahunAkademikDTO[]>(endpoint) })
   const refresh = () => queryClient.invalidateQueries({ queryKey })
 
-  const create = useMutation({
-    mutationFn: (body: string) => apiFetch(endpoint, { method: "POST", body }),
+  const save = useMutation({
+    mutationFn: ({ body, id }: { body: string; id?: number }) => apiFetch(
+      id === undefined ? endpoint : `${endpoint}/${id}`,
+      { method: id === undefined ? "POST" : "PATCH", body },
+    ),
     onSuccess: async () => {
       setFormOpen(false)
-      toast.success("Tahun akademik ditambahkan")
+      toast.success(editing ? "Semester diperbarui" : "Tahun akademik ditambahkan")
       await refresh()
     },
     onError: (error: ApiClientError) => {
@@ -57,16 +62,27 @@ export default function TahunAkademikPage() {
     event.preventDefault()
     setFormError("")
     const form = new FormData(event.currentTarget)
-    create.mutate(JSON.stringify({
+    const semesters = form.getAll("semester")
+    if (editing) {
+      save.mutate({ id: editing.id, body: JSON.stringify({ semesters }) })
+      return
+    }
+    save.mutate({ body: JSON.stringify({
+      semesters,
       nama: form.get("nama"),
       tanggal_mulai: form.get("tanggal_mulai") || null,
       tanggal_selesai: form.get("tanggal_selesai") || null,
       keterangan: form.get("keterangan") || null,
-    }))
+    }) })
   }
 
   const columns: Column<Record<string, unknown>>[] = [
     { key: "nama", header: "Tahun Ajaran" },
+    {
+      key: "semesters", header: "Semester",
+      render: (item) => Array.isArray(item.semesters) && item.semesters.length > 0
+        ? item.semesters.join(", ") : "Belum diatur",
+    },
     { key: "tanggal_mulai", header: "Tanggal Mulai", render: (item) => formatDate(item.tanggal_mulai) },
     { key: "tanggal_selesai", header: "Tanggal Selesai", render: (item) => formatDate(item.tanggal_selesai) },
     { key: "keterangan", header: "Keterangan", render: (item) => String(item.keterangan || "—") },
@@ -77,16 +93,30 @@ export default function TahunAkademikPage() {
     {
       key: "actions", header: "",
       render: (item) => (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-destructive"
-          aria-label={`Hapus ${item.nama}`}
-          disabled={Boolean(item.is_active)}
-          onClick={() => setDeleting(item as unknown as TahunAkademikDTO)}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Atur semester ${item.nama}`}
+            onClick={() => {
+              setEditing(item as unknown as TahunAkademikDTO)
+              setFormError("")
+              setFormOpen(true)
+            }}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-destructive"
+            aria-label={`Hapus ${item.nama}`}
+            disabled={Boolean(item.is_active)}
+            onClick={() => setDeleting(item as unknown as TahunAkademikDTO)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       ),
     },
   ]
@@ -94,7 +124,7 @@ export default function TahunAkademikPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Tahun Akademik" action={
-        <Button onClick={() => { setFormError(""); setFormOpen(true) }}>
+        <Button onClick={() => { setEditing(null); setFormError(""); setFormOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           Tambah Tahun Ajaran
         </Button>
@@ -106,35 +136,58 @@ export default function TahunAkademikPage() {
         emptyMessage={years.error?.message || "Belum ada tahun akademik"}
       />
 
-      <Dialog open={formOpen} onOpenChange={(open) => { if (!create.isPending) setFormOpen(open) }}>
+      <Dialog open={formOpen} onOpenChange={(open) => { if (!save.isPending) setFormOpen(open) }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Tambah Tahun Ajaran</DialogTitle>
-            <DialogDescription>Tahun ajaran baru disimpan sebagai nonaktif.</DialogDescription>
+            <DialogTitle>{editing ? "Atur Semester" : "Tambah Tahun Ajaran"}</DialogTitle>
+            <DialogDescription>
+              {editing ? editing.nama : "Tahun ajaran baru disimpan sebagai nonaktif."}
+            </DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="nama-tahun">Tahun Ajaran</Label>
-              <Input id="nama-tahun" name="nama" placeholder="2027/2028" required maxLength={50} />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="tahun-mulai">Tanggal Mulai</Label>
-                <Input id="tahun-mulai" name="tanggal_mulai" type="date" />
+            {!editing && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="nama-tahun">Tahun Ajaran</Label>
+                  <Input id="nama-tahun" name="nama" placeholder="2027/2028" required maxLength={50} />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="tahun-mulai">Tanggal Mulai</Label>
+                    <Input id="tahun-mulai" name="tanggal_mulai" type="date" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="tahun-selesai">Tanggal Selesai</Label>
+                    <Input id="tahun-selesai" name="tanggal_selesai" type="date" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="keterangan-tahun">Keterangan</Label>
+                  <Textarea id="keterangan-tahun" name="keterangan" maxLength={500} />
+                </div>
+              </>
+            )}
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Semester</legend>
+              <div className="flex flex-wrap gap-4">
+                {SEMESTER_OPTIONS.map((semester) => (
+                  <label key={semester} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="semester"
+                      value={semester}
+                      defaultChecked={editing ? editing.semesters.includes(semester) : true}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    {semester}
+                  </label>
+                ))}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="tahun-selesai">Tanggal Selesai</Label>
-                <Input id="tahun-selesai" name="tanggal_selesai" type="date" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="keterangan-tahun">Keterangan</Label>
-              <Textarea id="keterangan-tahun" name="keterangan" maxLength={500} />
-            </div>
+            </fieldset>
             {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={create.isPending} onClick={() => setFormOpen(false)}>Batal</Button>
-              <Button type="submit" disabled={create.isPending}>{create.isPending ? "Menyimpan..." : "Simpan"}</Button>
+              <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setFormOpen(false)}>Batal</Button>
+              <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan..." : "Simpan"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

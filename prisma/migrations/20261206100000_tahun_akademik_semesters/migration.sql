@@ -1,0 +1,1 @@
+ALTER TABLE "tahun_akademik" ADD COLUMN IF NOT EXISTS "semesters" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

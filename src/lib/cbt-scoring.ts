@@ -20,7 +20,7 @@ export function distributeProportionalWeights<T extends ItemForWeighting>(
   const isPgType = (t?: string) => {
     if (!t) return false
     const upper = t.toUpperCase()
-    return upper === "PILIHAN_GANDA" || upper === "PILIHAN GANDA" || upper === "BENAR_SALAH" || upper === "BENAR / SALAH"
+    return ["PILIHAN_GANDA_KOMPLEKS", "PILIHAN GANDA KOMPLEKS", "ISIAN_SINGKAT", "ISIAN SINGKAT"].includes(upper) || upper === "PILIHAN_GANDA" || upper === "PILIHAN GANDA" || upper === "BENAR_SALAH" || upper === "BENAR / SALAH"
   }
 
   const pgItems = items.filter((i) => isPgType(i.tipe_soal))
@@ -73,4 +73,19 @@ export function distributeProportionalWeights<T extends ItemForWeighting>(
       return { ...item, bobot: weight }
     }
   })
+}
+
+export function calculateFinalExamScore(points: number, maximum: number, roundToInteger = false) {
+  if (maximum <= 0) return 0
+  const scale = roundToInteger ? 1 : 100
+  return Math.round((points / maximum) * 100 * scale) / scale
+}
+
+export function getRubricScores(rubric: string | null | undefined, maximum: number) {
+  const levels = (rubric ?? "").split(/\r?\n/).filter((line) => line.trim())
+  if (!levels.length) return []
+  const scores = levels.map((line) => line.match(/^\s*(\d+)\s+poin\s*:/i)?.[1])
+  if (scores.some((score) => score === undefined)) return []
+  const values = [...new Set(scores.map(Number))].sort((a, b) => b - a)
+  return values[0] === maximum && values.at(-1) === 0 ? values : []
 }

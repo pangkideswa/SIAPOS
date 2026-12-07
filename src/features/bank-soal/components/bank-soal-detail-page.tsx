@@ -1,5 +1,6 @@
 "use client"
 
+import { isChoiceQuestion, QUESTION_LABELS } from "@/lib/question-type"
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -57,23 +58,16 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
 
   // Format options into PilihanGanda object if it's multiple choice
   let pilihan: any = {}
-  if (soal.tipe_soal === "PILIHAN_GANDA" && soal.options) {
+  if (isChoiceQuestion(soal.tipe_soal) && soal.options) {
     const letters = ["A", "B", "C", "D", "E"]
     soal.options.forEach((opt: any, index: number) => {
       if (index < letters.length) {
         pilihan[letters[index]] = opt.teks
-        if (opt.is_correct) soal.jawaban_benar = letters[index]
       }
     })
   }
 
-  const tipeSoalMap: Record<string, string> = {
-    PILIHAN_GANDA: "Pilihan Ganda",
-    ESAI: "Isian Singkat", // Or "Essay"
-    "Benar / Salah": "Benar / Salah"
-  }
-
-  const tipeLabel = tipeSoalMap[soal.tipe_soal] || soal.tipe_soal
+  const tipeLabel = QUESTION_LABELS[soal.tipe_soal as keyof typeof QUESTION_LABELS] || soal.tipe_soal
   const kesulitanLabel = soal.kesulitan === "MUDAH" ? "Mudah" : soal.kesulitan === "SEDANG" ? "Sedang" : "Sulit"
   const statusLabel = soal.status === "PUBLISH" ? "Aktif" : "Draft"
 
@@ -112,7 +106,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
             </CardContent>
           </Card>
 
-          {soal.tipe_soal === "PILIHAN_GANDA" && Object.keys(pilihan).length > 0 && (
+          {isChoiceQuestion(soal.tipe_soal) && Object.keys(pilihan).length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle>Pilihan Jawaban</CardTitle>
@@ -121,7 +115,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
                 {(["A", "B", "C", "D", "E"] as const).map((key) => {
                   const optionText = pilihan?.[key]
                   if (!optionText) return null
-                  const isCorrect = soal.jawaban_benar === key
+                  const isCorrect = soal.options?.[["A", "B", "C", "D", "E"].indexOf(key)]?.is_correct
                   return (
                     <div key={key} className={`flex items-start gap-3 p-3 rounded-lg border ${isCorrect ? "bg-green-50 border-green-200" : ""}`}>
                       <span className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold shrink-0 ${isCorrect ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`}>
@@ -149,15 +143,17 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
             </Card>
           )}
 
-          {soal.tipe_soal === "ESAI" && (
+          {(soal.tipe_soal === "ESAI" || soal.tipe_soal === "ISIAN_SINGKAT") && (
             <Card>
               <CardHeader>
                 <CardTitle>Jawaban</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="font-medium text-green-700 bg-green-50 px-4 py-2 rounded-lg inline-block">
-                  {soal.jawaban_benar}
+                  {soal.options?.filter((option: { is_correct: boolean }) => option.is_correct)
+                    .map((option: { teks: string }) => option.teks).join(" | ") || "—"}
                 </p>
+                {soal.rubrik && <p className="mt-3 whitespace-pre-wrap text-sm">{soal.rubrik}</p>}
               </CardContent>
             </Card>
           )}

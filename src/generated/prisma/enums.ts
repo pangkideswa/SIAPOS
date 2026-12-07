@@ -118,6 +118,8 @@ export type NilaiStatus = (typeof NilaiStatus)[keyof typeof NilaiStatus]
 
 export const QuestionType = {
   PILIHAN_GANDA: 'PILIHAN_GANDA',
+  PILIHAN_GANDA_KOMPLEKS: 'PILIHAN_GANDA_KOMPLEKS',
+  ISIAN_SINGKAT: 'ISIAN_SINGKAT',
   ESAI: 'ESAI'
 } as const
 

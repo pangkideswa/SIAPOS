@@ -36,6 +36,7 @@ interface ExamApiResponseItem {
   acak_urutan_soal?: boolean
   acak_urutan_jawaban?: boolean
   tampilkan_nilai?: boolean
+  bulatkan_nilai?: boolean
   izinkan_kembali?: boolean
   auto_submit?: boolean
   status?: string
@@ -97,6 +98,7 @@ export function CBTListPage() {
           acak_soal: d.acak_urutan_soal ?? false,
           acak_jawaban: d.acak_urutan_jawaban ?? false,
           tampilkan_nilai: d.tampilkan_nilai ?? false,
+          bulatkan_nilai: d.bulatkan_nilai ?? false,
           izinkan_kembali: d.izinkan_kembali ?? true,
           auto_submit: d.auto_submit ?? true,
           status: (d.status === "PUBLISH" ? "Publish" : d.status === "SELESAI" ? "Selesai" : "Draft"),
@@ -345,6 +347,7 @@ export function CBTListPage() {
         acak_urutan_soal: formData.acak_soal,
         acak_urutan_jawaban: formData.acak_jawaban,
         tampilkan_nilai: formData.tampilkan_nilai,
+        bulatkan_nilai: formData.bulatkan_nilai,
         status: formData.status === "Publish" ? "PUBLISH" : formData.status === "Selesai" ? "SELESAI" : "DRAFT",
       }
 
@@ -353,7 +356,7 @@ export function CBTListPage() {
           method: "PUT",
           body: JSON.stringify(dbPayload)
         })
-        if (!res.ok) throw new Error()
+        if (!res.ok) throw new Error((await res.json().catch(() => null))?.message || "Gagal menyimpan CBT")
         toast.success("CBT berhasil diperbarui")
       } else {
         const res = await fetch("/api/exams", {
@@ -366,8 +369,8 @@ export function CBTListPage() {
       await fetchCbts()
       setFormDialogOpen(false)
       setEditingItem(null)
-    } catch {
-      toast.error("Gagal menyimpan CBT")
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : "Gagal menyimpan CBT")
     } finally {
       setIsLoading(false)
     }

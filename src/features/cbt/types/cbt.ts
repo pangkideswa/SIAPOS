@@ -14,6 +14,7 @@ export interface CBTExam {
   acak_soal: boolean
   acak_jawaban: boolean
   tampilkan_nilai: boolean
+  bulatkan_nilai: boolean
   izinkan_kembali: boolean
   auto_submit: boolean
   status: StatusCBT

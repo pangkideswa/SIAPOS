@@ -1,4 +1,5 @@
 import "server-only"
+import { calculateFinalExamScore, getRubricScores } from "@/lib/cbt-scoring"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
@@ -70,12 +71,14 @@ export async function GET(
         tipe_soal: item.bank_soal.tipe_soal,
         bobot: item.bobot,
         pembahasan: item.bank_soal.pembahasan,
+        rubrik: item.bank_soal.rubrik,
         options: item.bank_soal.options,
         correct_option: correctOpt,
         answer: studentAns
           ? {
               id: studentAns.id,
               selected_option_id: studentAns.selected_option_id,
+              selected_option_ids: studentAns.selected_option_ids,
               selected_option_teks: selectedOpt?.teks || null,
               jawaban_esai: studentAns.jawaban_esai,
               is_correct: studentAns.is_correct,
@@ -141,7 +144,7 @@ export async function POST(
         exam: {
           include: {
             paket_soal: {
-              include: { items: true },
+              include: { items: { include: { bank_soal: { select: { tipe_soal: true, rubrik: true } } } } },
             },
           },
         },
@@ -153,50 +156,52 @@ export async function POST(
       return apiError(new Error("Peserta tidak ditemukan"), 404)
     }
 
-    // 1. Update individual answer grades
-    for (const g of grades) {
-      if (g.answer_id) {
-        await prisma.examAnswer.update({
-          where: { id: Number(g.answer_id) },
-          data: {
-            nilai: Number(g.nilai) || 0,
-            is_correct: g.is_correct !== undefined ? Boolean(g.is_correct) : Number(g.nilai) > 0,
-          },
+    if (participant.status !== "SELESAI" && participant.status !== "CURANG") {
+      return apiError(new Error("Peserta belum menyelesaikan ujian."), 409)
+    }
+    const paketItems = participant.exam.paket_soal.items
+    const itemsByQuestion = new Map(paketItems.map((item) => [item.bank_soal_id, item]))
+    const eligibleAnswers = new Map(participant.answers.flatMap((answer) => {
+      const item = itemsByQuestion.get(answer.bank_soal_id)
+      return item?.bank_soal.tipe_soal === "ESAI" && answer.jawaban_esai?.trim()
+        ? [[answer.id, item] as const] : []
+    }))
+    const updates = new Map<number, number>()
+    for (const grade of grades) {
+      const item = eligibleAnswers.get(grade?.answer_id)
+      const scores = item ? getRubricScores(item.bank_soal.rubrik, item.bobot) : []
+      if (!item || !Number.isFinite(grade.nilai) || grade.nilai < 0 || grade.nilai > item.bobot
+        || (scores.length > 0 && !scores.includes(grade.nilai))
+        || updates.has(grade.answer_id)) {
+        return apiError(new Error("Nilai esai tidak valid untuk peserta ini."), 400)
+      }
+      updates.set(grade.answer_id, grade.nilai)
+    }
+
+    const updatedParticipant = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${pId} FOR UPDATE`
+      for (const [answerId, score] of updates) {
+        await tx.examAnswer.update({
+          where: { id: answerId, participant_id: pId },
+          data: { nilai: score, is_correct: score > 0 },
         })
       }
-    }
 
-    // 2. Fetch fresh answers and recalculate total score
-    const freshAnswers = await prisma.examAnswer.findMany({
-      where: { participant_id: pId },
-    })
-
-    const paketItems = participant.exam?.paket_soal?.items || []
-    let totalScore = 0
-    let maxPossible = 0
-
-    for (const item of paketItems) {
-      maxPossible += item.bobot
-      const ans = freshAnswers.find((a) => a.bank_soal_id === item.bank_soal_id)
-      if (ans && ans.nilai !== null) {
-        totalScore += ans.nilai
-      }
-    }
-
-    const finalScore = maxPossible > 0 ? (totalScore / maxPossible) * 100 : 0
-    const roundedScore = Math.round(finalScore * 100) / 100
-
-    const updatedParticipant = await prisma.examParticipant.update({
-      where: { id: pId },
-      data: {
-        nilai_akhir: roundedScore,
-        catatan_guru: catatan_guru !== undefined ? catatan_guru : participant.catatan_guru,
-      },
+      const freshAnswers = await tx.examAnswer.findMany({ where: { participant_id: pId } })
+      const pending = freshAnswers.some((answer) => eligibleAnswers.has(answer.id) && answer.nilai === null)
+      const maxPossible = paketItems.reduce((total, item) => total + item.bobot, 0)
+      const totalScore = freshAnswers.reduce((total, answer) =>
+        total + (itemsByQuestion.has(answer.bank_soal_id) ? answer.nilai ?? 0 : 0), 0)
+      const finalScore = pending ? null : calculateFinalExamScore(totalScore, maxPossible, participant.exam.bulatkan_nilai)
+      return tx.examParticipant.update({
+        where: { id: pId },
+        data: { nilai_akhir: finalScore, catatan_guru },
+      })
     })
 
     return ok({
       participant: updatedParticipant,
-      nilai_akhir: roundedScore,
+      nilai_akhir: updatedParticipant.nilai_akhir,
     }, "Penilaian berhasil disimpan dan nilai akhir berhasil diperbarui")
   } catch (error) {
     return apiError(error)

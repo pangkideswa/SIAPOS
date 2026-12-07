@@ -1,4 +1,4 @@
-export type TipeSoal = "Pilihan Ganda" | "Benar / Salah" | "Isian Singkat" | "Essay"
+export type TipeSoal = "Pilihan Ganda" | "Pilihan Ganda Kompleks" | "Benar / Salah" | "Isian Singkat" | "Essay"
 export type KesulitanSoal = "Mudah" | "Sedang" | "Sulit"
 export type StatusBankSoal = "Draft" | "Aktif"
 
@@ -18,6 +18,8 @@ export interface BankSoal {
   tipe_soal: TipeSoal
   pilihan: PilihanGanda | null
   jawaban_benar: string
+  rubrik?: string | null
+  bobot_default?: number | null
   mata_pelajaran: string
   tingkat: string | null
   guru_nama: string

@@ -28,11 +28,13 @@ export type AggregateBankSoal = {
 
 export type BankSoalAvgAggregateOutputType = {
   id: number | null
+  bobot_default: number | null
   guru_id: number | null
 }
 
 export type BankSoalSumAggregateOutputType = {
   id: number | null
+  bobot_default: number | null
   guru_id: number | null
 }
 
@@ -46,6 +48,8 @@ export type BankSoalMinAggregateOutputType = {
   kesulitan: $Enums.QuestionDifficulty | null
   status: $Enums.BankSoalStatus | null
   pembahasan: string | null
+  rubrik: string | null
+  bobot_default: number | null
   guru_id: number | null
   created_at: Date | null
   updated_at: Date | null
@@ -61,6 +65,8 @@ export type BankSoalMaxAggregateOutputType = {
   kesulitan: $Enums.QuestionDifficulty | null
   status: $Enums.BankSoalStatus | null
   pembahasan: string | null
+  rubrik: string | null
+  bobot_default: number | null
   guru_id: number | null
   created_at: Date | null
   updated_at: Date | null
@@ -76,6 +82,8 @@ export type BankSoalCountAggregateOutputType = {
   kesulitan: number
   status: number
   pembahasan: number
+  rubrik: number
+  bobot_default: number
   lampiran: number
   guru_id: number
   created_at: number
@@ -86,11 +94,13 @@ export type BankSoalCountAggregateOutputType = {
 
 export type BankSoalAvgAggregateInputType = {
   id?: true
+  bobot_default?: true
   guru_id?: true
 }
 
 export type BankSoalSumAggregateInputType = {
   id?: true
+  bobot_default?: true
   guru_id?: true
 }
 
@@ -104,6 +114,8 @@ export type BankSoalMinAggregateInputType = {
   kesulitan?: true
   status?: true
   pembahasan?: true
+  rubrik?: true
+  bobot_default?: true
   guru_id?: true
   created_at?: true
   updated_at?: true
@@ -119,6 +131,8 @@ export type BankSoalMaxAggregateInputType = {
   kesulitan?: true
   status?: true
   pembahasan?: true
+  rubrik?: true
+  bobot_default?: true
   guru_id?: true
   created_at?: true
   updated_at?: true
@@ -134,6 +148,8 @@ export type BankSoalCountAggregateInputType = {
   kesulitan?: true
   status?: true
   pembahasan?: true
+  rubrik?: true
+  bobot_default?: true
   lampiran?: true
   guru_id?: true
   created_at?: true
@@ -237,6 +253,8 @@ export type BankSoalGroupByOutputType = {
   kesulitan: $Enums.QuestionDifficulty
   status: $Enums.BankSoalStatus
   pembahasan: string | null
+  rubrik: string | null
+  bobot_default: number | null
   lampiran: runtime.JsonValue | null
   guru_id: number | null
   created_at: Date
@@ -276,6 +294,8 @@ export type BankSoalWhereInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
   pembahasan?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  rubrik?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  bobot_default?: Prisma.FloatNullableFilter<"BankSoal"> | number | null
   lampiran?: Prisma.JsonNullableFilter<"BankSoal">
   guru_id?: Prisma.IntNullableFilter<"BankSoal"> | number | null
   created_at?: Prisma.DateTimeFilter<"BankSoal"> | Date | string
@@ -296,6 +316,8 @@ export type BankSoalOrderByWithRelationInput = {
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pembahasan?: Prisma.SortOrderInput | Prisma.SortOrder
+  rubrik?: Prisma.SortOrderInput | Prisma.SortOrder
+  bobot_default?: Prisma.SortOrderInput | Prisma.SortOrder
   lampiran?: Prisma.SortOrderInput | Prisma.SortOrder
   guru_id?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -319,6 +341,8 @@ export type BankSoalWhereUniqueInput = Prisma.AtLeast<{
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
   pembahasan?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  rubrik?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  bobot_default?: Prisma.FloatNullableFilter<"BankSoal"> | number | null
   lampiran?: Prisma.JsonNullableFilter<"BankSoal">
   guru_id?: Prisma.IntNullableFilter<"BankSoal"> | number | null
   created_at?: Prisma.DateTimeFilter<"BankSoal"> | Date | string
@@ -339,6 +363,8 @@ export type BankSoalOrderByWithAggregationInput = {
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pembahasan?: Prisma.SortOrderInput | Prisma.SortOrder
+  rubrik?: Prisma.SortOrderInput | Prisma.SortOrder
+  bobot_default?: Prisma.SortOrderInput | Prisma.SortOrder
   lampiran?: Prisma.SortOrderInput | Prisma.SortOrder
   guru_id?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -363,6 +389,8 @@ export type BankSoalScalarWhereWithAggregatesInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyWithAggregatesFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusWithAggregatesFilter<"BankSoal"> | $Enums.BankSoalStatus
   pembahasan?: Prisma.StringNullableWithAggregatesFilter<"BankSoal"> | string | null
+  rubrik?: Prisma.StringNullableWithAggregatesFilter<"BankSoal"> | string | null
+  bobot_default?: Prisma.FloatNullableWithAggregatesFilter<"BankSoal"> | number | null
   lampiran?: Prisma.JsonNullableWithAggregatesFilter<"BankSoal">
   guru_id?: Prisma.IntNullableWithAggregatesFilter<"BankSoal"> | number | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"BankSoal"> | Date | string
@@ -378,6 +406,8 @@ export type BankSoalCreateInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -397,6 +427,8 @@ export type BankSoalUncheckedCreateInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: number | null
   created_at?: Date | string
@@ -415,6 +447,8 @@ export type BankSoalUpdateInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -434,6 +468,8 @@ export type BankSoalUncheckedUpdateInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,6 +489,8 @@ export type BankSoalCreateManyInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: number | null
   created_at?: Date | string
@@ -468,6 +506,8 @@ export type BankSoalUpdateManyMutationInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -483,6 +523,8 @@ export type BankSoalUncheckedUpdateManyInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -509,6 +551,8 @@ export type BankSoalCountOrderByAggregateInput = {
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pembahasan?: Prisma.SortOrder
+  rubrik?: Prisma.SortOrder
+  bobot_default?: Prisma.SortOrder
   lampiran?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -517,6 +561,7 @@ export type BankSoalCountOrderByAggregateInput = {
 
 export type BankSoalAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  bobot_default?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
 }
 
@@ -530,6 +575,8 @@ export type BankSoalMaxOrderByAggregateInput = {
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pembahasan?: Prisma.SortOrder
+  rubrik?: Prisma.SortOrder
+  bobot_default?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -545,6 +592,8 @@ export type BankSoalMinOrderByAggregateInput = {
   kesulitan?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pembahasan?: Prisma.SortOrder
+  rubrik?: Prisma.SortOrder
+  bobot_default?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -552,6 +601,7 @@ export type BankSoalMinOrderByAggregateInput = {
 
 export type BankSoalSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  bobot_default?: Prisma.SortOrder
   guru_id?: Prisma.SortOrder
 }
 
@@ -614,6 +664,14 @@ export type EnumBankSoalStatusFieldUpdateOperationsInput = {
   set?: $Enums.BankSoalStatus
 }
 
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type BankSoalCreateNestedOneWithoutOptionsInput = {
   create?: Prisma.XOR<Prisma.BankSoalCreateWithoutOptionsInput, Prisma.BankSoalUncheckedCreateWithoutOptionsInput>
   connectOrCreate?: Prisma.BankSoalCreateOrConnectWithoutOptionsInput
@@ -665,6 +723,8 @@ export type BankSoalCreateWithoutGuruInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -683,6 +743,8 @@ export type BankSoalUncheckedCreateWithoutGuruInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -730,6 +792,8 @@ export type BankSoalScalarWhereInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFilter<"BankSoal"> | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFilter<"BankSoal"> | $Enums.BankSoalStatus
   pembahasan?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  rubrik?: Prisma.StringNullableFilter<"BankSoal"> | string | null
+  bobot_default?: Prisma.FloatNullableFilter<"BankSoal"> | number | null
   lampiran?: Prisma.JsonNullableFilter<"BankSoal">
   guru_id?: Prisma.IntNullableFilter<"BankSoal"> | number | null
   created_at?: Prisma.DateTimeFilter<"BankSoal"> | Date | string
@@ -745,6 +809,8 @@ export type BankSoalCreateWithoutOptionsInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -763,6 +829,8 @@ export type BankSoalUncheckedCreateWithoutOptionsInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: number | null
   created_at?: Date | string
@@ -796,6 +864,8 @@ export type BankSoalUpdateWithoutOptionsInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -814,6 +884,8 @@ export type BankSoalUncheckedUpdateWithoutOptionsInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -831,6 +903,8 @@ export type BankSoalCreateWithoutPaket_itemsInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -849,6 +923,8 @@ export type BankSoalUncheckedCreateWithoutPaket_itemsInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: number | null
   created_at?: Date | string
@@ -882,6 +958,8 @@ export type BankSoalUpdateWithoutPaket_itemsInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -900,6 +978,8 @@ export type BankSoalUncheckedUpdateWithoutPaket_itemsInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -917,6 +997,8 @@ export type BankSoalCreateWithoutAnswersInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -935,6 +1017,8 @@ export type BankSoalUncheckedCreateWithoutAnswersInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: number | null
   created_at?: Date | string
@@ -968,6 +1052,8 @@ export type BankSoalUpdateWithoutAnswersInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -986,6 +1072,8 @@ export type BankSoalUncheckedUpdateWithoutAnswersInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   guru_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1004,6 +1092,8 @@ export type BankSoalCreateManyGuruInput = {
   kesulitan?: $Enums.QuestionDifficulty
   status?: $Enums.BankSoalStatus
   pembahasan?: string | null
+  rubrik?: string | null
+  bobot_default?: number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -1018,6 +1108,8 @@ export type BankSoalUpdateWithoutGuruInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1036,6 +1128,8 @@ export type BankSoalUncheckedUpdateWithoutGuruInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1054,6 +1148,8 @@ export type BankSoalUncheckedUpdateManyWithoutGuruInput = {
   kesulitan?: Prisma.EnumQuestionDifficultyFieldUpdateOperationsInput | $Enums.QuestionDifficulty
   status?: Prisma.EnumBankSoalStatusFieldUpdateOperationsInput | $Enums.BankSoalStatus
   pembahasan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubrik?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bobot_default?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   lampiran?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1118,6 +1214,8 @@ export type BankSoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   kesulitan?: boolean
   status?: boolean
   pembahasan?: boolean
+  rubrik?: boolean
+  bobot_default?: boolean
   lampiran?: boolean
   guru_id?: boolean
   created_at?: boolean
@@ -1139,6 +1237,8 @@ export type BankSoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kesulitan?: boolean
   status?: boolean
   pembahasan?: boolean
+  rubrik?: boolean
+  bobot_default?: boolean
   lampiran?: boolean
   guru_id?: boolean
   created_at?: boolean
@@ -1156,6 +1256,8 @@ export type BankSoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kesulitan?: boolean
   status?: boolean
   pembahasan?: boolean
+  rubrik?: boolean
+  bobot_default?: boolean
   lampiran?: boolean
   guru_id?: boolean
   created_at?: boolean
@@ -1173,13 +1275,15 @@ export type BankSoalSelectScalar = {
   kesulitan?: boolean
   status?: boolean
   pembahasan?: boolean
+  rubrik?: boolean
+  bobot_default?: boolean
   lampiran?: boolean
   guru_id?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type BankSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_soal" | "mata_pelajaran" | "pertanyaan" | "tingkat" | "tipe_soal" | "kesulitan" | "status" | "pembahasan" | "lampiran" | "guru_id" | "created_at" | "updated_at", ExtArgs["result"]["bankSoal"]>
+export type BankSoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kode_soal" | "mata_pelajaran" | "pertanyaan" | "tingkat" | "tipe_soal" | "kesulitan" | "status" | "pembahasan" | "rubrik" | "bobot_default" | "lampiran" | "guru_id" | "created_at" | "updated_at", ExtArgs["result"]["bankSoal"]>
 export type BankSoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   guru?: boolean | Prisma.BankSoal$guruArgs<ExtArgs>
   options?: boolean | Prisma.BankSoal$optionsArgs<ExtArgs>
@@ -1212,6 +1316,8 @@ export type $BankSoalPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     kesulitan: $Enums.QuestionDifficulty
     status: $Enums.BankSoalStatus
     pembahasan: string | null
+    rubrik: string | null
+    bobot_default: number | null
     lampiran: runtime.JsonValue | null
     guru_id: number | null
     created_at: Date
@@ -1652,6 +1758,8 @@ export interface BankSoalFieldRefs {
   readonly kesulitan: Prisma.FieldRef<"BankSoal", 'QuestionDifficulty'>
   readonly status: Prisma.FieldRef<"BankSoal", 'BankSoalStatus'>
   readonly pembahasan: Prisma.FieldRef<"BankSoal", 'String'>
+  readonly rubrik: Prisma.FieldRef<"BankSoal", 'String'>
+  readonly bobot_default: Prisma.FieldRef<"BankSoal", 'Float'>
   readonly lampiran: Prisma.FieldRef<"BankSoal", 'Json'>
   readonly guru_id: Prisma.FieldRef<"BankSoal", 'Int'>
   readonly created_at: Prisma.FieldRef<"BankSoal", 'DateTime'>

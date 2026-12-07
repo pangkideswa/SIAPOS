@@ -1,5 +1,7 @@
 "use client"
 
+import { getRubricScores } from "@/lib/cbt-scoring"
+import { isChoiceQuestion, QUESTION_LABELS } from "@/lib/question-type"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -215,8 +217,8 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
         // Initialize essay grades
         const initialGrades: Record<number, number> = {}
         payload.questions?.forEach((q: any) => {
-          if (q.answer && q.answer.id) {
-            initialGrades[q.answer.id] = q.answer.nilai !== null ? Number(q.answer.nilai) : 0
+          if (q.tipe_soal === "ESAI" && q.answer?.jawaban_esai?.trim() && q.answer.nilai !== null) {
+            initialGrades[q.answer.id] = Number(q.answer.nilai)
           }
         })
         setEssayGrades(initialGrades)
@@ -1214,6 +1216,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
             ) : (
               gradingData?.questions?.map((q: any) => {
                 const isEssay = q.tipe_soal === "ESAI"
+                const rubricScores = getRubricScores(q.rubrik, q.bobot)
                 const ans = q.answer
                 const currentScore = ans?.id ? essayGrades[ans.id] ?? ans.nilai ?? 0 : 0
                 const isCorrect = ans?.is_correct
@@ -1236,7 +1239,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                           #{q.number}
                         </span>
                         <Badge variant="outline" className="text-xs font-semibold">
-                          {isEssay ? "Esai / Uraian" : "Pilihan Ganda"}
+                          {QUESTION_LABELS[q.tipe_soal as keyof typeof QUESTION_LABELS]}
                         </Badge>
                         <Badge variant="secondary" className="text-xs font-mono">
                           Bobot: {q.bobot} Poin
@@ -1248,24 +1251,44 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-primary">Skor Esai:</span>
                           <div className="flex items-center gap-1.5">
-                            <Input
-                              type="number"
-                              min={0}
-                              max={q.bobot}
-                              value={ans?.id ? essayGrades[ans.id] ?? 0 : 0}
-                              onChange={(e) => {
-                                if (ans?.id) {
-                                  const val = Math.min(q.bobot, Math.max(0, Number(e.target.value)))
-                                  setEssayGrades((prev) => ({ ...prev, [ans.id]: val }))
-                                }
-                              }}
-                              className="w-16 h-8 text-center font-bold text-sm bg-background"
-                            />
+                            {rubricScores.length > 0 ? (
+                              <select
+                                aria-label="Skor sesuai rubrik"
+                                className="h-8 rounded-md border bg-background px-2 text-sm"
+                                disabled={!ans?.jawaban_esai?.trim()}
+                                value={ans?.id ? essayGrades[ans.id] ?? "" : ""}
+                                onChange={(event) => {
+                                  if (ans?.id && event.target.value !== "") {
+                                    const score = Number(event.target.value)
+                                    setEssayGrades((prev) => ({ ...prev, [ans.id]: score }))
+                                  }
+                                }}
+                              >
+                                <option value="" disabled>Belum dinilai</option>
+                                {rubricScores.map((score) => <option key={score} value={score}>{score}</option>)}
+                              </select>
+                            ) : (
+                              <Input
+                                type="number"
+                                min={0}
+                                max={q.bobot}
+                                value={ans?.id ? essayGrades[ans.id] ?? "" : ""}
+                                disabled={!ans?.jawaban_esai?.trim()}
+                                step="any"
+                                onChange={(e) => {
+                                  if (ans?.id && e.target.value !== "") {
+                                    const val = Math.min(q.bobot, Math.max(0, Number(e.target.value)))
+                                    setEssayGrades((prev) => ({ ...prev, [ans.id]: val }))
+                                  }
+                                }}
+                                className="w-16 h-8 text-center font-bold text-sm bg-background"
+                              />
+                            )}
                             <span className="text-xs text-muted-foreground font-semibold">/ {q.bobot}</span>
                           </div>
 
                           {/* Quick Score Buttons */}
-                          {ans?.id && (
+                          {ans?.jawaban_esai?.trim() && rubricScores.length === 0 && (
                             <div className="flex gap-1">
                               <Button
                                 type="button"
@@ -1282,7 +1305,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                                 size="sm"
                                 className="h-8 text-xs px-2"
                                 onClick={() =>
-                                  setEssayGrades((prev) => ({ ...prev, [ans.id]: Math.round(q.bobot / 2) }))
+                                  setEssayGrades((prev) => ({ ...prev, [ans.id]: q.bobot / 2 }))
                                 }
                               >
                                 50%
@@ -1326,13 +1349,13 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                     </div>
 
                     {/* Multiple Choice Options List with Visual Precision */}
-                    {!isEssay && (
+                    {isChoiceQuestion(q.tipe_soal) && (
                       <div className="space-y-2 pt-1">
                         {q.options && q.options.length > 0 ? (
                           <div className="grid gap-2">
                             {q.options.map((opt: any, optIdx: number) => {
                               const optionLetter = String.fromCharCode(65 + optIdx)
-                              const isSelected = ans?.selected_option_id === opt.id
+                              const isSelected = ans?.selected_option_id === opt.id || ans?.selected_option_ids?.includes(opt.id)
                               const isCorrectKey = opt.is_correct || opt.id === q.correct_option?.id
 
                               let itemStyle = "border-border/60 bg-muted/20 text-muted-foreground"
@@ -1421,6 +1444,13 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                       </div>
                     )}
 
+                    {q.tipe_soal === "ISIAN_SINGKAT" && (
+                      <div className="space-y-1 text-sm">
+                        <p>Jawaban siswa: {ans?.jawaban_esai || "—"}</p>
+                        <p>Kunci: {q.options?.filter((option: { is_correct: boolean }) => option.is_correct)
+                          .map((option: { teks: string }) => option.teks).join(", ")}</p>
+                      </div>
+                    )}
                     {/* Essay Answer Details */}
                     {isEssay && (
                       <div className="space-y-3 pt-1">
@@ -1434,12 +1464,13 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                           </p>
                         </div>
 
-                        {q.pembahasan && (
+                        {(q.rubrik || q.pembahasan || q.correct_option?.teks) && (
                           <div className="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
                             <span className="font-bold text-emerald-800 dark:text-emerald-300 block uppercase tracking-wider text-[11px]">
                               Rubrik / Kunci Jawaban Guru:
                             </span>
-                            <p className="leading-relaxed whitespace-pre-wrap">{q.pembahasan}</p>
+                            {q.correct_option?.teks && <p className="whitespace-pre-wrap">{q.correct_option.teks}</p>}
+                            <p className="leading-relaxed whitespace-pre-wrap">{q.rubrik || q.pembahasan}</p>
                           </div>
                         )}
 
@@ -1462,7 +1493,8 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                     {!isEssay && q.pembahasan && (
                       <div className="p-3 rounded-lg bg-muted/40 border text-xs text-muted-foreground space-y-1">
                         <span className="font-bold text-foreground text-[11px] block">Pembahasan Soal:</span>
-                        <p className="leading-relaxed whitespace-pre-wrap">{q.pembahasan}</p>
+                        {q.correct_option?.teks && <p className="whitespace-pre-wrap">{q.correct_option.teks}</p>}
+                            <p className="leading-relaxed whitespace-pre-wrap">{q.rubrik || q.pembahasan}</p>
                       </div>
                     )}
                   </div>

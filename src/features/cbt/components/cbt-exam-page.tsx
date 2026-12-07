@@ -1,5 +1,6 @@
 "use client"
 
+import { answerPayload, answerText, isChoiceQuestion, QUESTION_LABELS, selectedChoice, toggleChoice } from "@/lib/question-type"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -225,7 +226,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
             loadedParticipant.answers.forEach((a: any) => {
               initialAnswersMap[a.bank_soal_id] = {
                 soal_id: a.bank_soal_id,
-                jawaban: a.selected_option_id ? String(a.selected_option_id) : a.jawaban_esai || "",
+                jawaban: answerText(a),
                 ditandai: false,
               }
             })
@@ -501,13 +502,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           const payload = {
             participant_id: participant.id,
             action: "save",
-            answers: [
-              {
-                bank_soal_id: currentSoal.id,
-                selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-                jawaban_esai: currentSoal.tipe_soal === "ESAI" ? jawaban : null,
-              },
-            ],
+            answers: [answerPayload(currentSoal.id, currentSoal.tipe_soal, jawaban)],
           }
           const res = await fetch("/api/exams/submit", {
             method: "POST",
@@ -571,12 +566,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         .filter((a) => a.jawaban.trim() || latestAnswers.current.has(a.soal_id))
         .map((a) => {
           const soal = soalList.find((s) => s.id === a.soal_id)
-          const isPilihanGanda = soal?.tipe_soal === "PILIHAN_GANDA"
-          return {
-            bank_soal_id: a.soal_id,
-            selected_option_id: isPilihanGanda && a.jawaban.trim() ? Number(a.jawaban) : null,
-            jawaban_esai: !isPilihanGanda ? a.jawaban : undefined,
-          }
+          return answerPayload(a.soal_id, soal?.tipe_soal, a.jawaban)
         })
 
       const payload = {
@@ -804,7 +794,9 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           </div>
         </div>
 
-        {exam.tampilkan_nilai ? (
+        {exam.tampilkan_nilai && participant?.nilai_akhir == null ? (
+          <p>Menunggu penilaian esai oleh guru.</p>
+        ) : exam.tampilkan_nilai ? (
           <div className="rounded-lg border p-6 max-w-sm mx-auto bg-card space-y-2">
             <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Nilai Akhir Anda</p>
             <p className="text-5xl font-bold text-primary">{Math.round(nilai)}</p>
@@ -1017,7 +1009,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-primary">Soal No. {currentIndex + 1}</span>
                     <Badge variant="outline" className="text-xs">
-                      {currentSoal.tipe_soal === "PILIHAN_GANDA" ? "Pilihan Ganda" : "Esai"}
+                      {QUESTION_LABELS[currentSoal.tipe_soal as keyof typeof QUESTION_LABELS]}
                     </Badge>
                   </div>
                   <Button
@@ -1056,15 +1048,22 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 </div>
 
                 {/* Multiple Choice Options */}
-                {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (
+                {isChoiceQuestion(currentSoal.tipe_soal) && currentSoal.options && (
                   <div className="space-y-3 pt-2">
+                    {currentSoal.tipe_soal === "PILIHAN_GANDA_KOMPLEKS" && (
+                      <p className="text-sm text-muted-foreground">Pilih semua jawaban yang benar.</p>
+                    )}
                     {currentSoal.options.map((opt: any, i: number) => {
                       const letter = String.fromCharCode(65 + i)
-                      const isSelected = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban === String(opt.id)
+                      const selection = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban ?? ""
+                      const isSelected = selectedChoice(selection, opt.id)
                       return (
                         <button
                           key={opt.id}
-                          onClick={() => handleAnswer(String(opt.id))}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleAnswer(currentSoal.tipe_soal === "PILIHAN_GANDA_KOMPLEKS"
+                            ? toggleChoice(selection, opt.id) : String(opt.id))}
                           className={`w-full flex items-start gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 text-left transition-colors ${
                             isSelected
                               ? "border-primary bg-primary/5 text-foreground shadow-xs"
@@ -1086,13 +1085,22 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 )}
 
                 {/* Essay Area */}
+                {currentSoal.tipe_soal === "ISIAN_SINGKAT" && (
+                  <input
+                    aria-label="Jawaban Isian Singkat"
+                    value={answers.find((answer) => answer.soal_id === currentSoal.id)?.jawaban ?? ""}
+                    onChange={(event) => handleAnswer(event.target.value)}
+                    placeholder="Ketik jawaban singkat"
+                    className="w-full rounded-lg border-2 border-border px-4 py-3 text-sm"
+                  />
+                )}
                 {currentSoal.tipe_soal === "ESAI" && (
                   <div className="space-y-2 pt-2">
                     <label className="text-xs font-semibold text-muted-foreground uppercase">Tuliskan Jawaban Anda:</label>
                     <textarea
                       value={answers.find((a) => a.soal_id === currentSoal.id)?.jawaban ?? ""}
                       onChange={(e) => handleAnswer(e.target.value)}
-                      placeholder="Ketik uraian jawaban secara lengkap di sini..."
+                      placeholder="Ketik jawaban di sini..."
                       className={`w-full p-4 rounded-xl border-2 border-border focus:border-primary outline-none transition-colors min-h-[160px] ${textSizeClass}`}
                     />
                   </div>

@@ -62,6 +62,7 @@ export type TahunAkademikCountAggregateOutputType = {
   tanggal_mulai: number
   tanggal_selesai: number
   is_active: number
+  semesters: number
   keterangan: number
   created_at: number
   updated_at: number
@@ -105,6 +106,7 @@ export type TahunAkademikCountAggregateInputType = {
   tanggal_mulai?: true
   tanggal_selesai?: true
   is_active?: true
+  semesters?: true
   keterangan?: true
   created_at?: true
   updated_at?: true
@@ -203,6 +205,7 @@ export type TahunAkademikGroupByOutputType = {
   tanggal_mulai: Date | null
   tanggal_selesai: Date | null
   is_active: boolean
+  semesters: string[]
   keterangan: string | null
   created_at: Date
   updated_at: Date
@@ -237,6 +240,7 @@ export type TahunAkademikWhereInput = {
   tanggal_mulai?: Prisma.DateTimeNullableFilter<"TahunAkademik"> | Date | string | null
   tanggal_selesai?: Prisma.DateTimeNullableFilter<"TahunAkademik"> | Date | string | null
   is_active?: Prisma.BoolFilter<"TahunAkademik"> | boolean
+  semesters?: Prisma.StringNullableListFilter<"TahunAkademik">
   keterangan?: Prisma.StringNullableFilter<"TahunAkademik"> | string | null
   created_at?: Prisma.DateTimeFilter<"TahunAkademik"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"TahunAkademik"> | Date | string
@@ -252,6 +256,7 @@ export type TahunAkademikOrderByWithRelationInput = {
   tanggal_mulai?: Prisma.SortOrderInput | Prisma.SortOrder
   tanggal_selesai?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
+  semesters?: Prisma.SortOrder
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -270,6 +275,7 @@ export type TahunAkademikWhereUniqueInput = Prisma.AtLeast<{
   tanggal_mulai?: Prisma.DateTimeNullableFilter<"TahunAkademik"> | Date | string | null
   tanggal_selesai?: Prisma.DateTimeNullableFilter<"TahunAkademik"> | Date | string | null
   is_active?: Prisma.BoolFilter<"TahunAkademik"> | boolean
+  semesters?: Prisma.StringNullableListFilter<"TahunAkademik">
   keterangan?: Prisma.StringNullableFilter<"TahunAkademik"> | string | null
   created_at?: Prisma.DateTimeFilter<"TahunAkademik"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"TahunAkademik"> | Date | string
@@ -285,6 +291,7 @@ export type TahunAkademikOrderByWithAggregationInput = {
   tanggal_mulai?: Prisma.SortOrderInput | Prisma.SortOrder
   tanggal_selesai?: Prisma.SortOrderInput | Prisma.SortOrder
   is_active?: Prisma.SortOrder
+  semesters?: Prisma.SortOrder
   keterangan?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -304,6 +311,7 @@ export type TahunAkademikScalarWhereWithAggregatesInput = {
   tanggal_mulai?: Prisma.DateTimeNullableWithAggregatesFilter<"TahunAkademik"> | Date | string | null
   tanggal_selesai?: Prisma.DateTimeNullableWithAggregatesFilter<"TahunAkademik"> | Date | string | null
   is_active?: Prisma.BoolWithAggregatesFilter<"TahunAkademik"> | boolean
+  semesters?: Prisma.StringNullableListFilter<"TahunAkademik">
   keterangan?: Prisma.StringNullableWithAggregatesFilter<"TahunAkademik"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"TahunAkademik"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"TahunAkademik"> | Date | string
@@ -314,6 +322,7 @@ export type TahunAkademikCreateInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -329,6 +338,7 @@ export type TahunAkademikUncheckedCreateInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -343,6 +353,7 @@ export type TahunAkademikUpdateInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,6 +369,7 @@ export type TahunAkademikUncheckedUpdateInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,6 +385,7 @@ export type TahunAkademikCreateManyInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -383,6 +396,7 @@ export type TahunAkademikUpdateManyMutationInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,6 +408,7 @@ export type TahunAkademikUncheckedUpdateManyInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -404,12 +419,21 @@ export type TahunAkademikNullableScalarRelationFilter = {
   isNot?: Prisma.TahunAkademikWhereInput | null
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type TahunAkademikCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   nama?: Prisma.SortOrder
   tanggal_mulai?: Prisma.SortOrder
   tanggal_selesai?: Prisma.SortOrder
   is_active?: Prisma.SortOrder
+  semesters?: Prisma.SortOrder
   keterangan?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -493,6 +517,15 @@ export type TahunAkademikUpdateOneWithoutSchedulesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TahunAkademikUpdateToOneWithWhereWithoutSchedulesInput, Prisma.TahunAkademikUpdateWithoutSchedulesInput>, Prisma.TahunAkademikUncheckedUpdateWithoutSchedulesInput>
 }
 
+export type TahunAkademikCreatesemestersInput = {
+  set: string[]
+}
+
+export type TahunAkademikUpdatesemestersInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type TahunAkademikCreateNestedOneWithoutNilaisInput = {
   create?: Prisma.XOR<Prisma.TahunAkademikCreateWithoutNilaisInput, Prisma.TahunAkademikUncheckedCreateWithoutNilaisInput>
   connectOrCreate?: Prisma.TahunAkademikCreateOrConnectWithoutNilaisInput
@@ -514,6 +547,7 @@ export type TahunAkademikCreateWithoutStudentsInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -528,6 +562,7 @@ export type TahunAkademikUncheckedCreateWithoutStudentsInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -557,6 +592,7 @@ export type TahunAkademikUpdateWithoutStudentsInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -571,6 +607,7 @@ export type TahunAkademikUncheckedUpdateWithoutStudentsInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -584,6 +621,7 @@ export type TahunAkademikCreateWithoutTeaching_classesInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -598,6 +636,7 @@ export type TahunAkademikUncheckedCreateWithoutTeaching_classesInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -627,6 +666,7 @@ export type TahunAkademikUpdateWithoutTeaching_classesInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -641,6 +681,7 @@ export type TahunAkademikUncheckedUpdateWithoutTeaching_classesInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -654,6 +695,7 @@ export type TahunAkademikCreateWithoutSchedulesInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -668,6 +710,7 @@ export type TahunAkademikUncheckedCreateWithoutSchedulesInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -697,6 +740,7 @@ export type TahunAkademikUpdateWithoutSchedulesInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -711,6 +755,7 @@ export type TahunAkademikUncheckedUpdateWithoutSchedulesInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -724,6 +769,7 @@ export type TahunAkademikCreateWithoutNilaisInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -738,6 +784,7 @@ export type TahunAkademikUncheckedCreateWithoutNilaisInput = {
   tanggal_mulai?: Date | string | null
   tanggal_selesai?: Date | string | null
   is_active?: boolean
+  semesters?: Prisma.TahunAkademikCreatesemestersInput | string[]
   keterangan?: string | null
   created_at?: Date | string
   updated_at?: Date | string
@@ -767,6 +814,7 @@ export type TahunAkademikUpdateWithoutNilaisInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -781,6 +829,7 @@ export type TahunAkademikUncheckedUpdateWithoutNilaisInput = {
   tanggal_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tanggal_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  semesters?: Prisma.TahunAkademikUpdatesemestersInput | string[]
   keterangan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -853,6 +902,7 @@ export type TahunAkademikSelect<ExtArgs extends runtime.Types.Extensions.Interna
   tanggal_mulai?: boolean
   tanggal_selesai?: boolean
   is_active?: boolean
+  semesters?: boolean
   keterangan?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -869,6 +919,7 @@ export type TahunAkademikSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   tanggal_mulai?: boolean
   tanggal_selesai?: boolean
   is_active?: boolean
+  semesters?: boolean
   keterangan?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -880,6 +931,7 @@ export type TahunAkademikSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   tanggal_mulai?: boolean
   tanggal_selesai?: boolean
   is_active?: boolean
+  semesters?: boolean
   keterangan?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -891,12 +943,13 @@ export type TahunAkademikSelectScalar = {
   tanggal_mulai?: boolean
   tanggal_selesai?: boolean
   is_active?: boolean
+  semesters?: boolean
   keterangan?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type TahunAkademikOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "tanggal_mulai" | "tanggal_selesai" | "is_active" | "keterangan" | "created_at" | "updated_at", ExtArgs["result"]["tahunAkademik"]>
+export type TahunAkademikOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "nama" | "tanggal_mulai" | "tanggal_selesai" | "is_active" | "semesters" | "keterangan" | "created_at" | "updated_at", ExtArgs["result"]["tahunAkademik"]>
 export type TahunAkademikInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   students?: boolean | Prisma.TahunAkademik$studentsArgs<ExtArgs>
   teaching_classes?: boolean | Prisma.TahunAkademik$teaching_classesArgs<ExtArgs>
@@ -921,6 +974,7 @@ export type $TahunAkademikPayload<ExtArgs extends runtime.Types.Extensions.Inter
     tanggal_mulai: Date | null
     tanggal_selesai: Date | null
     is_active: boolean
+    semesters: string[]
     keterangan: string | null
     created_at: Date
     updated_at: Date
@@ -1356,6 +1410,7 @@ export interface TahunAkademikFieldRefs {
   readonly tanggal_mulai: Prisma.FieldRef<"TahunAkademik", 'DateTime'>
   readonly tanggal_selesai: Prisma.FieldRef<"TahunAkademik", 'DateTime'>
   readonly is_active: Prisma.FieldRef<"TahunAkademik", 'Boolean'>
+  readonly semesters: Prisma.FieldRef<"TahunAkademik", 'String[]'>
   readonly keterangan: Prisma.FieldRef<"TahunAkademik", 'String'>
   readonly created_at: Prisma.FieldRef<"TahunAkademik", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"TahunAkademik", 'DateTime'>

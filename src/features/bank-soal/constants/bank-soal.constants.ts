@@ -1,10 +1,11 @@
 import type { BankSoalFormData } from "../types/bank-soal"
 
-export const TIPE_SOAL_OPTIONS = ["Pilihan Ganda", "Benar / Salah", "Isian Singkat", "Essay"] as const
+export const TIPE_SOAL_OPTIONS = ["Pilihan Ganda", "Pilihan Ganda Kompleks", "Isian Singkat", "Essay"] as const
 export const KESULITAN_OPTIONS = ["Mudah", "Sedang", "Sulit"] as const
 export const STATUS_BANK_SOAL_OPTIONS = ["Draft", "Aktif"] as const
 
 export const TIPE_SOAL_COLORS: Record<string, string> = {
+  "Pilihan Ganda Kompleks": "bg-indigo-100 text-indigo-800",
   "Pilihan Ganda": "bg-blue-100 text-blue-800",
   "Benar / Salah": "bg-purple-100 text-purple-800",
   "Isian Singkat": "bg-orange-100 text-orange-800",

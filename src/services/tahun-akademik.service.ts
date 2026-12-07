@@ -10,6 +10,7 @@ export interface TahunAkademikDTO {
   tanggal_mulai: string | null
   tanggal_selesai: string | null
   is_active: boolean
+  semesters: string[]
   keterangan: string | null
   created_at: string
   updated_at: string
@@ -17,8 +18,8 @@ export interface TahunAkademikDTO {
 
 export type TahunAkademikCreateInput = Omit<
   TahunAkademikDTO,
-  "id" | "created_at" | "updated_at"
->
+  "id" | "created_at" | "updated_at" | "semesters"
+> & { semesters?: string[] }
 
 export interface TahunAkademikFilters {
   search?: string
@@ -34,6 +35,7 @@ function toTahunAkademik(row: TahunAkademik): TahunAkademikDTO {
     tanggal_mulai: row.tanggal_mulai?.toISOString() ?? null,
     tanggal_selesai: row.tanggal_selesai?.toISOString() ?? null,
     is_active: row.is_active,
+    semesters: row.semesters,
     keterangan: row.keterangan ?? null,
     created_at: row.created_at.toISOString(),
     updated_at: row.updated_at.toISOString(),
@@ -48,6 +50,7 @@ function toTahunAkademikCreate(
     tanggal_mulai: data.tanggal_mulai ? new Date(data.tanggal_mulai) : null,
     tanggal_selesai: data.tanggal_selesai ? new Date(data.tanggal_selesai) : null,
     is_active: data.is_active,
+    semesters: data.semesters,
     keterangan: data.keterangan ?? null,
   }
 }
@@ -123,6 +126,10 @@ export const tahunAkademikService = {
     )
     const row = await tahunAkademikRepository.update(id, toTahunAkademikCreate(data))
     return row ? toTahunAkademik(row) : null
+  },
+
+  async updateSemesters(id: number, semesters: string[]): Promise<void> {
+    await tahunAkademikRepository.update(id, { semesters })
   },
 
   async remove(id: number): Promise<boolean> {

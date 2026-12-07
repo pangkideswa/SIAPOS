@@ -1,5 +1,6 @@
 "use client"
 
+import { QUESTION_LABELS } from "@/lib/question-type"
 import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useRef, useEffect } from "react"
 import {
@@ -32,6 +33,11 @@ interface ImportAIDialogProps {
 export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialogProps) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [guideFile, setGuideFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<{
+    pertanyaan: string; tipe_soal: keyof typeof QUESTION_LABELS; bobot_default?: number
+    pilihan_ganda?: { teks: string; is_correct: boolean }[]; jawaban_benar_esai?: string; rubrik?: string
+  }[] | null>(null)
   const [grade, setGrade] = useState("")
   const [mataPelajaran, setMataPelajaran] = useState("")
   const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([])
@@ -89,6 +95,8 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
       toast.error("Ukuran file maksimal 10MB.")
       return
     }
+    setPreview(null)
+    setGuideFile(null)
     setSelectedFile(file)
   }
 
@@ -102,7 +110,12 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
     setIsProcessing(true)
     try {
       const formData = new FormData()
-      formData.append("file", selectedFile)
+      if (preview) formData.append("questions", JSON.stringify(preview))
+      else {
+        formData.append("file", selectedFile)
+        if (guideFile) formData.append("guide", guideFile)
+        formData.append("preview", "true")
+      }
       formData.append("mata_pelajaran", mataPelajaran)
       formData.append("tingkat", grade)
 
@@ -116,8 +129,11 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
         throw new Error(result?.message || "Gagal mengimpor dokumen soal.")
       }
 
+      if (!preview) { setPreview(result.data.questions); return }
+      setPreview(null)
       toast.success(result?.message || "Soal berhasil diimpor ke Bank Soal.")
       setSelectedFile(null)
+      setGuideFile(null)
       onSuccess()
       onOpenChange(false)
     } catch (error) {
@@ -129,7 +145,9 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
 
   const resetState = () => {
     if (!isProcessing) {
+      setPreview(null)
       setSelectedFile(null)
+      setGuideFile(null)
       onOpenChange(false)
     }
   }
@@ -254,7 +272,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
                 variant="ghost"
                 size="icon"
                 className="text-muted-foreground hover:text-destructive shrink-0"
-                onClick={() => setSelectedFile(null)}
+                onClick={() => { setPreview(null); setSelectedFile(null); setGuideFile(null) }}
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -262,6 +280,35 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
           )}
         </div>
 
+        {!preview && selectedFile?.name.toLowerCase().endsWith(".docx") && (
+          <div className="space-y-2">
+            <Label htmlFor="import-guide">Pedoman Terpisah (.docx, opsional)</Label>
+            <input id="import-guide" type="file" accept=".docx" className="block w-full text-sm"
+              disabled={isProcessing} onChange={(event) => setGuideFile(event.target.files?.[0] ?? null)} />
+            <p className="text-xs text-muted-foreground">
+              Gunakan pedoman tabel ASAS atau pedoman berlabel Mata Pelajaran, Kelas, nomor soal, Kunci, Bobot, dan Rubrik.
+            </p>
+          </div>
+        )}
+        {preview && (
+          <div className="max-h-64 space-y-3 overflow-auto rounded-lg border p-3 text-sm">
+            <p className="font-semibold">Pratinjau {preview.length} soal · {mataPelajaran} · Kelas {grade}</p>
+            {preview.every((question) => question.bobot_default !== undefined) && (
+              <p>Poin maksimum: {preview.reduce((total, question) => total + (question.bobot_default ?? 0), 0)}</p>
+            )}
+            {preview.map((question, index) => (
+              <div key={index} className="space-y-1 border-t pt-2">
+                <p>{index + 1}. {question.pertanyaan}</p>
+                <p>{QUESTION_LABELS[question.tipe_soal]}{question.bobot_default ? ` · ${question.bobot_default} poin` : ""}</p>
+                {question.pilihan_ganda?.map((option, optionIndex) => (
+                  <p key={optionIndex}>{String.fromCharCode(65 + optionIndex)}. {option.teks}{option.is_correct ? " (kunci)" : ""}</p>
+                ))}
+                {question.jawaban_benar_esai && <p>Kunci: {question.jawaban_benar_esai}</p>}
+                {question.rubrik && <p className="whitespace-pre-wrap">Rubrik: {question.rubrik}</p>}
+              </div>
+            ))}
+          </div>
+        )}
         <DialogFooter className="pt-2">
           {!isProcessing && (
             <>
@@ -274,7 +321,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
                 disabled={!selectedFile || !mataPelajaran || !grade}
               >
                 <CheckCircle2 className="mr-2 h-4 w-4" />
-                Mulai Impor
+                {preview ? "Simpan ke Bank Soal" : "Pratinjau Soal"}
               </Button>
             </>
           )}

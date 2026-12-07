@@ -167,6 +167,7 @@ export async function POST(
         answers: participant.status === "MENGERJAKAN" ? participant.answers.map((answer) => ({
           bank_soal_id: answer.bank_soal_id,
           selected_option_id: answer.selected_option_id,
+          selected_option_ids: answer.selected_option_ids,
           jawaban_esai: answer.jawaban_esai,
         })) : [],
       },

@@ -74,13 +74,14 @@ export async function GET(
       if (a.jawaban_esai) {
         jawabanPesertaTeks = a.jawaban_esai
         jawabanBenarTeks = "Lihat Pembahasan" // or from bank_soal.pembahasan if existed
-      } else if (a.selected_option_id) {
-        const selectedOpt = a.bank_soal.options.find(o => o.id === a.selected_option_id)
-        if (selectedOpt) jawabanPesertaTeks = selectedOpt.teks
+      } else {
+        const selected = a.bank_soal.options.filter((option) =>
+          option.id === a.selected_option_id || a.selected_option_ids.includes(option.id))
+        if (selected.length) jawabanPesertaTeks = selected.map((option) => option.teks).join(", ")
       }
 
-      const correctOpt = a.bank_soal.options.find(o => o.is_correct)
-      if (correctOpt) jawabanBenarTeks = correctOpt.teks
+      const keys = a.bank_soal.options.filter((option) => option.is_correct)
+      if (keys.length) jawabanBenarTeks = keys.map((option) => option.teks).join(", ")
 
       let status = "Tidak Dijawab"
       if (a.is_correct === true) {
@@ -89,7 +90,7 @@ export async function GET(
       } else if (a.is_correct === false) {
         status = "Salah"
         jumlah_salah++
-      } else if (!a.selected_option_id && !a.jawaban_esai) {
+      } else if (!a.selected_option_id && !a.selected_option_ids.length && !a.jawaban_esai) {
         status = "Tidak Dijawab"
         jumlah_kosong++
       }
