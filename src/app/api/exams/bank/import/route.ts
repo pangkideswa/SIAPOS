@@ -133,7 +133,11 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
       if (tipeMatch) {
         inMeta = true
         const val = tipeMatch[1].trim().toUpperCase()
-        tipeExplicit = val.includes("ESAI") || val.includes("ESSAY") ? "ESAI" : "PILIHAN_GANDA"
+        // Short answers use the existing typed-answer (ESAI) format and keep their written key.
+        const isShortAnswer = /^ISIAN[\s_-]+SINGKAT$/.test(val)
+        tipeExplicit = isShortAnswer || val.includes("ESAI") || val.includes("ESSAY")
+          ? "ESAI"
+          : "PILIHAN_GANDA"
         continue
       }
 
