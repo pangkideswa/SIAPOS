@@ -5,6 +5,7 @@ import { toUser, toRole } from "@/lib/db-mappers"
 import type { User, UserRole } from "@/types/auth"
 import { prisma } from "@/lib/prisma"
 import { AppError } from "@/lib/api-utils"
+import { assertUniqueField } from "@/lib/duplicate-check"
 
 export interface UserFilters {
   role?: string
@@ -90,13 +91,47 @@ export const userService = {
   async create(data: CreateUserInput): Promise<User> {
     const hashed = await hash(data.password, 10)
     const roleEnum = toRole(data.role)
+    const email = data.email.toLowerCase()
     
     const result = await prisma.$transaction(async (tx) => {
+      await assertUniqueField((value) => tx.user.findUnique({ where: { username: value } }), data.username, "Username", undefined, "username")
+      await assertUniqueField((value) => tx.user.findFirst({ where: { email: { equals: value, mode: "insensitive" } } }), email, "Email", undefined, "email")
+      await assertUniqueField((value) => tx.user.findUnique({ where: { nip: value } }), data.nip, "NIP", undefined, "nip")
+      await assertUniqueField((value) => tx.user.findUnique({ where: { nisn: value } }), data.nisn, "NISN", undefined, "nisn")
+
+      const teacher = roleEnum === "GURU" && data.nip
+        ? await tx.teacher.findUnique({ where: { nip: data.nip } })
+        : null
+      const student = roleEnum === "SISWA" && data.nisn
+        ? await tx.student.findUnique({ where: { nisn: data.nisn } })
+        : null
+
+      if (teacher?.user_id != null) {
+        const message = "NIP sudah tertaut ke akun guru"
+        throw new AppError(message, 409, { nip: [message] })
+      }
+      if (student?.user_id != null) {
+        const message = "NISN sudah tertaut ke akun siswa"
+        throw new AppError(message, 409, { nisn: [message] })
+      }
+      if (roleEnum === "GURU") {
+        await assertUniqueField(
+          (value) => tx.teacher.findFirst({ where: { email: { equals: value, mode: "insensitive" }, id: { not: teacher?.id } } }),
+          email,
+          "Email pada data guru",
+          undefined,
+          "email"
+        )
+      }
+      if (roleEnum === "SISWA" && !student) {
+        await assertUniqueField((value) => tx.student.findUnique({ where: { nis: value } }), data.nisn, "Nomor ini sebagai NIS pada data siswa", undefined, "nisn")
+      }
+
       const user = await tx.user.create({
         data: {
           name: data.name,
           username: data.username ?? null,
-          email: data.email.toLowerCase(),
+          email,
           password: hashed,
           role: roleEnum,
           nip: data.nip ?? null,
@@ -104,7 +139,19 @@ export const userService = {
         }
       })
 
-      if (roleEnum === "GURU") {
+      if (teacher) {
+        const { count } = await tx.teacher.updateMany({
+          where: { id: teacher.id, nip: teacher.nip, user_id: null },
+          data: { user_id: user.id },
+        })
+        if (!count) throw new AppError("Data guru berubah. Periksa NIP lalu coba lagi.", 409)
+      } else if (student) {
+        const { count } = await tx.student.updateMany({
+          where: { id: student.id, nisn: student.nisn, user_id: null },
+          data: { user_id: user.id },
+        })
+        if (!count) throw new AppError("Data siswa berubah. Periksa NISN lalu coba lagi.", 409)
+      } else if (roleEnum === "GURU") {
         await tx.teacher.create({
           data: {
             user_id: user.id,

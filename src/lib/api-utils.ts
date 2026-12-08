@@ -108,7 +108,7 @@ export function apiError(error: unknown, status = 500) {
     )
   }
   if (error instanceof AppError) {
-    return NextResponse.json({ message: error.message }, { status: error.status })
+    return NextResponse.json({ message: error.message, errors: error.errors }, { status: error.status })
   }
 
   const prismaError = mapPrismaError(error)

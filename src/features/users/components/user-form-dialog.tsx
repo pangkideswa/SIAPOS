@@ -95,12 +95,12 @@ export function UserFormDialog({
         response?: { data?: { errors?: Record<string, string[]> } }
         errors?: Record<string, string[]>
       }
-      if (apiErr.response?.data?.errors) {
-        setErrors(apiErr.response.data.errors)
-      } else if (apiErr.errors) {
-        setErrors(apiErr.errors)
+      const fieldErrors = apiErr.response?.data?.errors ?? apiErr.errors
+      if (fieldErrors) setErrors(fieldErrors)
+      const message = apiErr.message || "Gagal menyimpan pengguna. Silakan coba lagi."
+      if (!Object.values(fieldErrors ?? {}).some((messages) => messages.includes(message))) {
+        setSubmitError(message)
       }
-      setSubmitError(apiErr.message || "Gagal menyimpan pengguna. Silakan coba lagi.")
     }
   }
 
@@ -204,13 +204,15 @@ export function UserFormDialog({
                 <Label htmlFor="nisn">NISN *</Label>
                 <Input
                   id="nisn"
+                    aria-invalid={!!errors.nisn}
+                    aria-describedby={errors.nisn ? "user-nisn-error" : undefined}
                   value={form.nisn}
                   onChange={(e) => handleChange("nisn", e.target.value)}
                   placeholder="Masukkan NISN"
                   disabled={isLoading}
                 />
                 {errors.nisn && (
-                  <p className="text-xs text-destructive">{errors.nisn[0]}</p>
+                  <p id="user-nisn-error" role="alert" className="text-xs text-destructive">{errors.nisn[0]}</p>
                 )}
               </div>
             )}

@@ -12,11 +12,13 @@ export async function assertUniqueField(
   lookup: DuplicateLookup,
   value: string | null | undefined,
   label: string,
-  excludeId?: number
+  excludeId?: number,
+  field?: string
 ): Promise<void> {
   if (value === null || value === undefined || value === "") return
   const existing = await lookup(value)
   if (existing && existing.id !== excludeId) {
-    throw new AppError(`${label} sudah digunakan`, 409)
+    const message = `${label} sudah digunakan`
+    throw new AppError(message, 409, field ? { [field]: [message] } : undefined)
   }
 }

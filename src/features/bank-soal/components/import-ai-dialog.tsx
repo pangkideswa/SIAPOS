@@ -104,7 +104,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
       const formData = new FormData()
       formData.append("file", selectedFile)
       formData.append("mata_pelajaran", mataPelajaran)
-      formData.append("tingkat", grade)
+      if (grade) formData.append("tingkat", grade)
 
       const response = await fetch("/api/exams/bank/import", {
         method: "POST",
@@ -183,7 +183,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
                 ))}
               </SelectContent>
             </Select>
-            <Label htmlFor="import-grade">Kelas</Label>
+            <Label htmlFor="import-grade">Kelas (opsional)</Label>
             <Select value={grade} onValueChange={(value) => setGrade(value ?? "")}>
               <SelectTrigger id="import-grade"><SelectValue placeholder="Pilih kelas" /></SelectTrigger>
               <SelectContent>
@@ -271,7 +271,7 @@ export function ImportAIDialog({ open, onOpenChange, onSuccess }: ImportAIDialog
               <Button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!selectedFile || !mataPelajaran || !grade}
+                disabled={!selectedFile || !mataPelajaran}
               >
                 <CheckCircle2 className="mr-2 h-4 w-4" />
                 Mulai Impor
