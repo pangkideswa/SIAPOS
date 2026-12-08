@@ -1,5 +1,7 @@
 "use client"
 
+import { TahunAjaranOptions } from "@/components/tahun-ajaran-options"
+
 import { useState, useCallback, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -307,11 +309,7 @@ export function KelasMengajarListPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Tahun</SelectItem>
-            {TAHUN_AJARAN_OPTIONS.map((t) => (
-              <SelectItem key={t} value={t}>
-                {t}
-              </SelectItem>
-            ))}
+            <TahunAjaranOptions legacyYears={TAHUN_AJARAN_OPTIONS} />
           </SelectContent>
         </Select>
       </div>

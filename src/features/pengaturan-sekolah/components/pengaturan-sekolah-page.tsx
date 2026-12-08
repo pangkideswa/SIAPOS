@@ -1,5 +1,7 @@
 "use client"
 
+import { TahunAjaranOptions } from "@/components/tahun-ajaran-options"
+
 import { useState } from "react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -415,9 +417,7 @@ export function PengaturanSekolahPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {TAHUN_AJARAN_OPTIONS.map((t) => (
-                    <SelectItem key={t} value={t}>{t}</SelectItem>
-                  ))}
+                  <TahunAjaranOptions legacyYears={TAHUN_AJARAN_OPTIONS} />
                 </SelectContent>
               </Select>
             </div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { TahunAjaranOptions } from "@/components/tahun-ajaran-options"
+
 import { useState, useMemo } from "react"
 import { Plus, Search } from "lucide-react"
 import { PageHeader } from "@/components/ui/page-header"
@@ -328,9 +330,7 @@ export function KalenderAkademikAdminPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">TA</SelectItem>
-            {TAHUN_AJARAN_OPTIONS.map((t) => (
-              <SelectItem key={t} value={t}>{t}</SelectItem>
-            ))}
+            <TahunAjaranOptions legacyYears={TAHUN_AJARAN_OPTIONS} />
           </SelectContent>
         </Select>
         <Select value={bulanFilter === "semua" ? undefined : bulanFilter} onValueChange={(v) => { setBulanFilter(v ?? "semua"); setPage(1) }}>

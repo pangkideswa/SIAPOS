@@ -8,7 +8,7 @@ export type ExamCreateInput = {
   judul: string
   tipe?: ExamType
   paket_soal_id: number
-  teaching_class_id?: number
+  teaching_class_id?: number | null
   kelas?: string
   deskripsi?: string
   waktu_mulai?: Date
@@ -274,7 +274,7 @@ export const examService = {
     await validateCbtPlan({
       tipe: data.tipe ?? existing.tipe,
       paket_soal_id: data.paket_soal_id ?? existing.paket_soal_id,
-      teaching_class_id: data.teaching_class_id ?? existing.teaching_class_id ?? undefined,
+      teaching_class_id: data.teaching_class_id === undefined ? existing.teaching_class_id : data.teaching_class_id,
       kelas: data.kelas ?? existing.kelas ?? undefined,
       durasi_menit: data.durasi_menit ?? existing.durasi_menit ?? undefined,
       waktu_mulai: data.waktu_mulai ?? existing.waktu_mulai ?? undefined,

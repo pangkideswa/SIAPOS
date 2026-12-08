@@ -25,7 +25,7 @@ export interface CBTExam {
   updated_at: string
 }
 
-export type CBTExamFormData = Omit<CBTExam, "id" | "created_at" | "updated_at" | "kelas">
+export type CBTExamFormData = Omit<CBTExam, "id" | "created_at" | "updated_at" | "kelas"> & { kelas?: string }
 
 export interface CBTAnswer {
   soal_id: number

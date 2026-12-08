@@ -10,6 +10,7 @@ import {
   getTeacherProfile,
 } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
+import { ALL_EXAM_CLASSES } from "@/lib/exam-class"
 
 export async function GET(request: NextRequest) {
   try {
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
       if (tc?.kelas) kelas = tc.kelas
     }
 
-    if (!teaching_class_id && user.role === "guru") {
+    if (!teaching_class_id && kelas !== ALL_EXAM_CLASSES && user.role === "guru") {
       const teacher = await getTeacherProfile(user)
       if (teacher) {
         const tc = await prisma.teachingClass.findFirst({

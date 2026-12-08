@@ -4,6 +4,7 @@ import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { examService } from "@/services/exam.service"
+import { ALL_EXAM_CLASSES } from "@/lib/exam-class"
 
 export async function GET(
   request: NextRequest,
@@ -55,7 +56,7 @@ export async function GET(
     if (targetClass) {
       allClassStudents = await prisma.student.findMany({
         where: {
-          kelas: targetClass,
+          ...(targetClass === ALL_EXAM_CLASSES ? {} : { kelas: targetClass }),
           status: "Aktif",
         },
         select: { id: true, nama_lengkap: true, nisn: true, nis: true, kelas: true },

@@ -40,6 +40,7 @@ export function UserFormDialog({
 }: UserFormDialogProps) {
   const [form, setForm] = useState(EMPTY_USER_FORM)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
+  const [submitError, setSubmitError] = useState("")
 
   useEffect(() => {
     if (editingUser) {
@@ -57,6 +58,7 @@ export function UserFormDialog({
       setForm(EMPTY_USER_FORM)
     }
     setErrors({})
+    setSubmitError("")
   }, [editingUser, open])
 
   function handleChange(field: string, value: string) {
@@ -80,10 +82,16 @@ export function UserFormDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setErrors({})
+    setSubmitError("")
+    if (form.password !== form.password_confirmation) {
+      setErrors({ password_confirmation: ["Konfirmasi password tidak cocok"] })
+      return
+    }
     try {
       await onSubmit(form)
     } catch (err: unknown) {
       const apiErr = err as {
+        message?: string
         response?: { data?: { errors?: Record<string, string[]> } }
         errors?: Record<string, string[]>
       }
@@ -92,6 +100,7 @@ export function UserFormDialog({
       } else if (apiErr.errors) {
         setErrors(apiErr.errors)
       }
+      setSubmitError(apiErr.message || "Gagal menyimpan pengguna. Silakan coba lagi.")
     }
   }
 
@@ -235,8 +244,12 @@ export function UserFormDialog({
                 placeholder="Ulangi kata sandi"
                 disabled={isLoading}
               />
+              {errors.password_confirmation && (
+                <p role="alert" className="text-xs text-destructive">{errors.password_confirmation[0]}</p>
+              )}
             </div>
           </div>
+          {submitError && <p role="alert" className="text-sm text-destructive">{submitError}</p>}
           <DialogFooter>
             <Button
               type="button"

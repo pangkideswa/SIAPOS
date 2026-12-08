@@ -8,8 +8,13 @@ import type { TahunAkademikCreateInput } from "@/services/tahun-akademik.service
 
 export async function GET(request: NextRequest) {
   try {
-    await requireRole("super_admin", "admin")
     const searchParams = request.nextUrl.searchParams
+    if (searchParams.get("options") === "true") {
+      await requireRole("super_admin", "admin", "guru")
+      const years = await tahunAkademikService.getAll()
+      return ok(years.map(({ nama }) => nama))
+    }
+    await requireRole("super_admin", "admin")
     const hasFilters = ["search", "is_active", "page", "per_page"].some((key) =>
       searchParams.has(key)
     )

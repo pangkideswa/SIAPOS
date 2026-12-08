@@ -1,6 +1,7 @@
 "use client"
 
 import { examTimeInput } from "@/lib/exam-datetime"
+import { ALL_EXAM_CLASSES } from "@/lib/exam-class"
 import { useState, useEffect } from "react"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
@@ -53,6 +54,7 @@ export function CBTFormDialog({
         deskripsi: editingItem.deskripsi,
         paket_soal_id: editingItem.paket_soal_id,
         teaching_class_id: editingItem.teaching_class_id ?? null,
+        kelas: editingItem.kelas === ALL_EXAM_CLASSES ? ALL_EXAM_CLASSES : undefined,
         durasi: editingItem.durasi,
         tanggal_mulai: examTimeInput(editingItem.tanggal_mulai),
         tanggal_berakhir: examTimeInput(editingItem.tanggal_berakhir),
@@ -79,7 +81,7 @@ export function CBTFormDialog({
     const newErrors: Record<string, string> = {}
     if (!form.nama_ujian.trim()) newErrors.nama_ujian = "Nama ujian wajib diisi"
     if (!form.paket_soal_id) newErrors.paket_soal_id = "Paket soal wajib dipilih"
-    if (!form.teaching_class_id) newErrors.teaching_class_id = "Kelas Mengajar wajib dipilih"
+    if (!form.teaching_class_id && form.kelas !== ALL_EXAM_CLASSES) newErrors.teaching_class_id = "Kelas peserta wajib dipilih"
     if (!form.tanggal_mulai) newErrors.tanggal_mulai = "Tanggal mulai wajib diisi"
     if (!form.tanggal_berakhir) newErrors.tanggal_berakhir = "Tanggal berakhir wajib diisi"
     if (form.tanggal_berakhir && form.tanggal_mulai >= form.tanggal_berakhir) {
@@ -159,10 +161,23 @@ export function CBTFormDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Kelas Mengajar *</Label>
-            <Select value={form.teaching_class_id ? String(form.teaching_class_id) : ""} onValueChange={(v) => v && handleChange("teaching_class_id", Number(v))}>
+            <Label>Kelas Peserta *</Label>
+            <Select
+              value={form.kelas === ALL_EXAM_CLASSES ? ALL_EXAM_CLASSES : String(form.teaching_class_id ?? "")}
+              onValueChange={(value) => {
+                if (!value) return
+                const allClasses = value === ALL_EXAM_CLASSES
+                setForm((prev) => ({
+                  ...prev,
+                  kelas: allClasses ? ALL_EXAM_CLASSES : undefined,
+                  teaching_class_id: allClasses ? null : Number(value),
+                }))
+                setErrors((prev) => ({ ...prev, teaching_class_id: "" }))
+              }}
+            >
               <SelectTrigger><SelectValue placeholder="Pilih Kelas" /></SelectTrigger>
               <SelectContent>
+                <SelectItem value={ALL_EXAM_CLASSES}>Semua Kelas (10, 11, dan 12)</SelectItem>
                 {teachingClassOptions.map((tc) => (
                   <SelectItem key={tc.id} value={String(tc.id)}>
                     {tc.mata_pelajaran} - {tc.kelas} ({tc.guru_nama})

@@ -1,5 +1,7 @@
 "use client"
 
+import { TahunAjaranOptions } from "@/components/tahun-ajaran-options"
+
 import { useState, useEffect, useMemo } from "react"
 import {
   ResponsiveDialog,
@@ -263,11 +265,7 @@ export function KelasMengajarFormDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {TAHUN_AJARAN_OPTIONS.map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {t}
-                        </SelectItem>
-                      ))}
+                      <TahunAjaranOptions legacyYears={TAHUN_AJARAN_OPTIONS} />
                     </SelectContent>
                   </Select>
                 </div>

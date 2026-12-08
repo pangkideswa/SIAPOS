@@ -338,6 +338,7 @@ export function CBTListPage() {
         deskripsi: formData.deskripsi,
         paket_soal_id: formData.paket_soal_id,
         teaching_class_id: formData.teaching_class_id,
+        kelas: formData.kelas,
         waktu_mulai: examTimeIso(formData.tanggal_mulai),
         waktu_selesai: examTimeIso(formData.tanggal_berakhir),
         durasi_menit: formData.durasi,
