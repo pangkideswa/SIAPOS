@@ -2,6 +2,8 @@ import "server-only"
 import { NextRequest } from "next/server"
 import { doesExamMatchStudentClass, examService } from "@/services/exam.service"
 import { examDeadline } from "@/lib/exam-datetime"
+import { activeSessionToken } from "@/lib/exam-token"
+import { prisma } from "@/lib/prisma"
 import { ok, apiError } from "@/lib/api-utils"
 import { requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
 
@@ -66,6 +68,11 @@ export async function POST(
 
     const now = Date.now()
     const body = await request.json().catch(() => ({}))
+    const asasLinks = exam.tipe === "CBT" ? await prisma.asasSessionExam.findMany({
+      where: { exam_id: examId },
+      select: { session: { select: { id: true, waktu_mulai: true, waktu_selesai: true } } },
+      take: 2,
+    }) : []
     let participant = await examService.getParticipant(examId, student.id)
     if (!participant || participant.status === "BELUM_MULAI") {
       if (exam.status !== "PUBLISH"
@@ -74,11 +81,24 @@ export async function POST(
         return apiError(new Error("Ujian berada di luar jadwal pelaksanaan."), 403)
       }
       if (body.start === true) {
-        if (exam.tipe === "CBT" && exam.token && (!exam.token_expires_at || now >= exam.token_expires_at.getTime())) {
+        let expectedToken = exam.token
+        if (asasLinks.length) {
+          const session = asasLinks[0].session
+          if (asasLinks.length !== 1 || now < session.waktu_mulai.getTime() || now >= session.waktu_selesai.getTime()) {
+            return apiError(new Error("CBT berada di luar sesi ASAS yang berlaku."), 403)
+          }
+          const exams = await prisma.exam.findMany({
+            where: { tipe: "CBT", asasSessions: { some: { session_id: session.id } } },
+            select: { token: true, token_expires_at: true },
+          })
+          const sharedToken = activeSessionToken(exams, new Date(now))
+          if (!sharedToken) return apiError(new Error("Minta pengawas merilis token sesi ASAS yang aktif."), 403)
+          expectedToken = sharedToken.code
+        } else if (exam.tipe === "CBT" && exam.token && (!exam.token_expires_at || now >= exam.token_expires_at.getTime())) {
           return apiError(new Error("Token ujian kedaluwarsa. Minta token baru kepada pengawas."), 403)
         }
         const token = typeof body.token === "string" ? body.token.trim().toUpperCase() : ""
-        if (exam.token && token !== exam.token.trim().toUpperCase()) {
+        if (expectedToken && token !== expectedToken.trim().toUpperCase()) {
           return apiError(new Error("Token ujian tidak sesuai."), 400)
         }
         if (!exam.paket_soal?.items.length) return apiError(new Error("Paket ujian belum berisi soal."), 409)
@@ -140,7 +160,7 @@ export async function POST(
       acak_urutan_jawaban: exam.acak_urutan_jawaban,
       waktu_mulai: exam.waktu_mulai,
       waktu_selesai: exam.waktu_selesai,
-      has_token: !!(exam.token && exam.token.trim() !== ""),
+      has_token: asasLinks.length > 0 || !!exam.token?.trim(),
       soal_items: rawItems,
       paket_soal: {
         id: exam.paket_soal?.id,

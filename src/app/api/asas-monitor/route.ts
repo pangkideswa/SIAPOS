@@ -6,6 +6,8 @@ import { isAdmin, requireAdmin, requireApiUser } from "@/auth/api-authorization"
 import { examDeadline } from "@/lib/exam-datetime"
 import { canMonitorAsasClass } from "@/lib/asas-monitor-access"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@/generated/prisma/client"
+import { activeSessionToken, generateExamToken } from "@/lib/exam-token"
 import { doesExamMatchStudentClass, finishExpiredCbts } from "@/services/exam.service"
 
 const idSchema = z.number().int().positive()
@@ -28,6 +30,8 @@ const sessionSchema = z.discriminatedUnion("action", [
   }),
 ])
 const unlockSchema = z.object({ session_id: idSchema, participant_id: idSchema })
+const resetSchema = unlockSchema.extend({ started_at: z.string().datetime() })
+const tokenSchema = z.object({ action: z.literal("release_token"), session_id: idSchema })
 
 async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
   if (isAdmin(user)) return { admin: true, ownExamIds: new Set<number>() }
@@ -80,8 +84,8 @@ export async function GET(request: NextRequest) {
 
     const session = sessions.find(({ id }) => String(id) === sessionId)
     if (!session) throw new AppError("Sesi ASAS tidak ditemukan.", 404)
-    const assignment = admin ? null : await prisma.asasProctor.findUnique({
-      where: { session_id_user_id: { session_id: session.id, user_id: user.id } },
+    const assignment = admin ? null : await prisma.asasProctor.findFirst({
+      where: { session_id: session.id, user_id: user.id, user: { role: "GURU", status: { not: "DIBLOKIR" } } },
       select: { kelas: true },
     })
     const links = await prisma.asasSessionExam.findMany({
@@ -97,12 +101,12 @@ export async function GET(request: NextRequest) {
       prisma.exam.findMany({
         where: { id: { in: links.map(({ exam_id }) => exam_id) } },
         select: {
-          id: true, judul: true, kelas: true, token: true, token_expires_at: true,
+          id: true, judul: true, kelas: true,
           tipe: true, status: true, waktu_mulai: true, waktu_selesai: true, durasi_menit: true,
           teaching_class: { select: { kelas: true } },
           paket_soal: { select: { mata_pelajaran: true, _count: { select: { items: true } } } },
           participants: { select: {
-            id: true, student_id: true, status: true, violation_count: true,
+            id: true, student_id: true, status: true, violation_count: true, waktu_mulai: true,
             _count: { select: { answers: true } },
           } },
         },
@@ -116,6 +120,12 @@ export async function GET(request: NextRequest) {
     ])
     const now = new Date()
     const sessionActive = now >= session.waktu_mulai && now < session.waktu_selesai
+    const canManageToken = admin || !!assignment
+    const canReleaseToken = sessionActive && canManageToken
+    const tokenExams = canReleaseToken ? await prisma.exam.findMany({
+      where: { tipe: "CBT", asasSessions: { some: { session_id: session.id } } },
+      select: { token: true, token_expires_at: true },
+    }) : []
     const monitor = exams.flatMap((exam) => {
       const managesExam = admin || ownExamIds.has(exam.id)
       const participants = new Map(exam.participants.map((item) => [item.student_id, item]))
@@ -128,6 +138,9 @@ export async function GET(request: NextRequest) {
           studentId: student.id, nama: student.nama_lengkap, kelas,
           participantId: record?.id ?? null,
           status: record?.status ?? "BELUM_MULAI",
+          resetStartedAt: canMonitorAsasClass(admin, assignment?.kelas ?? null, kelas)
+            && (record?.status === "MENGERJAKAN" || record?.status === "CURANG")
+            ? record.waktu_mulai : null,
           violations: record?.violation_count ?? 0, answered: record?._count.answers ?? 0,
         }]
       })
@@ -137,12 +150,11 @@ export async function GET(request: NextRequest) {
       return [{
         id: exam.id, judul: exam.judul, mapel: exam.paket_soal.mata_pelajaran,
         canManageExam: managesExam,
-        status: exam.status, active, token: active ? exam.token : null,
-        tokenExpiresAt: active ? exam.token_expires_at : null,
+        status: exam.status, active,
         questionCount: exam.paket_soal._count.items, rows,
       }]
     })
-    return ok({ monitor, serverTime: now.toISOString() })
+    return ok({ monitor, serverTime: now.toISOString(), canManageToken, canReleaseToken, sessionToken: activeSessionToken(tokenExams, now) })
   } catch (error) {
     return apiError(error)
   }
@@ -182,9 +194,27 @@ export async function PUT(request: NextRequest) {
       const id = input.id
       await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${id} FOR UPDATE`
       const slot = await tx.asasSession.findUniqueOrThrow({ where: { id } })
+      await tx.$queryRaw`SELECT id FROM "exams" WHERE id IN (${Prisma.join(examIds)}) ORDER BY id FOR UPDATE`
+      const otherSession = await tx.asasSessionExam.findFirst({
+        where: { exam_id: { in: examIds }, session_id: { not: id } },
+      })
+      if (otherSession) throw new AppError("Salah satu CBT sudah dipakai pada sesi ASAS lain.", 409)
+      const now = new Date()
+      const previousTokens = now >= slot.waktu_mulai && now < slot.waktu_selesai
+        ? await tx.exam.findMany({
+          where: { tipe: "CBT", asasSessions: { some: { session_id: id } } },
+          select: { token: true, token_expires_at: true },
+        }) : []
+      const token = activeSessionToken(previousTokens, now)
       await tx.asasSessionExam.deleteMany({ where: { session_id: id } })
       await tx.asasProctor.deleteMany({ where: { session_id: id } })
       await tx.asasSessionExam.createMany({ data: exams.map((exam) => ({ ...exam, session_id: id })) })
+      if (token) {
+        await tx.exam.updateMany({
+          where: { id: { in: examIds } },
+          data: { token: token.code, token_expires_at: token.expiresAt },
+        })
+      }
       if (proctors.length) {
         await tx.asasProctor.createMany({ data: proctors.map((proctor) => ({ ...proctor, session_id: id })) })
       }
@@ -199,7 +229,93 @@ export async function PUT(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireApiUser("admin", "super_admin", "guru")
-    const input = parseWithSchema(unlockSchema, await request.json())
+    const body = await request.json()
+    if (body?.action === "release_token") {
+      const { session_id: id } = parseWithSchema(tokenSchema, body)
+      const token = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${id} FOR UPDATE`
+        const session = await tx.asasSession.findFirst({
+          where: { id, ...(!isAdmin(user) ? { proctors: { some: {
+            user_id: user.id, user: { role: "GURU", status: { not: "DIBLOKIR" } },
+          } } } : {}) },
+        })
+        if (!session) throw new AppError("Anda tidak ditugaskan sebagai pengawas sesi ini.", 403)
+        const now = new Date()
+        if (now < session.waktu_mulai || now >= session.waktu_selesai) {
+          throw new AppError("Token hanya bisa dirilis selama sesi ASAS berlangsung.", 409)
+        }
+        const exams = await tx.exam.findMany({
+          where: { tipe: "CBT", asasSessions: { some: { session_id: id } } },
+          select: { id: true, token: true, token_expires_at: true },
+        })
+        if (!exams.length) throw new AppError("Belum ada CBT dalam sesi ini.", 409)
+        const examIds = exams.map((exam) => exam.id)
+        await tx.$queryRaw`SELECT id FROM "exams" WHERE id IN (${Prisma.join(examIds)}) ORDER BY id FOR UPDATE`
+        if (await tx.asasSessionExam.findFirst({ where: { exam_id: { in: examIds }, session_id: { not: id } } })) {
+          throw new AppError("Ada CBT yang terhubung ke lebih dari satu sesi. Hubungi admin untuk memperbaikinya.", 409)
+        }
+        const existing = activeSessionToken(exams, now)
+        if (existing) return existing
+        const code = generateExamToken()
+        const expiresAt = new Date(Math.min(now.getTime() + 600_000, session.waktu_selesai.getTime()))
+        await tx.exam.updateMany({
+          where: { id: { in: examIds } },
+          data: { token: code, token_expires_at: expiresAt },
+        })
+        return { code, expiresAt }
+      })
+      return ok(token, "Token sesi ASAS aktif.")
+    }
+    if (body?.action === "reset") {
+      const input = parseWithSchema(resetSchema, body)
+      const admin = isAdmin(user)
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${input.session_id} FOR UPDATE`
+        const session = await tx.asasSession.findUnique({
+          where: { id: input.session_id },
+          select: {
+            waktu_mulai: true, waktu_selesai: true,
+            proctors: { where: { user_id: user.id, user: { role: "GURU", status: { not: "DIBLOKIR" } } }, select: { kelas: true } },
+          },
+        })
+        if (!session || (!admin && !session.proctors.length)) {
+          throw new AppError("Anda tidak ditugaskan sebagai pengawas sesi ini.", 403)
+        }
+        await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${input.participant_id} FOR UPDATE`
+        const participant = await tx.examParticipant.findFirst({
+          where: {
+            id: input.participant_id,
+            exam: { tipe: "CBT", asasSessions: { some: { session_id: input.session_id } } },
+          },
+          include: { exam: { include: { teaching_class: true } }, student: { include: { classroom: true } } },
+        })
+        if (!participant) throw new AppError("Peserta tidak ditemukan di sesi ini.", 404)
+        const kelas = participant.student.classroom?.name?.trim() || participant.student.kelas?.trim() || ""
+        if (!canMonitorAsasClass(admin, session.proctors[0]?.kelas ?? null, kelas)
+          || !doesExamMatchStudentClass(participant.exam.kelas, participant.exam.teaching_class?.kelas, participant.student.kelas || kelas)) {
+          throw new AppError("Peserta tidak ditemukan di kelas yang Anda awasi.", 404)
+        }
+        if (participant.waktu_mulai?.getTime() !== Date.parse(input.started_at)
+          || (participant.status !== "MENGERJAKAN" && participant.status !== "CURANG")) {
+          throw new AppError("Status percobaan sudah berubah. Muat ulang monitor.", 409)
+        }
+        const now = new Date()
+        if (now < session.waktu_mulai || now >= session.waktu_selesai || participant.exam.status !== "PUBLISH"
+          || now.getTime() >= examDeadline(participant.exam, participant.waktu_mulai)) {
+          throw new AppError("Ujian sudah di luar waktu pengerjaan.", 409)
+        }
+        await tx.examAnswer.deleteMany({ where: { participant_id: participant.id } })
+        await tx.examParticipant.update({
+          where: { id: participant.id },
+          data: {
+            status: "BELUM_MULAI", waktu_mulai: null, waktu_selesai: null, nilai_akhir: null,
+            violation_count: 0, catatan_guru: `Ujian di-reset oleh pengawas #${user.id}.`,
+          },
+        })
+      })
+      return ok(null, "Sesi peserta direset. Peserta bisa mulai ulang dengan sisa waktu ujian.")
+    }
+    const input = parseWithSchema(unlockSchema, body)
     const { admin, ownExamIds } = await monitorAccess(user)
     const now = new Date()
     const participant = await prisma.examParticipant.findFirst({

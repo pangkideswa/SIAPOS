@@ -1,8 +1,8 @@
-import { randomInt } from "node:crypto"
 import { prisma } from "@/lib/prisma"
 import { AppError } from "@/lib/api-utils"
 import { gradeLevel } from "@/lib/question-grade"
 import { examDeadline } from "@/lib/exam-datetime"
+import { generateExamToken } from "@/lib/exam-token"
 import type { Prisma } from "@/generated/prisma/client"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
 
@@ -26,15 +26,6 @@ export type ExamCreateInput = {
 }
 
 export type ExamUpdateInput = Partial<ExamCreateInput>
-
-function generateExamToken(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-  let token = ""
-  for (let i = 0; i < 6; i++) {
-    token += chars.charAt(randomInt(chars.length))
-  }
-  return token
-}
 
 function extractGradeLevel(kelasText: string): "X" | "XI" | "XII" | null {
   const normalized = kelasText.trim().toLowerCase()

@@ -2,10 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
+import { BookOpen, KeyRound, MoreVertical, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 import { PageHeader } from "@/components/ui/page-header"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { formatDateTimeWIB } from "@/lib/date-utils"
 import { examTimeInput, examTimeIso } from "@/lib/exam-datetime"
 
@@ -22,13 +26,18 @@ type Directory = {
 type Row = {
   studentId: number; nama: string; kelas: string; participantId: number | null
   status: string; violations: number; answered: number
+  resetStartedAt: string | null
 }
 type Exam = {
   id: number; judul: string; mapel: string; status: string; active: boolean
   canManageExam: boolean
-  token: string | null; tokenExpiresAt: string | null; questionCount: number; rows: Row[]
+  questionCount: number; rows: Row[]
 }
-type Monitor = { monitor: Exam[]; serverTime: string }
+type SessionToken = { code: string; expiresAt: string }
+type Monitor = {
+  monitor: Exam[]; serverTime: string; canManageToken: boolean; canReleaseToken: boolean
+  sessionToken: SessionToken | null
+}
 type Draft = {
   action: "slot" | "link"
   id?: number; nama: string; waktu_mulai: string; waktu_selesai: string
@@ -46,6 +55,12 @@ function editSlot(item: Session, action: Draft["action"]): Draft {
 }
 const statusLabels = {
   BELUM_MULAI: "Belum mulai", MENGERJAKAN: "Mengerjakan", SELESAI: "Selesai", CURANG: "Terkunci",
+}
+const statusColors: Record<string, string> = {
+  BELUM_MULAI: "bg-muted text-muted-foreground",
+  MENGERJAKAN: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
+  SELESAI: "bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300",
+  CURANG: "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300",
 }
 const selectClass = "h-9 max-w-full rounded-lg border bg-background px-2 text-sm"
 
@@ -68,6 +83,11 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
   const [unlocking, setUnlocking] = useState<number | null>(null)
+  const [resetTarget, setResetTarget] = useState<{
+    sessionId: number; participantId: number; startedAt: string; nama: string; kelas: string; ujian: string
+  } | null>(null)
+  const [resetting, setResetting] = useState(false)
+  const [releasingToken, setReleasingToken] = useState(false)
   const [revision, setRevision] = useState(0)
   const monitorSessions = directory?.sessions.filter((item) => !directory.admin || item.exams?.length) ?? []
   const availableSlots = directory?.sessions.filter((item) => !item.exams?.length) ?? []
@@ -151,6 +171,47 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
       toast.error(err instanceof Error ? err.message : "Gagal membuka kunci.")
     } finally {
       setUnlocking(null)
+    }
+  }
+
+  async function releaseToken() {
+    if (!sessionId) return
+    setReleasingToken(true)
+    try {
+      const token = await request<SessionToken>("/api/asas-monitor", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "release_token", session_id: sessionId }),
+      })
+      setDetail((value) => value?.id === sessionId
+        ? { ...value, data: { ...value.data, sessionToken: token } }
+        : value)
+      setRevision((value) => value + 1)
+      toast.success("Token sesi ASAS aktif.")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal merilis token sesi.")
+    } finally {
+      setReleasingToken(false)
+    }
+  }
+
+  async function resetExam() {
+    if (!resetTarget || resetting) return
+    setResetting(true)
+    try {
+      await request("/api/asas-monitor", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reset", session_id: resetTarget.sessionId,
+          participant_id: resetTarget.participantId, started_at: resetTarget.startedAt,
+        }),
+      })
+      toast.success("Ujian direset. Minta siswa memuat ulang halaman CBT.")
+      setResetTarget(null)
+      setRevision((value) => value + 1)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mereset ujian.")
+    } finally {
+      setResetting(false)
     }
   }
 
@@ -333,6 +394,27 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
       {canLoadMonitor && !current && !error && <p role="status" className="text-sm">Memuat monitor…</p>}
       {canLoadMonitor && current && (
         <>
+          {current.canManageToken && (
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4" aria-label="Token sesi ASAS">
+              <div className="flex items-start gap-3">
+                <KeyRound className="mt-0.5 size-5 text-primary" aria-hidden="true" />
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold">Token Sesi ASAS</h2>
+                    {current.sessionToken && <Badge className="select-all font-mono tracking-widest">{current.sessionToken.code}</Badge>}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {current.sessionToken ? `Berlaku sampai ${formatDateTimeWIB(current.sessionToken.expiresAt)}.`
+                      : current.canReleaseToken ? "Rilis satu kode untuk semua CBT dalam sesi ini."
+                      : "Token bisa dirilis selama sesi berlangsung."}
+                  </p>
+                </div>
+              </div>
+              <Button size="sm" disabled={!current.canReleaseToken || !!current.sessionToken || releasingToken} onClick={() => void releaseToken()}>
+                {releasingToken ? "Merilis…" : "Rilis Token"}
+              </Button>
+            </section>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <select aria-label="Mata pelajaran" className={selectClass} value={subjects.includes(mapel) ? mapel : ""}
               onChange={(event) => { setMapel(event.target.value); setKelas("") }}>
@@ -341,7 +423,28 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
             </select>
             <Input className="w-full sm:w-56" aria-label="Cari peserta" placeholder="Cari nama peserta" value={search}
               onChange={(event) => setSearch(event.target.value)} />
-            <Button size="sm" variant="outline" onClick={() => setRevision((value) => value + 1)}>Refresh</Button>
+            <Button size="sm" variant="outline" onClick={() => setRevision((value) => value + 1)}>
+              <RefreshCw className="size-4" aria-hidden="true" /> Refresh
+            </Button>
+            <Dialog>
+              <DialogTrigger render={<Button size="sm" className="bg-amber-300 font-semibold text-slate-950 hover:bg-amber-400" />}>
+                <BookOpen className="size-4" aria-hidden="true" /> Panduan Pengawas
+              </DialogTrigger>
+              <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Panduan Pengawas ASAS</DialogTitle>
+                  <DialogDescription>{session?.nama}</DialogDescription>
+                </DialogHeader>
+                <ol className="list-decimal space-y-2 pl-5 text-sm">
+                  <li>Pilih sesi dan gunakan filter mapel atau klik kartu kelas untuk menemukan peserta yang diawasi.</li>
+                  <li>Tekan <strong>Rilis Token</strong> saat sesi berlangsung, lalu bagikan kode kepada peserta di ruang ujian. Kode berlaku sampai 10 menit atau hingga akhir sesi, mana yang lebih awal.</li>
+                  <li>Kalau token habis, rilis lagi dari panel yang sama. Siswa yang sudah mulai tetap bisa mengerjakan.</li>
+                  <li>Jika layar siswa terkunci, buka menu <strong>titik tiga</strong> pada baris siswa lalu pilih <strong>Buka Kunci</strong>. Minta siswa menekan <strong>Cek Status Buka Kunci</strong> jika diperlukan.</li>
+                  <li>Gunakan <strong>Reset Ulang Ujian</strong> jika siswa benar-benar harus mengulang. Semua jawaban terhapus dan batas waktu ujian tetap sama.</li>
+                  <li>Tekan <strong>Refresh</strong> untuk mengambil status terbaru. Koreksi esai dilakukan oleh guru mapel.</li>
+                </ol>
+              </DialogContent>
+            </Dialog>
             <span className="text-xs text-muted-foreground">Data {formatDateTimeWIB(current.serverTime)}</span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -359,14 +462,6 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           {!mapel && visibleExams.length > 1 && (
             <p className="text-xs text-muted-foreground">Ringkasan menghitung status per siswa per ujian. Pilih mapel untuk mempersempit tampilan.</p>
           )}
-          {visibleExams.some((exam) => exam.active && exam.token) && <section className="flex flex-wrap gap-2" aria-label="Token ujian aktif">
-            {visibleExams.filter((exam) => exam.active && exam.token).map((exam) => {
-              const valid = exam.tokenExpiresAt && Date.parse(exam.tokenExpiresAt) > Date.parse(current.serverTime)
-              return <div key={exam.id} className="rounded-lg border bg-card p-2 text-sm">
-                {exam.judul} · {valid ? <strong className="font-mono">{exam.token}</strong> : "Token kedaluwarsa"}
-              </div>
-            })}
-          </section>}
           <div className="max-h-[65dvh] overflow-auto rounded-lg border bg-card">
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 bg-muted">
@@ -380,12 +475,41 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                     <td className="px-3 py-2">{row.exam.canManageExam
                       ? <Link className="text-primary hover:underline" href={`/guru/cbt/${row.exam.id}`}>{row.exam.judul}</Link>
                       : row.exam.judul}</td>
-                    <td className="px-3 py-2">{statusLabels[row.status as keyof typeof statusLabels] ?? row.status}</td>
-                    <td className="px-3 py-2">{row.answered}/{row.exam.questionCount}</td>
-                    <td className="px-3 py-2">{row.violations}</td>
-                    <td className="px-3 py-2">{row.exam.active && row.status === "CURANG" && row.participantId !== null &&
-                      <Button size="sm" variant="outline" disabled={unlocking !== null}
-                        onClick={() => void unlock(row.participantId!)}>Buka Kunci</Button>}</td>
+                    <td className="px-3 py-2"><Badge className={statusColors[row.status]}>
+                      {statusLabels[row.status as keyof typeof statusLabels] ?? row.status}
+                    </Badge></td>
+                    <td className="px-3 py-2">
+                      <span className="tabular-nums">{row.answered}/{row.exam.questionCount}</span>
+                      <progress aria-label="Progres soal" className="block h-1.5 w-full min-w-14 accent-primary"
+                        max={Math.max(1, row.exam.questionCount)} value={row.answered} />
+                    </td>
+                    <td className="px-3 py-2">{row.violations > 0
+                      ? <Badge variant="destructive">{row.violations}</Badge>
+                      : <span className="text-muted-foreground">0</span>}</td>
+                    <td className="px-3 py-2">
+                      {row.exam.active && row.participantId !== null && (row.status === "CURANG" || row.resetStartedAt) && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            aria-label={`Aksi untuk ${row.nama}`}
+                            disabled={resetting || unlocking !== null}
+                            render={<Button variant="ghost" size="icon" className="h-8 w-8" />}
+                          >
+                            <MoreVertical className="size-4" aria-hidden="true" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            {row.status === "CURANG" && (
+                              <DropdownMenuItem onClick={() => void unlock(row.participantId!)}>Buka Kunci</DropdownMenuItem>
+                            )}
+                            {row.resetStartedAt && sessionId !== null && (
+                              <DropdownMenuItem variant="destructive" onClick={() => setResetTarget({
+                                sessionId, participantId: row.participantId!, startedAt: row.resetStartedAt!,
+                                nama: row.nama, kelas: row.kelas, ujian: row.exam.judul,
+                              })}>Reset Ulang Ujian</DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {!visibleRows.length && <tr><td colSpan={7} className="p-4 text-muted-foreground">Belum ada peserta untuk pilihan ini.</td></tr>}
@@ -394,6 +518,23 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           </div>
         </>
       )}
+      <Dialog open={resetTarget !== null} onOpenChange={(open) => { if (!open && !resetting) setResetTarget(null) }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset ulang ujian?</DialogTitle>
+            <DialogDescription>
+              Semua jawaban dan progres {resetTarget?.nama} ({resetTarget?.kelas}) di {resetTarget?.ujian} akan dihapus.
+              Minta siswa memuat ulang halaman CBT dan mulai lagi dengan sisa waktu ujian.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={resetting} onClick={() => setResetTarget(null)}>Batal</Button>
+            <Button type="button" variant="destructive" disabled={resetting} onClick={() => void resetExam()}>
+              {resetting ? "Mereset…" : "Reset Ulang Ujian"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -1,20 +1,9 @@
 import "server-only"
-import { randomInt } from "node:crypto"
 import { NextRequest } from "next/server"
-import { ok, apiError } from "@/lib/api-utils"
+import { AppError, ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
+import { generateExamToken } from "@/lib/exam-token"
 import { prisma } from "@/lib/prisma"
-
-// Character set without confusing letters (0, O, 1, I)
-const TOKEN_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-
-function generateToken(length = 6): string {
-  let result = ""
-  for (let i = 0; i < length; i++) {
-    result += TOKEN_CHARS.charAt(randomInt(TOKEN_CHARS.length))
-  }
-  return result
-}
 
 export async function GET(
   request: NextRequest,
@@ -64,13 +53,19 @@ export async function POST(
       nextToken = String(custom_token).trim().toUpperCase()
     } else {
       // Default: generate random 6-character token
-      nextToken = generateToken(6)
+      nextToken = generateExamToken()
     }
 
-    const updated = await prisma.exam.update({
-      where: { id: examId },
-      data: { token: nextToken, token_expires_at: nextToken ? new Date(Date.now() + 600_000) : null },
-      select: { token: true, token_expires_at: true },
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "exams" WHERE id = ${examId} FOR UPDATE`
+      if (await tx.asasSessionExam.findFirst({ where: { exam_id: examId } })) {
+        throw new AppError("CBT ini memakai token sesi. Rilis token melalui Monitor ASAS.", 409)
+      }
+      return tx.exam.update({
+        where: { id: examId },
+        data: { token: nextToken, token_expires_at: nextToken ? new Date(Date.now() + 600_000) : null },
+        select: { token: true, token_expires_at: true },
+      })
     })
 
     return ok(
