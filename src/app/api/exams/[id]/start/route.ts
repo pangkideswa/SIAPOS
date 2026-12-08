@@ -1,6 +1,7 @@
 import "server-only"
 import { NextRequest } from "next/server"
-import { doesExamMatchStudentClass, examDeadline, examService } from "@/services/exam.service"
+import { doesExamMatchStudentClass, examService } from "@/services/exam.service"
+import { examDeadline } from "@/lib/exam-datetime"
 import { ok, apiError } from "@/lib/api-utils"
 import { requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
 
@@ -69,10 +70,13 @@ export async function POST(
     if (!participant || participant.status === "BELUM_MULAI") {
       if (exam.status !== "PUBLISH"
         || (exam.waktu_mulai && now < exam.waktu_mulai.getTime())
-        || (exam.waktu_selesai && now >= exam.waktu_selesai.getTime())) {
+        || now >= examDeadline(exam, new Date(now))) {
         return apiError(new Error("Ujian berada di luar jadwal pelaksanaan."), 403)
       }
       if (body.start === true) {
+        if (exam.tipe === "CBT" && exam.token && (!exam.token_expires_at || now >= exam.token_expires_at.getTime())) {
+          return apiError(new Error("Token ujian kedaluwarsa. Minta token baru kepada pengawas."), 403)
+        }
         const token = typeof body.token === "string" ? body.token.trim().toUpperCase() : ""
         if (exam.token && token !== exam.token.trim().toUpperCase()) {
           return apiError(new Error("Token ujian tidak sesuai."), 400)

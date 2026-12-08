@@ -1,4 +1,5 @@
 import "server-only"
+import { randomInt } from "node:crypto"
 import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
@@ -10,7 +11,7 @@ const TOKEN_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 function generateToken(length = 6): string {
   let result = ""
   for (let i = 0; i < length; i++) {
-    result += TOKEN_CHARS.charAt(Math.floor(Math.random() * TOKEN_CHARS.length))
+    result += TOKEN_CHARS.charAt(randomInt(TOKEN_CHARS.length))
   }
   return result
 }
@@ -29,12 +30,12 @@ export async function GET(
 
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
-      select: { id: true, token: true, judul: true },
+      select: { token: true, token_expires_at: true },
     })
 
     if (!exam) return apiError(new Error("Ujian tidak ditemukan"), 404)
 
-    return ok({ token: exam.token }, "Token ujian berhasil diambil")
+    return ok(exam, "Token ujian berhasil diambil")
   } catch (error) {
     return apiError(error)
   }
@@ -68,12 +69,12 @@ export async function POST(
 
     const updated = await prisma.exam.update({
       where: { id: examId },
-      data: { token: nextToken },
-      select: { id: true, token: true },
+      data: { token: nextToken, token_expires_at: nextToken ? new Date(Date.now() + 600_000) : null },
+      select: { token: true, token_expires_at: true },
     })
 
     return ok(
-      { token: updated.token },
+      updated,
       nextToken ? `Token ujian berhasil dirilis: ${nextToken}` : "Token ujian berhasil dinonaktifkan"
     )
   } catch (error) {

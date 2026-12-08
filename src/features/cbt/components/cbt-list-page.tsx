@@ -1,7 +1,7 @@
 "use client"
 
 import { examTimeIso } from "@/lib/exam-datetime"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
 import { DataTable, type Column } from "@/components/ui/data-table"
@@ -72,12 +72,8 @@ export function CBTListPage() {
 
   const perPage = 10
 
-  useEffect(() => {
-    fetchCbts()
-  }, [])
-
-  async function fetchCbts() {
-    setIsLoading(true)
+  const fetchCbts = useCallback(async (showLoading = true) => {
+    if (showLoading) setIsLoading(true)
     try {
       const res = await fetch("/api/exams?tipe=CBT")
       const json = await res.json()
@@ -111,11 +107,41 @@ export function CBTListPage() {
         setData(mapped)
       }
     } catch {
-      toast.error("Gagal memuat data CBT")
+      if (showLoading) toast.error("Gagal memuat data CBT")
     } finally {
-      setIsLoading(false)
+      if (showLoading) setIsLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void fetchCbts()
+  }, [fetchCbts])
+
+  useEffect(() => {
+    const deadlines = data
+      .filter((exam) => exam.status === "Publish")
+      .map((exam) => {
+        const start = Date.parse(exam.tanggal_mulai)
+        const end = Date.parse(exam.tanggal_berakhir)
+        const durationEnd = start + (exam.durasi || 60) * 60_000
+        return Math.min(
+          Number.isFinite(end) ? end : Infinity,
+          Number.isFinite(durationEnd) ? durationEnd : Infinity
+        )
+      })
+      .filter(Number.isFinite)
+    if (!deadlines.length) return
+
+    const nextDeadline = Math.min(...deadlines)
+    let refreshing = false
+    const timer = window.setInterval(async () => {
+      if (refreshing || Date.now() < nextDeadline) return
+      refreshing = true
+      await fetchCbts(false)
+      refreshing = false
+    }, 15_000)
+    return () => window.clearInterval(timer)
+  }, [data, fetchCbts])
 
   const [isTokenActionId, setIsTokenActionId] = useState<number | null>(null)
 

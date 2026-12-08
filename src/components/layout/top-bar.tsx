@@ -104,6 +104,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.match(/^\/guru\/quiz\/\d+$/)) return "Detail Quiz"
   if (pathname.startsWith("/guru/quiz")) return "Quiz"
   if (pathname.match(/^\/guru\/cbt\/\d+$/)) return "Detail CBT"
+  if (pathname === "/guru/cbt/monitor-asas") return "Monitor ASAS"
   if (pathname.startsWith("/guru/cbt")) return "CBT"
   if (pathname.match(/^\/guru\/hasil-ujian\/\d+$/)) return "Detail Hasil Ujian"
   if (pathname.startsWith("/guru/hasil-ujian")) return "Hasil Ujian"

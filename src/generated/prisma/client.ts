@@ -182,6 +182,21 @@ export type PaketSoalItem = Prisma.PaketSoalItemModel
  */
 export type Exam = Prisma.ExamModel
 /**
+ * Model AsasSession
+ *
+ */
+export type AsasSession = Prisma.AsasSessionModel
+/**
+ * Model AsasSessionExam
+ *
+ */
+export type AsasSessionExam = Prisma.AsasSessionExamModel
+/**
+ * Model AsasProctor
+ *
+ */
+export type AsasProctor = Prisma.AsasProctorModel
+/**
  * Model ExamParticipant
  * 
  */

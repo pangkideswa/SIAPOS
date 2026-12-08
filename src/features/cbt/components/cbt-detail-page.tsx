@@ -15,6 +15,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import {
   DropdownMenu,
@@ -67,6 +68,8 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
   // Token Management
   const [examToken, setExamToken] = useState<string | null>(null)
+  const [tokenExpiresAt, setTokenExpiresAt] = useState<string | null>(null)
+  const isTokenExpired = !!examToken && (!tokenExpiresAt || Date.parse(tokenExpiresAt) <= Date.now())
   const [isTokenLoading, setIsTokenLoading] = useState(false)
 
   // Action Dialog States
@@ -143,6 +146,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       if ((json.success || json.data) && (payload.exam || payload.participants)) {
         setData(payload)
         setExamToken(payload.exam?.token || null)
+        setTokenExpiresAt(payload.exam?.token_expires_at ?? null)
       } else {
         toast.error(json.error || json.message || "Gagal memuat data peserta")
       }
@@ -180,6 +184,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       if (json.success || json.data) {
         const token = json.data?.token !== undefined ? json.data.token : (json.token ?? null)
         setExamToken(token)
+        setTokenExpiresAt(json.data?.token_expires_at ?? null)
         toast.success(json.message || "Token berhasil diperbarui")
       } else {
         toast.error(json.error || json.message || "Gagal memperbarui token")
@@ -193,6 +198,10 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
   function handleCopyToken() {
     if (!examToken) return
+    if (!tokenExpiresAt || Date.parse(tokenExpiresAt) <= Date.now()) {
+      toast.error("Token kedaluwarsa. Tekan Ganti Token untuk menerbitkan kode baru.")
+      return
+    }
     navigator.clipboard.writeText(examToken)
     toast.success(`Token ${examToken} berhasil disalin ke clipboard`)
   }
@@ -687,6 +696,42 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
               <ArrowLeft className="mr-1.5 h-4 w-4" />
               Kembali
             </Button>
+            {/\bASAS\b/i.test(exam.judul) && (
+              <Dialog>
+                <DialogTrigger render={<Button size="sm" className="bg-amber-300 font-semibold text-slate-950 hover:bg-amber-400" />}>
+                  Panduan Pengawas ASAS
+                </DialogTrigger>
+                <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Panduan Pengawas ASAS</DialogTitle>
+                    <DialogDescription>{exam.judul}</DialogDescription>
+                  </DialogHeader>
+                  <dl className="grid gap-2 rounded-lg border p-3">
+                    <div>
+                      <dt className="text-muted-foreground">Jadwal (WIB)</dt>
+                      <dd className="font-medium">
+                        {exam.waktu_mulai ? formatDateTimeWIB(exam.waktu_mulai) : "—"} s/d{" "}
+                        {exam.waktu_selesai ? formatDateTimeWIB(exam.waktu_selesai) : "—"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Kelas dan durasi</dt>
+                      <dd className="font-medium">{exam.kelas || "Semua Kelas"} · {exam.durasi_menit || 60} menit</dd>
+                    </div>
+                  </dl>
+                  <ol className="list-decimal space-y-2 pl-5">
+                    <li>Minta siswa masuk ke SIAPOS dan pilih ujian yang sesuai di menu CBT.</li>
+                    <li>Bagikan token hanya kepada peserta di ruang ujian. Jika token kedaluwarsa, tekan <strong>Ganti Token</strong> untuk menerbitkan kode baru yang berlaku 10 menit. Peserta yang sudah mulai bisa tetap mengerjakan.</li>
+                    <li>Jika layar siswa terkunci, cari nama siswa di monitor CBT lalu tekan <strong>Buka Kunci</strong>. Minta siswa menekan <strong>Cek Status Buka Kunci</strong> jika layar masih terkunci.</li>
+                    <li>Untuk soal esai, nilai akhir yang tampil sebelum koreksi masih sementara. Tekan ikon titik tiga pada baris siswa, pilih <strong>Koreksi &amp; Lembar Jawaban</strong>, lalu koreksi manual atau gunakan koreksi AI. Periksa hasil koreksi AI sebelum menyimpan nilai.</li>
+                    <li>Gunakan <strong>Reset Ulang Ujian</strong> melalui menu titik tiga jika kendala mengharuskan siswa mengulang dari awal. Reset menghapus jawaban dan progres percobaan siswa tersebut. Siswa harus mulai lagi sebelum batas waktu bersama habis.</li>
+                    <li>Waktu pengerjaan mengikuti jadwal mulai dan durasi ujian di server. Siswa yang terlambat hanya mendapat sisa waktu sampai batas ujian.</li>
+                    <li>Pantau status, progres soal, dan pelanggaran di Daftar Pengawasan Peserta. Gunakan Refresh jika data belum terlihat terbaru.</li>
+                    <li>Setelah ujian, periksa status peserta dan gunakan Export Rekap (CSV) untuk mengunduh rekap.</li>
+                  </ol>
+                </DialogContent>
+              </Dialog>
+            )}
             {exam.paket_soal_id && (
               <Button
                 variant="outline"
@@ -768,9 +813,11 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                {examToken
-                  ? "Berikan token di atas kepada siswa di ruang ujian untuk mengonfirmasi dan membuka soal ujian CBT."
-                  : "Token belum aktif. Siswa dapat langsung memulai ujian tanpa verifikasi token guru."}
+                {examToken ? (
+                  isTokenExpired || !tokenExpiresAt
+                    ? "Token kedaluwarsa. Tekan Ganti Token Baru sebelum membagikan kode ke peserta."
+                    : `Berlaku sampai ${formatDateTimeWIB(tokenExpiresAt)}. Bagikan hanya kepada peserta di ruang ujian.`
+                ) : "Token belum aktif. Siswa dapat langsung memulai ujian tanpa verifikasi token guru."}
               </p>
             </div>
           </div>
@@ -783,6 +830,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                   variant="outline"
                   className="h-8 text-xs font-semibold gap-1.5"
                   onClick={handleCopyToken}
+                  disabled={isTokenExpired || isTokenLoading}
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Salin Token
@@ -898,79 +946,8 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
           </Card>
         </div>
 
-        {/* Sidebar Info, Token Management & Exam Rules */}
+        {/* Informasi dan aturan ujian */}
         <div className="space-y-4">
-          {/* Token Ujian Management Card */}
-          <Card className="border-primary/30 bg-primary/5 shadow-xs">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-bold flex items-center gap-2">
-                  <KeyRound className="h-4 w-4 text-primary" />
-                  Token Ujian Ruangan
-                </CardTitle>
-                {examToken ? (
-                  <Badge className="bg-primary text-white text-[10px] font-mono">AKTIF</Badge>
-                ) : (
-                  <Badge variant="outline" className="text-[10px]">NONAKTIF</Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {examToken ? (
-                <div className="space-y-2 text-center">
-                  <div className="p-3 rounded-lg border-2 border-primary/40 bg-card font-mono text-3xl font-bold tracking-wider text-primary select-all shadow-xs">
-                    {examToken}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 justify-center">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs h-7 px-2"
-                      onClick={handleCopyToken}
-                    >
-                      <Copy className="mr-1 h-3 w-3" />
-                      Salin
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs h-7 px-2"
-                      onClick={() => handleGenerateToken("generate")}
-                      disabled={isTokenLoading}
-                    >
-                      <RefreshCw className={`mr-1 h-3 w-3 ${isTokenLoading ? "animate-spin" : ""}`} />
-                      Ganti
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs h-7 px-2 text-destructive hover:text-destructive"
-                      onClick={() => handleGenerateToken("remove")}
-                      disabled={isTokenLoading}
-                    >
-                      Nonaktifkan
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2 text-center py-1">
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Token belum dirilis. Siswa dapat langsung mulai tanpa memasukkan token.
-                  </p>
-                  <Button
-                    size="sm"
-                    className="w-full bg-primary text-white text-xs font-semibold"
-                    onClick={() => handleGenerateToken("generate")}
-                    disabled={isTokenLoading}
-                  >
-                    <KeyRound className="mr-1.5 h-3.5 w-3.5" />
-                    {isTokenLoading ? "Merilis..." : "Rilis Token Ujian Sekarang"}
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-bold">Informasi Ujian</CardTitle>

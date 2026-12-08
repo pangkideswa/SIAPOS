@@ -114,6 +114,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   notifikasis   Notifikasi[]
+  asasAssignments AsasProctor[]
 
   @@index([role])
   @@map("users")
@@ -726,15 +727,51 @@ model Exam {
   acak_urutan_jawaban Boolean      @default(false)
   tampilkan_nilai   Boolean        @default(false)
   token             String?
+  token_expires_at  DateTime?
   status            ExamStatus     @default(DRAFT)
   created_at        DateTime       @default(now())
   updated_at        DateTime       @updatedAt
 
   participants ExamParticipant[]
+  asasSessions AsasSessionExam[]
 
   @@index([paket_soal_id])
   @@index([teaching_class_id])
   @@map("exams")
+}
+
+model AsasSession {
+  id             Int               @id @default(autoincrement())
+  nama           String
+  waktu_mulai    DateTime
+  waktu_selesai  DateTime
+  exams          AsasSessionExam[]
+  proctors       AsasProctor[]
+
+  @@map("asas_sessions")
+}
+
+model AsasSessionExam {
+  session_id Int
+  exam_id    Int
+  session    AsasSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  exam       Exam        @relation(fields: [exam_id], references: [id], onDelete: Cascade)
+
+  @@id([session_id, exam_id])
+  @@index([exam_id])
+  @@map("asas_session_exams")
+}
+
+model AsasProctor {
+  session_id Int
+  user_id    Int
+  kelas      String[]
+  session    AsasSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([session_id, user_id])
+  @@index([user_id])
+  @@map("asas_proctors")
 }
 
 model ExamParticipant {

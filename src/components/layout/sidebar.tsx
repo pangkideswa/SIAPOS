@@ -69,6 +69,7 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Paket Soal", href: "/admin/paket-soal", icon: ClipboardList, roles: ["super_admin", "admin"] },
   { type: "item", label: "Quiz", href: "/guru/quiz", icon: FileQuestion, roles: ["super_admin", "admin"] },
   { type: "item", label: "CBT", href: "/guru/cbt", icon: Monitor, roles: ["super_admin", "admin"] },
+  { type: "item", label: "Monitor ASAS", href: "/guru/cbt/monitor-asas", icon: Monitor, roles: ["super_admin", "admin"] },
   { type: "item", label: "Hasil Ujian", href: "/guru/hasil-ujian", icon: ClipboardCheck, roles: ["super_admin", "admin"] },
 
   { type: "label", label: "Mendatang" },
@@ -97,6 +98,7 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Paket Soal", href: "/guru/paket-soal", icon: ClipboardList, roles: ["guru"] },
   { type: "item", label: "Quiz", href: "/guru/quiz", icon: FileQuestion, roles: ["guru"] },
   { type: "item", label: "CBT", href: "/guru/cbt", icon: Monitor, roles: ["guru"] },
+  { type: "item", label: "Monitor ASAS", href: "/guru/cbt/monitor-asas", icon: Monitor, roles: ["guru"] },
   { type: "item", label: "Hasil Ujian", href: "/guru/hasil-ujian", icon: ClipboardCheck, roles: ["guru"] },
 
   // --- SISWA ---

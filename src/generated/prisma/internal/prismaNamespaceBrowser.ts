@@ -79,6 +79,9 @@ export const ModelName = {
   PaketSoal: 'PaketSoal',
   PaketSoalItem: 'PaketSoalItem',
   Exam: 'Exam',
+  AsasSession: 'AsasSession',
+  AsasSessionExam: 'AsasSessionExam',
+  AsasProctor: 'AsasProctor',
   ExamParticipant: 'ExamParticipant',
   ExamAnswer: 'ExamAnswer'
 } as const
@@ -568,12 +571,40 @@ export const ExamScalarFieldEnum = {
   acak_urutan_jawaban: 'acak_urutan_jawaban',
   tampilkan_nilai: 'tampilkan_nilai',
   token: 'token',
+  token_expires_at: 'token_expires_at',
   status: 'status',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type ExamScalarFieldEnum = (typeof ExamScalarFieldEnum)[keyof typeof ExamScalarFieldEnum]
+
+
+export const AsasSessionScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  waktu_mulai: 'waktu_mulai',
+  waktu_selesai: 'waktu_selesai'
+} as const
+
+export type AsasSessionScalarFieldEnum = (typeof AsasSessionScalarFieldEnum)[keyof typeof AsasSessionScalarFieldEnum]
+
+
+export const AsasSessionExamScalarFieldEnum = {
+  session_id: 'session_id',
+  exam_id: 'exam_id'
+} as const
+
+export type AsasSessionExamScalarFieldEnum = (typeof AsasSessionExamScalarFieldEnum)[keyof typeof AsasSessionExamScalarFieldEnum]
+
+
+export const AsasProctorScalarFieldEnum = {
+  session_id: 'session_id',
+  user_id: 'user_id',
+  kelas: 'kelas'
+} as const
+
+export type AsasProctorScalarFieldEnum = (typeof AsasProctorScalarFieldEnum)[keyof typeof AsasProctorScalarFieldEnum]
 
 
 export const ExamParticipantScalarFieldEnum = {

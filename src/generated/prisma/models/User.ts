@@ -330,6 +330,7 @@ export type UserWhereInput = {
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   notifikasis?: Prisma.NotifikasiListRelationFilter
+  asasAssignments?: Prisma.AsasProctorListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -357,6 +358,7 @@ export type UserOrderByWithRelationInput = {
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   notifikasis?: Prisma.NotifikasiOrderByRelationAggregateInput
+  asasAssignments?: Prisma.AsasProctorOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -387,6 +389,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   accounts?: Prisma.AccountListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   notifikasis?: Prisma.NotifikasiListRelationFilter
+  asasAssignments?: Prisma.AsasProctorListRelationFilter
 }, "id" | "email" | "username" | "nip" | "nisn">
 
 export type UserOrderByWithAggregationInput = {
@@ -463,6 +466,7 @@ export type UserCreateInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -490,6 +494,7 @@ export type UserUncheckedCreateInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -516,6 +521,7 @@ export type UserUpdateInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -543,6 +549,7 @@ export type UserUncheckedUpdateInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -814,6 +821,20 @@ export type UserUpdateOneWithoutNotifikasisNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotifikasisInput, Prisma.UserUpdateWithoutNotifikasisInput>, Prisma.UserUncheckedUpdateWithoutNotifikasisInput>
 }
 
+export type UserCreateNestedOneWithoutAsasAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAsasAssignmentsInput, Prisma.UserUncheckedCreateWithoutAsasAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAsasAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAsasAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAsasAssignmentsInput, Prisma.UserUncheckedCreateWithoutAsasAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAsasAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutAsasAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAsasAssignmentsInput, Prisma.UserUpdateWithoutAsasAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutAsasAssignmentsInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   name: string
   email?: string | null
@@ -837,6 +858,7 @@ export type UserCreateWithoutAccountsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -863,6 +885,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -904,6 +927,7 @@ export type UserUpdateWithoutAccountsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -930,6 +954,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -955,6 +980,7 @@ export type UserCreateWithoutSessionsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -981,6 +1007,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1022,6 +1049,7 @@ export type UserUpdateWithoutSessionsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1048,6 +1076,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeacherInput = {
@@ -1073,6 +1102,7 @@ export type UserCreateWithoutTeacherInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeacherInput = {
@@ -1099,6 +1129,7 @@ export type UserUncheckedCreateWithoutTeacherInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeacherInput = {
@@ -1140,6 +1171,7 @@ export type UserUpdateWithoutTeacherInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeacherInput = {
@@ -1166,6 +1198,7 @@ export type UserUncheckedUpdateWithoutTeacherInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStudentInput = {
@@ -1191,6 +1224,7 @@ export type UserCreateWithoutStudentInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStudentInput = {
@@ -1217,6 +1251,7 @@ export type UserUncheckedCreateWithoutStudentInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStudentInput = {
@@ -1258,6 +1293,7 @@ export type UserUpdateWithoutStudentInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentInput = {
@@ -1284,6 +1320,7 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAnnouncementsInput = {
@@ -1309,6 +1346,7 @@ export type UserCreateWithoutAnnouncementsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAnnouncementsInput = {
@@ -1335,6 +1373,7 @@ export type UserUncheckedCreateWithoutAnnouncementsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAnnouncementsInput = {
@@ -1376,6 +1415,7 @@ export type UserUpdateWithoutAnnouncementsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAnnouncementsInput = {
@@ -1402,6 +1442,7 @@ export type UserUncheckedUpdateWithoutAnnouncementsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotifikasisInput = {
@@ -1427,6 +1468,7 @@ export type UserCreateWithoutNotifikasisInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotifikasisInput = {
@@ -1453,6 +1495,7 @@ export type UserUncheckedCreateWithoutNotifikasisInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotifikasisInput = {
@@ -1494,6 +1537,7 @@ export type UserUpdateWithoutNotifikasisInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotifikasisInput = {
@@ -1520,6 +1564,129 @@ export type UserUncheckedUpdateWithoutNotifikasisInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAsasAssignmentsInput = {
+  name: string
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  provider?: string
+  providerId?: string | null
+  image?: string | null
+  emailVerified?: Date | string | null
+  username?: string | null
+  nip?: string | null
+  nisn?: string | null
+  avatar?: string | null
+  login_count?: number
+  last_login?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAsasAssignmentsInput = {
+  id?: number
+  name: string
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  provider?: string
+  providerId?: string | null
+  image?: string | null
+  emailVerified?: Date | string | null
+  username?: string | null
+  nip?: string | null
+  nisn?: string | null
+  avatar?: string | null
+  login_count?: number
+  last_login?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  teacher?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutUserInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAsasAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAsasAssignmentsInput, Prisma.UserUncheckedCreateWithoutAsasAssignmentsInput>
+}
+
+export type UserUpsertWithoutAsasAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAsasAssignmentsInput, Prisma.UserUncheckedUpdateWithoutAsasAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAsasAssignmentsInput, Prisma.UserUncheckedCreateWithoutAsasAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAsasAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAsasAssignmentsInput, Prisma.UserUncheckedUpdateWithoutAsasAssignmentsInput>
+}
+
+export type UserUpdateWithoutAsasAssignmentsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  login_count?: Prisma.IntFieldUpdateOperationsInput | number
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAsasAssignmentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  login_count?: Prisma.IntFieldUpdateOperationsInput | number
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacher?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUncheckedUpdateOneWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1532,6 +1699,7 @@ export type UserCountOutputType = {
   accounts: number
   sessions: number
   notifikasis: number
+  asasAssignments: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1539,6 +1707,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   notifikasis?: boolean | UserCountOutputTypeCountNotifikasisArgs
+  asasAssignments?: boolean | UserCountOutputTypeCountAsasAssignmentsArgs
 }
 
 /**
@@ -1579,6 +1748,13 @@ export type UserCountOutputTypeCountNotifikasisArgs<ExtArgs extends runtime.Type
   where?: Prisma.NotifikasiWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAsasAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AsasProctorWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1605,6 +1781,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   notifikasis?: boolean | Prisma.User$notifikasisArgs<ExtArgs>
+  asasAssignments?: boolean | Prisma.User$asasAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1679,6 +1856,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   notifikasis?: boolean | Prisma.User$notifikasisArgs<ExtArgs>
+  asasAssignments?: boolean | Prisma.User$asasAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1693,6 +1871,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     notifikasis: Prisma.$NotifikasiPayload<ExtArgs>[]
+    asasAssignments: Prisma.$AsasProctorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2113,6 +2292,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifikasis<T extends Prisma.User$notifikasisArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notifikasisArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotifikasiPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  asasAssignments<T extends Prisma.User$asasAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$asasAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AsasProctorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2684,6 +2864,30 @@ export type User$notifikasisArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.NotifikasiScalarFieldEnum | Prisma.NotifikasiScalarFieldEnum[]
+}
+
+/**
+ * User.asasAssignments
+ */
+export type User$asasAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AsasProctor
+   */
+  select?: Prisma.AsasProctorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AsasProctor
+   */
+  omit?: Prisma.AsasProctorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AsasProctorInclude<ExtArgs> | null
+  where?: Prisma.AsasProctorWhereInput
+  orderBy?: Prisma.AsasProctorOrderByWithRelationInput | Prisma.AsasProctorOrderByWithRelationInput[]
+  cursor?: Prisma.AsasProctorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AsasProctorScalarFieldEnum | Prisma.AsasProctorScalarFieldEnum[]
 }
 
 /**

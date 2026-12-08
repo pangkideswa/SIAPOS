@@ -3,7 +3,7 @@ import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
-import { examService } from "@/services/exam.service"
+import { examService, finishExpiredCbts } from "@/services/exam.service"
 import { ALL_EXAM_CLASSES } from "@/lib/exam-class"
 
 export async function GET(
@@ -18,6 +18,7 @@ export async function GET(
     const examId = Number(id)
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)
 
+    await finishExpiredCbts(examId)
     const exam = await prisma.exam.findUnique({
       where: { id: examId },
       include: {

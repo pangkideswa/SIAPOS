@@ -98,7 +98,7 @@ export function DateTimePickerWIB({
           >
             <SelectValue placeholder="Jam" />
           </SelectTrigger>
-          <SelectContent className="max-h-56">
+          <SelectContent alignItemWithTrigger={false} className="max-h-[min(14rem,var(--available-height))] min-w-0">
             {HOURS.map((h) => (
               <SelectItem key={h} value={h} className="font-mono font-medium">
                 {h}
@@ -121,7 +121,7 @@ export function DateTimePickerWIB({
           >
             <SelectValue placeholder="Menit" />
           </SelectTrigger>
-          <SelectContent className="max-h-56">
+          <SelectContent alignItemWithTrigger={false} className="max-h-[min(14rem,var(--available-height))] min-w-0">
             {MINUTES.map((m) => (
               <SelectItem key={m} value={m} className="font-mono font-medium">
                 {m}

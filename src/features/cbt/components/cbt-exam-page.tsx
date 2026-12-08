@@ -122,7 +122,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           setSoalList(payload.exam.soal_items)
           const remaining = payload.remaining_seconds ?? 0
           setTimeLeft(remaining)
-          targetEndTimeRef.current = Date.now() + remaining * 1000
+          targetEndTimeRef.current = performance.now() + remaining * 1000
           setViolationCount(payload.participant.violation_count || 0)
           toast.success("Ujian telah dibuka kembali oleh pengawas! Memasuki ujian...")
           if (!document.fullscreenElement) {
@@ -215,7 +215,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           // Initialized remaining time from server
           const remainingSecs = payload.remaining_seconds ?? (loadedExam.durasi_menit || 60) * 60
           setTimeLeft(remainingSecs)
-          targetEndTimeRef.current = Date.now() + remainingSecs * 1000
+          targetEndTimeRef.current = performance.now() + remainingSecs * 1000
 
           // Prepare answers from server & localStorage fallback
           const initialAnswersMap: Record<number, CBTAnswer> = {}
@@ -277,12 +277,12 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
     loadExam()
   }, [id])
 
-  // Timer Tick - Resistant to background tab throttling via Date.now()
+  // Count down from the remaining time supplied by the server.
   useEffect(() => {
     if (!isStarted || isFinished || isCurang || !targetEndTimeRef.current) return
 
     const timer = setInterval(() => {
-      const now = Date.now()
+      const now = performance.now()
       const diff = Math.max(0, Math.ceil((targetEndTimeRef.current! - now) / 1000))
       setTimeLeft(diff)
 
@@ -444,7 +444,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         }
         const remainingSecs = payload.remaining_seconds ?? 0
         setTimeLeft(remainingSecs)
-        targetEndTimeRef.current = Date.now() + remainingSecs * 1000
+        targetEndTimeRef.current = performance.now() + remainingSecs * 1000
 
         setIsStarted(true)
         if (document.documentElement.requestFullscreen) {
@@ -470,7 +470,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   // Handle Answer with Instant LocalStorage & Auto-Save
   const handleAnswer = useCallback(
     async (jawaban: string) => {
-      if (!currentSoal || !participant || submitting.current || Date.now() >= (targetEndTimeRef.current ?? 0)) return
+      if (!currentSoal || !participant || submitting.current || performance.now() >= (targetEndTimeRef.current ?? 0)) return
 
       setSaveStatus("saving")
       latestAnswers.current.set(currentSoal.id, jawaban)

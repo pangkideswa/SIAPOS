@@ -425,6 +425,9 @@ export const ModelName = {
   PaketSoal: 'PaketSoal',
   PaketSoalItem: 'PaketSoalItem',
   Exam: 'Exam',
+  AsasSession: 'AsasSession',
+  AsasSessionExam: 'AsasSessionExam',
+  AsasProctor: 'AsasProctor',
   ExamParticipant: 'ExamParticipant',
   ExamAnswer: 'ExamAnswer'
 } as const
@@ -442,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "teacher" | "student" | "jurusan" | "classroom" | "subject" | "teachingClass" | "material" | "materialRead" | "assignment" | "submission" | "attendanceSession" | "attendance" | "announcement" | "schedule" | "tahunAkademik" | "kalenderEvent" | "nilai" | "notifikasi" | "appSetting" | "bankSoal" | "questionOption" | "paketSoal" | "paketSoalItem" | "exam" | "examParticipant" | "examAnswer"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "teacher" | "student" | "jurusan" | "classroom" | "subject" | "teachingClass" | "material" | "materialRead" | "assignment" | "submission" | "attendanceSession" | "attendance" | "announcement" | "schedule" | "tahunAkademik" | "kalenderEvent" | "nilai" | "notifikasi" | "appSetting" | "bankSoal" | "questionOption" | "paketSoal" | "paketSoalItem" | "exam" | "asasSession" | "asasSessionExam" | "asasProctor" | "examParticipant" | "examAnswer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2518,6 +2521,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AsasSession: {
+      payload: Prisma.$AsasSessionPayload<ExtArgs>
+      fields: Prisma.AsasSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsasSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsasSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.AsasSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsasSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        findMany: {
+          args: Prisma.AsasSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>[]
+        }
+        create: {
+          args: Prisma.AsasSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        createMany: {
+          args: Prisma.AsasSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AsasSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.AsasSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        update: {
+          args: Prisma.AsasSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsasSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsasSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AsasSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AsasSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.AsasSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsasSession>
+        }
+        groupBy: {
+          args: Prisma.AsasSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsasSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    AsasSessionExam: {
+      payload: Prisma.$AsasSessionExamPayload<ExtArgs>
+      fields: Prisma.AsasSessionExamFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsasSessionExamFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsasSessionExamFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        findFirst: {
+          args: Prisma.AsasSessionExamFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsasSessionExamFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        findMany: {
+          args: Prisma.AsasSessionExamFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>[]
+        }
+        create: {
+          args: Prisma.AsasSessionExamCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        createMany: {
+          args: Prisma.AsasSessionExamCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AsasSessionExamCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>[]
+        }
+        delete: {
+          args: Prisma.AsasSessionExamDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        update: {
+          args: Prisma.AsasSessionExamUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsasSessionExamDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsasSessionExamUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AsasSessionExamUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>[]
+        }
+        upsert: {
+          args: Prisma.AsasSessionExamUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasSessionExamPayload>
+        }
+        aggregate: {
+          args: Prisma.AsasSessionExamAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsasSessionExam>
+        }
+        groupBy: {
+          args: Prisma.AsasSessionExamGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasSessionExamGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsasSessionExamCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasSessionExamCountAggregateOutputType> | number
+        }
+      }
+    }
+    AsasProctor: {
+      payload: Prisma.$AsasProctorPayload<ExtArgs>
+      fields: Prisma.AsasProctorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsasProctorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsasProctorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        findFirst: {
+          args: Prisma.AsasProctorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsasProctorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        findMany: {
+          args: Prisma.AsasProctorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>[]
+        }
+        create: {
+          args: Prisma.AsasProctorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        createMany: {
+          args: Prisma.AsasProctorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AsasProctorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>[]
+        }
+        delete: {
+          args: Prisma.AsasProctorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        update: {
+          args: Prisma.AsasProctorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsasProctorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsasProctorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AsasProctorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>[]
+        }
+        upsert: {
+          args: Prisma.AsasProctorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsasProctorPayload>
+        }
+        aggregate: {
+          args: Prisma.AsasProctorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsasProctor>
+        }
+        groupBy: {
+          args: Prisma.AsasProctorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasProctorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsasProctorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsasProctorCountAggregateOutputType> | number
+        }
+      }
+    }
     ExamParticipant: {
       payload: Prisma.$ExamParticipantPayload<ExtArgs>
       fields: Prisma.ExamParticipantFieldRefs
@@ -3174,12 +3399,40 @@ export const ExamScalarFieldEnum = {
   acak_urutan_jawaban: 'acak_urutan_jawaban',
   tampilkan_nilai: 'tampilkan_nilai',
   token: 'token',
+  token_expires_at: 'token_expires_at',
   status: 'status',
   created_at: 'created_at',
   updated_at: 'updated_at'
 } as const
 
 export type ExamScalarFieldEnum = (typeof ExamScalarFieldEnum)[keyof typeof ExamScalarFieldEnum]
+
+
+export const AsasSessionScalarFieldEnum = {
+  id: 'id',
+  nama: 'nama',
+  waktu_mulai: 'waktu_mulai',
+  waktu_selesai: 'waktu_selesai'
+} as const
+
+export type AsasSessionScalarFieldEnum = (typeof AsasSessionScalarFieldEnum)[keyof typeof AsasSessionScalarFieldEnum]
+
+
+export const AsasSessionExamScalarFieldEnum = {
+  session_id: 'session_id',
+  exam_id: 'exam_id'
+} as const
+
+export type AsasSessionExamScalarFieldEnum = (typeof AsasSessionExamScalarFieldEnum)[keyof typeof AsasSessionExamScalarFieldEnum]
+
+
+export const AsasProctorScalarFieldEnum = {
+  session_id: 'session_id',
+  user_id: 'user_id',
+  kelas: 'kelas'
+} as const
+
+export type AsasProctorScalarFieldEnum = (typeof AsasProctorScalarFieldEnum)[keyof typeof AsasProctorScalarFieldEnum]
 
 
 export const ExamParticipantScalarFieldEnum = {
@@ -3754,6 +4007,9 @@ export type GlobalOmitConfig = {
   paketSoal?: Prisma.PaketSoalOmit
   paketSoalItem?: Prisma.PaketSoalItemOmit
   exam?: Prisma.ExamOmit
+  asasSession?: Prisma.AsasSessionOmit
+  asasSessionExam?: Prisma.AsasSessionExamOmit
+  asasProctor?: Prisma.AsasProctorOmit
   examParticipant?: Prisma.ExamParticipantOmit
   examAnswer?: Prisma.ExamAnswerOmit
 }

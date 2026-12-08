@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg"
 
 const globalForPrisma = globalThis as unknown as {
   prisma_v2?: PrismaClient
+  prismaClientClass?: typeof PrismaClient
 }
 
 import { Pool } from "pg"
@@ -20,6 +21,8 @@ function createPrismaClient(): PrismaClient {
 }
 
 export const prisma: PrismaClient =
-  globalForPrisma.prisma_v2 ?? createPrismaClient()
+  (globalForPrisma.prismaClientClass === PrismaClient ? globalForPrisma.prisma_v2 : undefined)
+    ?? createPrismaClient()
 
 globalForPrisma.prisma_v2 = prisma
+globalForPrisma.prismaClientClass = PrismaClient

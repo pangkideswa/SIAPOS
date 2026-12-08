@@ -1,6 +1,8 @@
+import { randomInt } from "node:crypto"
 import { prisma } from "@/lib/prisma"
 import { AppError } from "@/lib/api-utils"
 import { gradeLevel } from "@/lib/question-grade"
+import { examDeadline } from "@/lib/exam-datetime"
 import type { Prisma } from "@/generated/prisma/client"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
 
@@ -29,7 +31,7 @@ function generateExamToken(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
   let token = ""
   for (let i = 0; i < 6; i++) {
-    token += chars.charAt(Math.floor(Math.random() * chars.length))
+    token += chars.charAt(randomInt(chars.length))
   }
   return token
 }
@@ -68,11 +70,6 @@ export function doesExamMatchStudentClass(
   }
 
   return false
-}
-
-export function examDeadline(exam: { durasi_menit: number | null; waktu_selesai: Date | null }, started: Date) {
-  return Math.min(started.getTime() + (exam.durasi_menit || 60) * 60_000,
-    exam.waktu_selesai?.getTime() ?? Infinity)
 }
 
 type AnswerInput = { bank_soal_id: number; selected_option_id?: number | string | null; jawaban_esai?: string | null }
@@ -121,8 +118,24 @@ async function validateCbtPlan(data: ExamUpdateInput) {
   }
 }
 
+export async function finishExpiredCbts(id?: number) {
+  const examId = id ?? null
+  const now = new Date()
+  await prisma.$executeRaw`
+    UPDATE "exams"
+    SET "status" = 'SELESAI', "updated_at" = ${now}
+    WHERE "tipe" = 'CBT' AND "status" = 'PUBLISH'
+      AND (${examId}::int IS NULL OR "id" = ${examId}::int)
+      AND LEAST(
+        "waktu_selesai",
+        "waktu_mulai" + COALESCE(NULLIF("durasi_menit", 0), 60) * INTERVAL '1 minute'
+      ) <= ${now}
+  `
+}
+
 export const examService = {
   async getAll(teachingClassId?: number) {
+    await finishExpiredCbts()
     return await prisma.exam.findMany({
       where: teachingClassId ? { teaching_class_id: teachingClassId } : undefined,
       include: {
@@ -154,6 +167,7 @@ export const examService = {
   },
 
   async getForStudent(kelas: string, tipe?: ExamType, studentId?: number) {
+    if (!tipe || tipe === "CBT") await finishExpiredCbts()
     const exams = await prisma.exam.findMany({
       where: {
         AND: [
@@ -210,6 +224,7 @@ export const examService = {
   },
 
   async getById(id: number) {
+    await finishExpiredCbts(id)
     return await prisma.exam.findUnique({
       where: { id },
       include: {
@@ -260,6 +275,9 @@ export const examService = {
         acak_urutan_jawaban: data.acak_urutan_jawaban ?? false,
         tampilkan_nilai: data.tampilkan_nilai ?? false,
         token: token,
+        token_expires_at: isCbt && token
+          ? new Date(Math.max(Date.now(), data.waktu_mulai?.getTime() ?? 0) + 600_000)
+          : null,
         status: data.status ?? "DRAFT",
       },
     })

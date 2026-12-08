@@ -144,7 +144,7 @@ export function CBTFormDialog({
                 }
               }}
             >
-              <SelectTrigger><SelectValue placeholder="Pilih Paket Soal" /></SelectTrigger>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Pilih Paket Soal" /></SelectTrigger>
               <SelectContent>
                 {paketOptions.map((p) => {
                   const guruPembuat = p.guru?.nama_lengkap || p.guru_nama || "Sistem"
