@@ -52,6 +52,7 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Siswa", href: "/admin/siswa", icon: Users, roles: ["super_admin", "admin"] },
   { type: "item", label: "Kelas", href: "/admin/classes", icon: School, roles: ["super_admin", "admin"] },
   { type: "item", label: "Mata Pelajaran", href: "/admin/subjects", icon: BookMarked, roles: ["super_admin", "admin"] },
+  { type: "item", label: "Slot Jadwal ASAS", href: "/admin/jadwal-asas", icon: Calendar, roles: ["super_admin", "admin"] },
   
   { type: "item", label: "Tahun Akademik", href: "/admin/tahun-akademik", icon: CalendarDays, roles: ["super_admin"] },
 

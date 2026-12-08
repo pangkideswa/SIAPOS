@@ -9,17 +9,24 @@ import { prisma } from "@/lib/prisma"
 import { doesExamMatchStudentClass, finishExpiredCbts } from "@/services/exam.service"
 
 const idSchema = z.number().int().positive()
-const sessionSchema = z.object({
-  id: idSchema.optional(),
-  nama: z.string().trim().min(1).max(120),
-  waktu_mulai: z.string().datetime(),
-  waktu_selesai: z.string().datetime(),
-  exam_ids: z.array(idSchema).min(1).max(100),
-  proctors: z.array(z.object({
-    user_id: idSchema,
-    kelas: z.array(z.string().trim().min(1).max(100)).max(100),
-  })).max(100),
-})
+const sessionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("slot"),
+    id: idSchema.optional(),
+    nama: z.string().trim().min(1).max(120),
+    waktu_mulai: z.string().datetime(),
+    waktu_selesai: z.string().datetime(),
+  }),
+  z.object({
+    action: z.literal("link"),
+    id: idSchema,
+    exam_ids: z.array(idSchema).min(1).max(100),
+    proctors: z.array(z.object({
+      user_id: idSchema,
+      kelas: z.array(z.string().trim().min(1).max(100)).max(100),
+    })).max(100),
+  }),
+])
 const unlockSchema = z.object({ session_id: idSchema, participant_id: idSchema })
 
 async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
@@ -39,12 +46,14 @@ export async function GET(request: NextRequest) {
     const user = await requireApiUser("admin", "super_admin", "guru")
     const { admin, ownExamIds } = await monitorAccess(user)
     const sessionId = request.nextUrl.searchParams.get("session")
+    const monitorOnly = !!sessionId || (!admin && request.nextUrl.searchParams.get("monitor") === "1")
     const sessions = await prisma.asasSession.findMany({
-      where: admin ? undefined : {
-        OR: [
+      where: {
+        ...(monitorOnly ? { exams: { some: {} } } : {}),
+        ...(!admin ? { OR: [
           { proctors: { some: { user_id: user.id } } },
           { exams: { some: { exam_id: { in: [...ownExamIds] } } } },
-        ],
+        ] } : {}),
       },
       orderBy: { waktu_mulai: "asc" },
       include: admin
@@ -143,9 +152,15 @@ export async function PUT(request: NextRequest) {
   try {
     await requireAdmin()
     const input = parseWithSchema(sessionSchema, await request.json())
-    const start = new Date(input.waktu_mulai)
-    const end = new Date(input.waktu_selesai)
-    if (start >= end) throw new AppError("Waktu selesai harus setelah waktu mulai.", 400)
+    if (input.action === "slot") {
+      const start = new Date(input.waktu_mulai)
+      const end = new Date(input.waktu_selesai)
+      if (start >= end) throw new AppError("Waktu selesai harus setelah waktu mulai.", 400)
+      const data = { nama: input.nama, waktu_mulai: start, waktu_selesai: end }
+      return ok(input.id
+        ? await prisma.asasSession.update({ where: { id: input.id }, data })
+        : await prisma.asasSession.create({ data }))
+    }
     const examIds = [...new Set(input.exam_ids)]
     const userIds = input.proctors.map(({ user_id }) => user_id)
     if (new Set(userIds).size !== userIds.length) throw new AppError("Pilih satu penugasan per pengawas.", 400)
@@ -161,21 +176,19 @@ export async function PUT(request: NextRequest) {
     if (examCount !== examIds.length || teacherCount !== userIds.length || classNames.some((name) => !availableClasses.has(name))) {
       throw new AppError("CBT, akun guru, atau kelas tidak tersedia.", 400)
     }
-    const fields = { nama: input.nama, waktu_mulai: start, waktu_selesai: end }
     const exams = examIds.map((exam_id) => ({ exam_id }))
     const proctors = input.proctors.map(({ user_id, kelas }) => ({ user_id, kelas: [...new Set(kelas)] }))
     const session = await prisma.$transaction(async (tx) => {
-      if (!input.id) {
-        return tx.asasSession.create({
-          data: { ...fields, exams: { createMany: { data: exams } }, proctors: { createMany: { data: proctors } } },
-        })
+      const id = input.id
+      await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${id} FOR UPDATE`
+      const slot = await tx.asasSession.findUniqueOrThrow({ where: { id } })
+      await tx.asasSessionExam.deleteMany({ where: { session_id: id } })
+      await tx.asasProctor.deleteMany({ where: { session_id: id } })
+      await tx.asasSessionExam.createMany({ data: exams.map((exam) => ({ ...exam, session_id: id })) })
+      if (proctors.length) {
+        await tx.asasProctor.createMany({ data: proctors.map((proctor) => ({ ...proctor, session_id: id })) })
       }
-      const updated = await tx.asasSession.update({ where: { id: input.id }, data: fields })
-      await tx.asasSessionExam.deleteMany({ where: { session_id: updated.id } })
-      await tx.asasProctor.deleteMany({ where: { session_id: updated.id } })
-      await tx.asasSessionExam.createMany({ data: exams.map((exam) => ({ ...exam, session_id: updated.id })) })
-      await tx.asasProctor.createMany({ data: proctors.map((proctor) => ({ ...proctor, session_id: updated.id })) })
-      return updated
+      return slot
     })
     return ok(session)
   } catch (error) {

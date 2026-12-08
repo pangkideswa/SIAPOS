@@ -77,6 +77,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/admin/classes")) return "Kelas"
   if (pathname.startsWith("/admin/tahun-akademik")) return "Tahun Akademik"
   if (pathname.startsWith("/admin/subjects")) return "Mata Pelajaran"
+  if (pathname === "/admin/jadwal-asas") return "Slot Jadwal ASAS"
   if (pathname.startsWith("/admin/assignments")) return "Penugasan Guru"
   if (pathname.startsWith("/admin/kelas-mengajar")) return "Kelas Mengajar"
   if (pathname.match(/^\/admin\/bank-soal\/\d+$/)) return "Detail Soal"

@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { PageHeader } from "@/components/ui/page-header"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatDateTimeWIB } from "@/lib/date-utils"
 import { examTimeInput, examTimeIso } from "@/lib/exam-datetime"
@@ -30,18 +30,20 @@ type Exam = {
 }
 type Monitor = { monitor: Exam[]; serverTime: string }
 type Draft = {
+  action: "slot" | "link"
   id?: number; nama: string; waktu_mulai: string; waktu_selesai: string
   exam_ids: number[]; proctors: { user_id: number; kelas: string[] | null }[]
 }
 
-const blank: Draft = { nama: "", waktu_mulai: "", waktu_selesai: "", exam_ids: [], proctors: [] }
-const jadwalAsas = [
-  { id: "09-pagi", hari: "Rabu, 9 Desember", date: "2026-12-09", start: "08:00", end: "09:30", mapel: "PAI, Bahasa Inggris, Bahasa Sunda" },
-  { id: "09-siang", hari: "Rabu, 9 Desember", date: "2026-12-09", start: "10:00", end: "11:30", mapel: "Bahasa Indonesia, Matematika, PJOK" },
-  { id: "10-pagi", hari: "Kamis, 10 Desember", date: "2026-12-10", start: "08:00", end: "09:30", mapel: "PPKn, Sejarah, Informatika" },
-  { id: "10-siang", hari: "Kamis, 10 Desember", date: "2026-12-10", start: "10:00", end: "11:30", mapel: "IPAS, Seni Budaya, KIK" },
-  { id: "11-pagi", hari: "Jumat, 11 Desember", date: "2026-12-11", start: "08:00", end: "09:30", mapel: "Dasar Teknik Otomotif, Produktif" },
-]
+const blank: Draft = { action: "slot", nama: "", waktu_mulai: "", waktu_selesai: "", exam_ids: [], proctors: [] }
+
+function editSlot(item: Session, action: Draft["action"]): Draft {
+  return {
+    action, id: item.id, nama: item.nama, waktu_mulai: examTimeInput(item.waktu_mulai),
+    waktu_selesai: examTimeInput(item.waktu_selesai),
+    exam_ids: item.exams?.map(({ exam_id }) => exam_id) ?? [], proctors: item.proctors ?? [],
+  }
+}
 const statusLabels = {
   BELUM_MULAI: "Belum mulai", MENGERJAKAN: "Mengerjakan", SELESAI: "Selesai", CURANG: "Terkunci",
 }
@@ -54,7 +56,8 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   return json.data as T
 }
 
-export function AsasMonitorPage() {
+export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "schedule" }) {
+  const isSchedule = mode === "schedule"
   const [directory, setDirectory] = useState<Directory | null>(null)
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [detail, setDetail] = useState<{ id: number; data: Monitor } | null>(null)
@@ -66,21 +69,28 @@ export function AsasMonitorPage() {
   const [saving, setSaving] = useState(false)
   const [unlocking, setUnlocking] = useState<number | null>(null)
   const [revision, setRevision] = useState(0)
+  const monitorSessions = directory?.sessions.filter((item) => !directory.admin || item.exams?.length) ?? []
+  const availableSlots = directory?.sessions.filter((item) => !item.exams?.length) ?? []
+  const session = monitorSessions.find(({ id }) => id === sessionId)
+  const editingSession = draft?.action === "link" && monitorSessions.some(({ id }) => id === draft.id)
+  const canLoadMonitor = !isSchedule && !!session && (!directory?.admin || !!session.exams?.length)
 
   useEffect(() => {
     const controller = new AbortController()
-    request<Directory>("/api/asas-monitor", { signal: controller.signal }).then((data) => {
+    const url = isSchedule ? "/api/asas-monitor" : "/api/asas-monitor?monitor=1"
+    request<Directory>(url, { signal: controller.signal }).then((data) => {
       setDirectory(data)
+      const sessions = isSchedule || !data.admin ? data.sessions : data.sessions.filter((item) => item.exams?.length)
       const now = Date.now()
-      const active = data.sessions.find((item) => Date.parse(item.waktu_mulai) <= now && now < Date.parse(item.waktu_selesai))
-      const upcoming = data.sessions.find((item) => now < Date.parse(item.waktu_mulai))
-      setSessionId((current) => current ?? active?.id ?? upcoming?.id ?? data.sessions.at(-1)?.id ?? null)
+      const active = sessions.find((item) => Date.parse(item.waktu_mulai) <= now && now < Date.parse(item.waktu_selesai))
+      const upcoming = sessions.find((item) => now < Date.parse(item.waktu_mulai))
+      setSessionId((current) => current ?? active?.id ?? upcoming?.id ?? sessions.at(-1)?.id ?? null)
     }).catch((err: Error) => { if (!controller.signal.aborted) setError(err.message) })
     return () => controller.abort()
-  }, [])
+  }, [isSchedule])
 
   useEffect(() => {
-    if (!sessionId) return
+    if (!canLoadMonitor || !sessionId) return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     const load = async () => {
@@ -100,7 +110,7 @@ export function AsasMonitorPage() {
     }
     void load()
     return () => { controller.abort(); clearTimeout(timer) }
-  }, [sessionId, revision])
+  }, [canLoadMonitor, sessionId, revision])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -109,9 +119,10 @@ export function AsasMonitorPage() {
     try {
       const session = await request<Session>("/api/asas-monitor", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...draft, waktu_mulai: examTimeIso(draft.waktu_mulai), waktu_selesai: examTimeIso(draft.waktu_selesai),
-        }),
+        body: JSON.stringify(draft.action === "slot" ? {
+          action: draft.action, id: draft.id, nama: draft.nama,
+          waktu_mulai: examTimeIso(draft.waktu_mulai), waktu_selesai: examTimeIso(draft.waktu_selesai),
+        } : { action: draft.action, id: draft.id, exam_ids: draft.exam_ids, proctors: draft.proctors }),
       })
       setSessionId(session.id)
       setMapel("")
@@ -119,7 +130,7 @@ export function AsasMonitorPage() {
       setDraft(null)
       setRevision((value) => value + 1)
       setDirectory(await request<Directory>("/api/asas-monitor"))
-      toast.success("Sesi ASAS tersimpan.")
+      toast.success(draft.action === "slot" ? "Slot jadwal tersimpan." : "CBT dan pengawas tersimpan.")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal menyimpan sesi.")
     } finally {
@@ -143,7 +154,6 @@ export function AsasMonitorPage() {
     }
   }
 
-  const session = directory?.sessions.find(({ id }) => id === sessionId)
   const current = detail?.id === sessionId ? detail?.data : undefined
   const exams = current?.monitor ?? []
   const subjects = [...new Set(exams.map((exam) => exam.mapel))].sort()
@@ -156,62 +166,78 @@ export function AsasMonitorPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Monitor ASAS" description="Pantau peserta lintas kelas dalam satu sesi."
-        action={directory?.admin && <Button onClick={() => setDraft(blank)}>Tambah Sesi</Button>} />
-      {directory && (
+      <PageHeader
+        title={isSchedule ? "Slot Jadwal ASAS" : "Monitor ASAS"}
+        description={isSchedule ? "Simpan slot waktu untuk digunakan saat mengatur CBT dan pengawas." : "Pantau peserta lintas kelas dalam satu sesi."}
+        action={directory?.admin && (isSchedule
+          ? <Button onClick={() => setDraft(blank)}>Tambah Slot</Button>
+          : <Button disabled={saving || !availableSlots.length} onClick={() => setDraft({ ...blank, action: "link" })}>
+              Tambah Sesi
+            </Button>)}
+      />
+      {!directory && !error && <p role="status" className="text-sm text-muted-foreground">Memuat jadwal ASAS…</p>}
+      {directory && !isSchedule && (
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="Sesi ASAS" className={selectClass} value={sessionId ?? ""}
-            onChange={(event) => { setSessionId(Number(event.target.value)); setMapel(""); setKelas(""); setError("") }}>
-            {!directory.sessions.length && <option value="">Belum ada sesi ASAS</option>}
-            {directory.sessions.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+          <select aria-label="Slot ASAS" className={selectClass} value={sessionId ?? ""}
+            disabled={saving}
+            onChange={(event) => { setSessionId(Number(event.target.value)); setDraft(null); setMapel(""); setKelas(""); setError("") }}>
+            {!monitorSessions.length && <option value="">Belum ada sesi ASAS</option>}
+            {monitorSessions.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
           </select>
           {session && <span className="text-sm text-muted-foreground">{formatDateTimeWIB(session.waktu_mulai)} – {formatDateTimeWIB(session.waktu_selesai)}</span>}
-          {directory.admin && session && <Button variant="outline" size="sm" onClick={() => setDraft({
-            id: session.id, nama: session.nama, waktu_mulai: examTimeInput(session.waktu_mulai),
-            waktu_selesai: examTimeInput(session.waktu_selesai),
-            exam_ids: session.exams?.map(({ exam_id }) => exam_id) ?? [], proctors: session.proctors ?? [],
-          })}>Atur Sesi dan Pengawas</Button>}
+          {directory.admin && session && <Button variant="outline" size="sm" disabled={saving} onClick={() => setDraft(editSlot(session, "link"))}>
+            Atur CBT dan Pengawas
+          </Button>}
         </div>
       )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {directory && !directory.sessions.length && !draft && (
         <p className="text-sm text-muted-foreground">
-          {directory.admin ? "Tambahkan sesi, pilih CBT yang dijadwalkan, lalu tetapkan akun pengawas."
+          {directory.admin ? "Belum ada slot jadwal. Tambahkan slot melalui Data Master → Slot Jadwal ASAS."
             : "Sesi akan muncul setelah admin menjadwalkan CBT Anda atau menugaskan akun Anda sebagai pengawas."}
         </p>
       )}
+      {!isSchedule && directory?.admin && !availableSlots.length && !draft && (
+        <Link href="/admin/jadwal-asas" className={buttonVariants({ variant: "outline", size: "sm" })}>Kelola Slot ASAS</Link>
+      )}
       {draft && directory?.admin && (
         <form onSubmit={save} className="space-y-4 rounded-xl border bg-card p-4">
-          <h2 className="font-semibold">{draft.id ? "Atur sesi dan pengawas" : "Tambah sesi ASAS"}</h2>
-          {!draft.id && (
+          <h2 className="font-semibold">{draft.action === "link"
+            ? (editingSession ? "Atur CBT dan pengawas" : "Tambah sesi ASAS")
+            : draft.id ? "Edit slot jadwal" : "Tambah slot jadwal"}</h2>
+          {draft.action === "link" && (
             <label className="flex flex-col items-start gap-1 text-sm">
-              Pilih dari jadwal ASAS Desember 2026
-              <select className={selectClass}
-                value={jadwalAsas.find((slot) => draft.waktu_mulai === `${slot.date}T${slot.start}`
-                  && draft.waktu_selesai === `${slot.date}T${slot.end}`)?.id ?? ""}
+              Slot jadwal
+              <select className={selectClass} value={draft.id ?? ""} disabled={saving || editingSession} required
                 onChange={(event) => {
-                  const slot = jadwalAsas.find(({ id }) => id === event.target.value)
-                  if (slot) setDraft({
-                    ...draft, nama: `ASAS · ${slot.hari} · ${slot.start}–${slot.end}`,
-                    waktu_mulai: `${slot.date}T${slot.start}`, waktu_selesai: `${slot.date}T${slot.end}`,
-                  })
+                  const slot = directory.sessions.find(({ id }) => id === Number(event.target.value))
+                  if (slot) setDraft(editSlot(slot, "link"))
                 }}>
                 <option value="" disabled>Pilih slot jadwal</option>
-                {jadwalAsas.map((slot) => (
-                  <option key={slot.id} value={slot.id}>{slot.hari}, {slot.start}–{slot.end} WIB · {slot.mapel}</option>
+                {(editingSession ? directory.sessions.filter(({ id }) => id === draft.id) : availableSlots).map((slot) => (
+                  <option key={slot.id} value={slot.id}>{formatDateTimeWIB(slot.waktu_mulai)} – {formatDateTimeWIB(slot.waktu_selesai)} · {slot.nama}</option>
                 ))}
               </select>
             </label>
           )}
-          <div className="grid gap-2 sm:grid-cols-3">
-            <label className="space-y-1 text-sm">Nama sesi<Input required maxLength={120} value={draft.nama}
+          {draft.action === "link" && draft.id && (
+            <dl className="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm sm:grid-cols-3">
+              <div><dt className="text-muted-foreground">Nama sesi</dt><dd>{draft.nama}</dd></div>
+              <div><dt className="text-muted-foreground">Mulai sesi (WIB)</dt><dd>{formatDateTimeWIB(examTimeIso(draft.waktu_mulai)!)}</dd></div>
+              <div><dt className="text-muted-foreground">Akhir sesi (WIB)</dt><dd>{formatDateTimeWIB(examTimeIso(draft.waktu_selesai)!)}</dd></div>
+            </dl>
+          )}
+          {draft.action === "slot" && <div className="grid gap-2 sm:grid-cols-3">
+            <label className="space-y-1 text-sm">Label mapel atau slot<Input required maxLength={120} value={draft.nama}
+              placeholder="Contoh: PAI, Bahasa Inggris, Bahasa Sunda"
               onChange={(event) => setDraft({ ...draft, nama: event.target.value })} /></label>
-            <label className="space-y-1 text-sm">Mulai sesi (WIB)<Input required type="datetime-local" value={draft.waktu_mulai}
+            <label className="space-y-1 text-sm">Mulai slot (WIB)<Input required type="datetime-local" value={draft.waktu_mulai}
               onChange={(event) => setDraft({ ...draft, waktu_mulai: event.target.value })} /></label>
-            <label className="space-y-1 text-sm">Akhir sesi (WIB)<Input required type="datetime-local" value={draft.waktu_selesai}
+            <label className="space-y-1 text-sm">Akhir slot (WIB)<Input required type="datetime-local" value={draft.waktu_selesai}
               onChange={(event) => setDraft({ ...draft, waktu_selesai: event.target.value })} /></label>
-          </div>
-          <fieldset>
+          </div>}
+          {draft.action === "link" && <>
+          <fieldset disabled={!draft.id || saving}>
             <legend className="mb-1 text-sm font-medium">CBT dalam sesi</legend>
             <div className="max-h-44 space-y-2 overflow-y-auto rounded-lg border p-3">
               {directory.exams.map((exam) => <label key={exam.id} className="flex gap-2 text-sm">
@@ -221,7 +247,7 @@ export function AsasMonitorPage() {
               </label>)}
             </div>
           </fieldset>
-          <fieldset className="space-y-2">
+          <fieldset disabled={!draft.id || saving} className="space-y-2">
             <legend className="text-sm font-medium">Pengawas dan kelas yang ditugaskan</legend>
             {draft.proctors.map((item, index) => (
               <div key={item.user_id} className="space-y-2 rounded-lg border p-3 text-sm">
@@ -261,14 +287,51 @@ export function AsasMonitorPage() {
             </select>
             <p className="text-xs text-muted-foreground">Akun belum aktif bisa dijadwalkan. Menyimpan penugasan tidak mengaktifkan akun.</p>
           </fieldset>
+          </>}
           <div className="flex gap-2">
-            <Button type="submit" disabled={saving || !draft.exam_ids.length || draft.proctors.some((item) => item.kelas === null)}>{saving ? "Menyimpan…" : "Simpan Sesi"}</Button>
+            <Button type="submit" disabled={saving || (draft.action === "link" && (!draft.id || !draft.exam_ids.length || draft.proctors.some((item) => item.kelas === null)))}>
+              {saving ? "Menyimpan…" : draft.action === "slot" ? "Simpan Slot" : "Simpan Sesi"}
+            </Button>
             <Button type="button" variant="outline" disabled={saving} onClick={() => setDraft(null)}>Batal</Button>
           </div>
         </form>
       )}
-      {sessionId && !current && !error && <p role="status" className="text-sm">Memuat monitor…</p>}
-      {current && (
+      {isSchedule && directory?.admin && directory.sessions.length > 0 && (
+        <div className="overflow-x-auto rounded-lg border bg-card">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-muted">
+              <tr>
+                <th scope="col" className="px-3 py-2">Slot</th>
+                <th scope="col" className="px-3 py-2">Jadwal (WIB)</th>
+                <th scope="col" className="px-3 py-2">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {directory.sessions.map((item) => (
+                <tr key={item.id} className="border-t align-top">
+                  <td className="px-3 py-2 font-medium">{item.nama}</td>
+                  <td className="px-3 py-2">
+                    {formatDateTimeWIB(item.waktu_mulai)}<br />
+                    s.d. {formatDateTimeWIB(item.waktu_selesai)}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      <Button size="sm" variant="outline" disabled={saving} onClick={() => setDraft(editSlot(item, "slot"))}>Edit Slot</Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!isSchedule && directory?.admin && !monitorSessions.length && availableSlots.length > 0 && !draft && (
+        <p className="text-sm text-muted-foreground">
+          Klik Tambah Sesi untuk memilih slot dan menetapkan guru pengawas.
+        </p>
+      )}
+      {canLoadMonitor && !current && !error && <p role="status" className="text-sm">Memuat monitor…</p>}
+      {canLoadMonitor && current && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <select aria-label="Mata pelajaran" className={selectClass} value={subjects.includes(mapel) ? mapel : ""}
