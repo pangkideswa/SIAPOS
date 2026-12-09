@@ -4,11 +4,12 @@ import { QueryProvider } from '@/providers/query-provider'
 import { ThemeProvider } from "@/components/theme-provider"
 import { SettingsProvider } from "@/contexts/settings-context"
 import { getCachedSettings } from "@/lib/settings"
+import "@fontsource/noto-sans-sundanese/sundanese-400.css"
 import "./globals.css"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 const jakartaSans = localFont({
   src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   weight: "400 800",
   display: "swap",
 })

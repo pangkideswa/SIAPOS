@@ -4,7 +4,7 @@ import mammoth from "mammoth"
 import crypto from "crypto"
 import { GoogleGenAI, Type } from "@google/genai"
 import { bankSoalService } from "@/services/bank-soal.service"
-import { created, apiError } from "@/lib/api-utils"
+import { AppError, created, apiError } from "@/lib/api-utils"
 import { requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { BUCKETS, getPublicUrl, getSupabaseAdmin } from "@/lib/storage/supabase-server"
@@ -36,8 +36,29 @@ function normalizeDifficulty(val?: string): "MUDAH" | "SEDANG" | "SULIT" {
 }
 
 function htmlToTemplateText(html: string): string {
+  let wordQuestionNumber = 0
+  let standaloneQuestionEnd: number | null = null
+  const keyPrefix = /^(?:Jawaban|Kunci)(?:\s*:|\s+[A-E][.)])/i
   return html
+    .replace(/<ol(?:\s[^>]*)?>([^]*?)<\/ol>(?=\s*<p>)/gi, (list, content: string, offset: number) => {
+      const items = [...content.matchAll(/<li>([^]*?)<\/li>/gi)].map((match) => match[1])
+      if (items.some((item) => /<\/?(?:ul|ol|li)\b/i.test(item))) return list
+      const following = html.slice(offset + list.length, offset + list.length + 90).replace(/<[^>]+>/g, "").trim()
+      const followedByKey = keyPrefix.test(following)
+      const continuesQuestion = standaloneQuestionEnd !== null
+        && !html.slice(standaloneQuestionEnd, offset).replace(/<[^>]+>/g, "").match(/(?:Jawaban|Kunci)\s*:/i)
+      standaloneQuestionEnd = items.length === 1 ? offset + list.length : null
+      if (continuesQuestion && followedByKey && items.length >= 2 && items.length <= 5) {
+        return items.map((item, index) => `<p>${"ABCDE"[index]}. ${item}</p>`).join("")
+      }
+      if (items.length !== 1 && !(followedByKey && items.length >= 3 && items.length <= 6)) return list
+      return items.map((item, index) => index === 0
+        ? `<p>${++wordQuestionNumber}. ${item}</p>`
+        : `<p>${"ABCDE"[index - 1]}. ${item}</p>`).join("")
+    })
     .replace(/<img[^>]+src="([^"]+)"[^>]*>/gi, "\n[IMG:$1]\n")
+    .replace(/<sup>([^<]+)<\/sup>/gi, "^($1)")
+    .replace(/<sub>([^<]+)<\/sub>/gi, "_($1)")
     .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
@@ -52,7 +73,7 @@ function htmlToTemplateText(html: string): string {
 async function extractDocxTextWithImages(buffer: Buffer): Promise<string> {
   const supabase = getSupabaseAdmin()
 
-  const { value: html } = await mammoth.convertToHtml(
+  const { value: html, messages } = await mammoth.convertToHtml(
     { buffer },
     {
       convertImage: mammoth.images.imgElement(async (image) => {
@@ -77,6 +98,9 @@ async function extractDocxTextWithImages(buffer: Buffer): Promise<string> {
     }
   )
 
+  if (messages.some(({ message }) => /officeDocument\/2006\/math.*oMath/i.test(message))) {
+    throw new AppError("Dokumen berisi persamaan Word yang tidak dapat diimpor utuh. Gunakan versi PDF atau ubah rumus menjadi teks/gambar, lalu periksa pratinjau soal.", 422)
+  }
   return htmlToTemplateText(html)
 }
 
@@ -90,22 +114,38 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     .map((l) => l.trim())
     .filter((l) => l.length > 0)
 
-  const blocks: string[][] = []
+  const blocks: { number: number; lines: string[] }[] = []
+  const passages: { first: number; last: number; lines: string[] }[] = []
+  let collectingPassage: string[] | null = null
+  let number = 0
   let current: string[] = []
 
   for (const line of lines) {
-    if (/^\d+[\.\)]\s+\S/.test(line)) {
-      if (current.length > 0) blocks.push(current)
-      current = [line.replace(/^\d+[\.\)]\s+/, "").trim()]
+    const passage = line.match(/\buntuk menjawab\s+(?:soal|pertanyaan)\s+(?:nomor\s+)?(\d+)(?:\s*(?:[-–—]|sampai|dan)\s*(\d+))?/i)
+    if (passage) {
+      if (current.length > 0) blocks.push({ number, lines: current })
+      current = []
+      collectingPassage = [line]
+      passages.push({ first: Number(passage[1]), last: Number(passage[2] ?? passage[1]), lines: collectingPassage })
+      continue
+    }
+    const question = line.match(/^(\d+)[.)]\s+(\S.*)$/)
+    if (question) {
+      if (current.length > 0) blocks.push({ number, lines: current })
+      number = Number(question[1])
+      current = [question[2]]
+      collectingPassage = null
+    } else if (collectingPassage) {
+      collectingPassage.push(line)
     } else if (current.length > 0) {
       current.push(line)
     }
   }
-  if (current.length > 0) blocks.push(current)
+  if (current.length > 0) blocks.push({ number, lines: current })
 
   const results: ParsedQuestion[] = []
 
-  for (const block of blocks) {
+  for (const { number, lines: block } of blocks) {
     const questionLines: string[] = []
     const options: { label: string; teks: string }[] = []
     let tipeExplicit: ParsedQuestion["tipe_soal"] | null = null
@@ -147,7 +187,7 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
         continue
       }
 
-      const keyMatch = line.match(/^(?:Kunci|Jawaban)\s*:\s*(.+)$/i)
+      const keyMatch = line.match(/^(?:Kunci|Jawaban)(?:\s*:\s*|\s+(?=[A-E][.)]))(.+)$/i)
       if (keyMatch) {
         inMeta = true
         kunci = keyMatch[1].trim()
@@ -171,7 +211,10 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
       if (!inMeta) questionLines.push(line)
     }
 
-    const pertanyaan = questionLines.join(" ").trim()
+    const context = passages.filter(({ first, last }) => number >= first && number <= last)
+      .map(({ lines }) => lines.join("\n"))
+    if (!questionLines.length) continue
+    const pertanyaan = [...context, questionLines.join("\n")].join("\n\n").trim()
     if (!pertanyaan) continue
 
     const lampiran = gambarUrl ? { url: gambarUrl } : null
@@ -180,14 +223,13 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
       || (tipeExplicit === null && options.length < 2 && Boolean(kunci))
 
     if (!isWritten && options.length >= 2) {
-      const keyLetter = kunci.trim().toUpperCase().charAt(0)
-      let hasCorrect = false
-      const mapped = options.map((opt) => {
-        const isCorrect = opt.label === keyLetter
-        if (isCorrect) hasCorrect = true
-        return { teks: opt.teks, is_correct: isCorrect }
-      })
-      if (!hasCorrect) mapped[0].is_correct = true
+      const answer = kunci.match(/^([A-E])(?:[.)\s]+(.*))?$/i)
+      const keyLetter = answer?.[1].toUpperCase()
+      const answerText = (answer?.[2] ?? kunci).split(/\s*\(?Pembahasan\s*:/i)[0].trim()
+      const byText = answerText ? options.findIndex((opt) => opt.teks === answerText) : -1
+      const correctIndex = byText >= 0 ? byText : options.findIndex((opt) => opt.label === keyLetter)
+      if (correctIndex < 0) return []
+      const mapped = options.map((opt, index) => ({ teks: opt.teks, is_correct: index === correctIndex }))
 
       results.push({
         pertanyaan,
@@ -225,6 +267,7 @@ async function extractWithAI(
 Aturan:
 - tipe_soal: "PILIHAN_GANDA" jika ada opsi pilihan, "ISIAN_SINGKAT" untuk jawaban pendek berkunci, atau "ESAI" untuk uraian.
 - kesulitan: salah satu dari "MUDAH", "SEDANG", "SULIT".
+- Salin teks bacaan, tabel, kutipan, rumus, dan petunjuk yang diperlukan ke field pertanyaan setiap soal yang merujuknya, termasuk ketika satu bacaan dipakai oleh beberapa nomor. Pisahkan bacaan dan pertanyaan dengan baris kosong. Jangan ringkas atau mengarang bagian yang tidak terbaca.
 - Untuk PILIHAN_GANDA: isi pilihan_ganda (array { teks, is_correct }), tepat 1 is_correct = true. Jika kunci tidak tertulis, tentukan jawaban paling tepat.
 - Untuk ESAI: isi jawaban_benar_esai dengan kunci jawaban singkat.
 - Jika ada marker [IMG:https://...] di dekat soal, isi gambar_url dengan URL tersebut.

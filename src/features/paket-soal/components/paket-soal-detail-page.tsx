@@ -263,7 +263,7 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                             className="max-h-36 rounded border bg-muted/20 object-contain mb-2"
                           />
                         )}
-                        <p className="text-sm font-medium line-clamp-2 text-foreground">
+                        <p className="whitespace-pre-wrap break-words text-sm font-medium text-foreground">
                           {soal?.pertanyaan || "Pertanyaan"}
                         </p>
                         <div className="flex flex-wrap gap-2 mt-2">
