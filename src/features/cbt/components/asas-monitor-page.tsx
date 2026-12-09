@@ -86,9 +86,15 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
   const [saving, setSaving] = useState(false)
   const [unlocking, setUnlocking] = useState<number | null>(null)
   const [resetTarget, setResetTarget] = useState<{
-    sessionId: number; participantId: number; startedAt: string; nama: string; kelas: string; ujian: string
+    sessionId: number; participantId: number; startedAt: string; nama: string; kelas: string; ujian: string; status: string
   } | null>(null)
   const [resetting, setResetting] = useState(false)
+  const [mapelReset, setMapelReset] = useState<{
+    sessionId: number; mapel: string
+    includeFinished: boolean
+    attempts: { participant_id: number; started_at: string; nama: string; kelas: string; status: string }[]
+  } | null>(null)
+  const selectedMapelAttempts = mapelReset?.attempts.filter((attempt) => mapelReset.includeFinished || attempt.status !== "SELESAI") ?? []
   const [releasingToken, setReleasingToken] = useState(false)
   const [extending, setExtending] = useState(false)
   const [extension, setExtension] = useState<{ examId: number; minutes: number } | null>(null)
@@ -199,18 +205,22 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
   }
 
   async function resetExam() {
-    if (!resetTarget || resetting) return
+    if ((!resetTarget && !selectedMapelAttempts.length) || resetting) return
     setResetting(true)
     try {
-      await request("/api/asas-monitor", {
+      const result = await request<{ count: number }>("/api/asas-monitor", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(mapelReset ? {
+          action: "reset_mapel", session_id: mapelReset.sessionId, mapel: mapelReset.mapel,
+          attempts: selectedMapelAttempts.map(({ participant_id, started_at, status }) => ({ participant_id, started_at, expected_status: status })),
+        } : resetTarget && {
           action: "reset", session_id: resetTarget.sessionId,
-          participant_id: resetTarget.participantId, started_at: resetTarget.startedAt,
+          participant_id: resetTarget.participantId, started_at: resetTarget.startedAt, expected_status: resetTarget.status,
         }),
       })
-      toast.success("Ujian direset. Minta siswa memuat ulang halaman CBT.")
+      toast.success(`${result.count} percobaan direset. Minta siswa memuat ulang halaman CBT.`)
       setResetTarget(null)
+      setMapelReset(null)
       setRevision((value) => value + 1)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal mereset ujian.")
@@ -221,6 +231,11 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
 
   const current = detail?.id === sessionId ? detail?.data : undefined
   const exams = current?.monitor ?? []
+  const resettableMapelAttempts = mapel ? exams.flatMap((exam) => exam.active && exam.mapel === mapel
+    ? exam.rows.flatMap((row) => row.participantId !== null && row.resetStartedAt
+      ? [{ participant_id: row.participantId, started_at: row.resetStartedAt, nama: row.nama, kelas: row.kelas, status: row.status }]
+      : [])
+    : []) : []
   const extendableExams = exams.filter((exam) => exam.extendDeadline)
   const extensionExam = extendableExams.find((exam) => exam.id === extension?.examId)
 
@@ -460,6 +475,14 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                 Tambah Waktu
               </Button>
             )}
+            {sessionId !== null && resettableMapelAttempts.length > 0 && (
+              <Button size="sm" variant="outline" className="text-destructive hover:text-destructive"
+                disabled={resetting || unlocking !== null} onClick={() => setMapelReset({
+                  sessionId, mapel, attempts: resettableMapelAttempts, includeFinished: false,
+                })}>
+                Reset Ujian per Mapel
+              </Button>
+            )}
             <Dialog>
               <DialogTrigger render={<Button size="sm" className="bg-amber-300 font-semibold text-slate-950 hover:bg-amber-400" />}>
                 <BookOpen className="size-4" aria-hidden="true" /> Panduan Pengawas
@@ -538,7 +561,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                             {row.resetStartedAt && sessionId !== null && (
                               <DropdownMenuItem variant="destructive" onClick={() => setResetTarget({
                                 sessionId, participantId: row.participantId!, startedAt: row.resetStartedAt!,
-                                nama: row.nama, kelas: row.kelas, ujian: row.exam.judul,
+                                nama: row.nama, kelas: row.kelas, ujian: row.exam.judul, status: row.status,
                               })}>Reset Ulang Ujian</DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -586,18 +609,34 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           </form>}
         </DialogContent>
       </Dialog>
-      <Dialog open={resetTarget !== null} onOpenChange={(open) => { if (!open && !resetting) setResetTarget(null) }}>
+      <Dialog open={resetTarget !== null || mapelReset !== null} onOpenChange={(open) => {
+        if (!open && !resetting) { setResetTarget(null); setMapelReset(null) }
+      }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reset ulang ujian?</DialogTitle>
+            <DialogTitle>{mapelReset ? `Reset ujian ${mapelReset.mapel}?` : "Reset ulang ujian?"}</DialogTitle>
             <DialogDescription>
-              Semua jawaban dan progres {resetTarget?.nama} ({resetTarget?.kelas}) di {resetTarget?.ujian} akan dihapus.
+              {mapelReset
+                ? `Jawaban, progres, dan nilai yang sudah tercatat pada ${selectedMapelAttempts.length} percobaan terpilih akan dihapus.`
+                : `Jawaban, progres, dan nilai yang sudah tercatat untuk ${resetTarget?.nama} (${resetTarget?.kelas}) di ${resetTarget?.ujian} akan dihapus.`}{" "}
               Minta siswa memuat ulang halaman CBT dan mulai lagi dengan sisa waktu ujian.
             </DialogDescription>
           </DialogHeader>
+          {mapelReset?.attempts.some((attempt) => attempt.status === "SELESAI") && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={mapelReset.includeFinished} disabled={resetting}
+                onChange={(event) => setMapelReset({ ...mapelReset, includeFinished: event.target.checked })} />
+              Sertakan peserta berstatus Selesai
+            </label>
+          )}
+          {selectedMapelAttempts.length > 0 && <ul className="max-h-40 list-disc space-y-1 overflow-y-auto pl-5 text-sm">
+            {selectedMapelAttempts.map((attempt) => <li key={attempt.participant_id}>
+              {attempt.nama} · {attempt.kelas} · {statusLabels[attempt.status as keyof typeof statusLabels]}
+            </li>)}
+          </ul>}
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={resetting} onClick={() => setResetTarget(null)}>Batal</Button>
-            <Button type="button" variant="destructive" disabled={resetting} onClick={() => void resetExam()}>
+            <Button type="button" variant="outline" disabled={resetting} onClick={() => { setResetTarget(null); setMapelReset(null) }}>Batal</Button>
+            <Button type="button" variant="destructive" disabled={resetting || (!!mapelReset && !selectedMapelAttempts.length)} onClick={() => void resetExam()}>
               {resetting ? "Mereset…" : "Reset Ulang Ujian"}
             </Button>
           </DialogFooter>

@@ -30,7 +30,15 @@ const sessionSchema = z.discriminatedUnion("action", [
   }),
 ])
 const unlockSchema = z.object({ session_id: idSchema, participant_id: idSchema })
-const resetSchema = unlockSchema.extend({ started_at: z.string().datetime() })
+const resetSchema = unlockSchema.extend({
+  started_at: z.string().datetime(),
+  expected_status: z.enum(["MENGERJAKAN", "CURANG", "SELESAI"]).optional(),
+})
+const resetMapelSchema = z.object({
+  session_id: idSchema,
+  mapel: z.string().min(1).max(200).refine((value) => value.trim().length > 0),
+  attempts: z.array(resetSchema.omit({ session_id: true })).min(1).max(500),
+})
 const extendSchema = z.object({
   action: z.literal("extend_time"), session_id: idSchema, exam_id: idSchema,
   minutes: z.number().int().min(1).max(120), deadline: z.string().datetime(),
@@ -143,7 +151,7 @@ export async function GET(request: NextRequest) {
           participantId: record?.id ?? null,
           status: record?.status ?? "BELUM_MULAI",
           resetStartedAt: canMonitorAsasClass(admin, assignment?.kelas ?? null, kelas)
-            && (record?.status === "MENGERJAKAN" || record?.status === "CURANG")
+            && (record?.status === "MENGERJAKAN" || record?.status === "CURANG" || record?.status === "SELESAI")
             ? record.waktu_mulai : null,
           violations: record?.violation_count ?? 0, answered: record?._count.answers ?? 0,
         }]
@@ -312,8 +320,16 @@ export async function POST(request: NextRequest) {
       })
       return ok(token, "Token sesi ASAS aktif.")
     }
-    if (body?.action === "reset") {
-      const input = parseWithSchema(resetSchema, body)
+    if (body?.action === "reset" || body?.action === "reset_mapel") {
+      const input = body.action === "reset_mapel"
+        ? parseWithSchema(resetMapelSchema, body)
+        : (() => {
+          const { session_id, ...attempt } = parseWithSchema(resetSchema, body)
+          return { session_id, mapel: null, attempts: [attempt] }
+        })()
+      const attemptsById = new Map(input.attempts.map((attempt) => [attempt.participant_id, attempt]))
+      const ids = [...attemptsById.keys()]
+      if (ids.length !== input.attempts.length) throw new AppError("Daftar percobaan memuat peserta ganda.", 400)
       const admin = isAdmin(user)
       await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${input.session_id} FOR UPDATE`
@@ -327,39 +343,50 @@ export async function POST(request: NextRequest) {
         if (!session || (!admin && !session.proctors.length)) {
           throw new AppError("Anda tidak ditugaskan sebagai pengawas sesi ini.", 403)
         }
-        await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id = ${input.participant_id} FOR UPDATE`
-        const participant = await tx.examParticipant.findFirst({
+        await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`
+        const participants = await tx.examParticipant.findMany({
           where: {
-            id: input.participant_id,
-            exam: { tipe: "CBT", asasSessions: { some: { session_id: input.session_id } } },
+            id: { in: ids },
+            exam: {
+              tipe: "CBT", asasSessions: { some: { session_id: input.session_id } },
+              ...(input.mapel ? { paket_soal: { mata_pelajaran: input.mapel } } : {}),
+            },
           },
           include: { exam: { include: { teaching_class: true } }, student: { include: { classroom: true } } },
         })
-        if (!participant) throw new AppError("Peserta tidak ditemukan di sesi ini.", 404)
-        const kelas = participant.student.classroom?.name?.trim() || participant.student.kelas?.trim() || ""
-        if (!canMonitorAsasClass(admin, session.proctors[0]?.kelas ?? null, kelas)
-          || !doesExamMatchStudentClass(participant.exam.kelas, participant.exam.teaching_class?.kelas, participant.student.kelas || kelas)) {
-          throw new AppError("Peserta tidak ditemukan di kelas yang Anda awasi.", 404)
-        }
-        if (participant.waktu_mulai?.getTime() !== Date.parse(input.started_at)
-          || (participant.status !== "MENGERJAKAN" && participant.status !== "CURANG")) {
-          throw new AppError("Status percobaan sudah berubah. Muat ulang monitor.", 409)
-        }
+        if (participants.length !== ids.length) throw new AppError("Daftar peserta tidak cocok dengan sesi atau mapel.", 404)
         const now = new Date()
-        if (now < session.waktu_mulai || now >= session.waktu_selesai || participant.exam.status !== "PUBLISH"
-          || now.getTime() >= examDeadline(participant.exam, participant.waktu_mulai)) {
-          throw new AppError("Ujian sudah di luar waktu pengerjaan.", 409)
+        if (now < session.waktu_mulai || now >= session.waktu_selesai) {
+          throw new AppError("Sesi ASAS sudah di luar waktu pelaksanaan.", 409)
         }
-        await tx.examAnswer.deleteMany({ where: { participant_id: participant.id } })
-        await tx.examParticipant.update({
-          where: { id: participant.id },
+        for (const participant of participants) {
+          const kelas = participant.student.classroom?.name?.trim() || participant.student.kelas?.trim() || ""
+          if (!canMonitorAsasClass(admin, session.proctors[0]?.kelas ?? null, kelas)
+            || !doesExamMatchStudentClass(participant.exam.kelas, participant.exam.teaching_class?.kelas, participant.student.kelas || kelas)) {
+            throw new AppError("Peserta tidak ditemukan di kelas yang Anda awasi.", 404)
+          }
+          const attempt = attemptsById.get(participant.id)!
+          const eligibleStatus = attempt.expected_status
+            ? participant.status === attempt.expected_status
+            : participant.status === "MENGERJAKAN" || participant.status === "CURANG"
+          if (!participant.waktu_mulai || participant.waktu_mulai.getTime() !== Date.parse(attempt.started_at) || !eligibleStatus) {
+            throw new AppError("Status percobaan sudah berubah. Muat ulang monitor.", 409)
+          }
+          if (participant.exam.status !== "PUBLISH"
+            || now.getTime() >= examDeadline(participant.exam, participant.waktu_mulai)) {
+            throw new AppError("Ujian sudah di luar waktu pengerjaan.", 409)
+          }
+        }
+        await tx.examAnswer.deleteMany({ where: { participant_id: { in: ids } } })
+        await tx.examParticipant.updateMany({
+          where: { id: { in: ids } },
           data: {
             status: "BELUM_MULAI", waktu_mulai: null, waktu_selesai: null, nilai_akhir: null,
             violation_count: 0, catatan_guru: `Ujian di-reset oleh pengawas #${user.id}.`,
           },
         })
       })
-      return ok(null, "Sesi peserta direset. Peserta bisa mulai ulang dengan sisa waktu ujian.")
+      return ok({ count: ids.length }, "Sesi peserta direset. Peserta bisa mulai ulang dengan sisa waktu ujian.")
     }
     const input = parseWithSchema(unlockSchema, body)
     const { admin, ownExamIds } = await monitorAccess(user)
