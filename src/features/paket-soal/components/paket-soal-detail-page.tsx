@@ -1,5 +1,6 @@
 "use client"
 
+import { QuestionImageLayout } from "@/components/question-image-layout"
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
@@ -256,16 +257,21 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                         {index + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
-                          <img
-                            src={(soal.lampiran as any).url}
-                            alt="Gambar Soal"
-                            className="max-h-36 rounded border bg-muted/20 object-contain mb-2"
-                          />
-                        )}
-                        <p className="whitespace-pre-wrap break-words text-sm font-medium text-foreground">
-                          {soal?.pertanyaan || "Pertanyaan"}
-                        </p>
+                        <QuestionImageLayout
+                          text={soal?.pertanyaan || "Pertanyaan"}
+                          attachment={soal?.lampiran}
+                          renderText={(text) => (
+                            <p className="whitespace-pre-wrap break-words text-sm font-medium text-foreground">{text}</p>
+                          )}
+                        >
+                          {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+                            <img
+                              src={(soal.lampiran as any).url}
+                              alt="Gambar Soal"
+                              className="max-h-36 rounded border bg-muted/20 object-contain mt-2"
+                            />
+                          )}
+                        </QuestionImageLayout>
                         <div className="flex flex-wrap gap-2 mt-2">
                           <Badge
                             className={

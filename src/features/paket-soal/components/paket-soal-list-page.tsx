@@ -23,6 +23,7 @@ import { PaketSoalFormDialog } from "./paket-soal-form-dialog"
 import { PaketSoalDeleteDialog } from "./paket-soal-delete-dialog"
 import { ImportAIDialog } from "@/features/bank-soal/components/import-ai-dialog"
 import { AIPackageGeneratorDialog } from "./ai-package-generator-dialog"
+import { useBulkDraft } from "@/features/cbt/hooks/use-bulk-draft"
 import {
   STATUS_PAKET_SOAL_COLORS,
   STATUS_PAKET_SOAL_OPTIONS,
@@ -93,11 +94,15 @@ export function PaketSoalListPage() {
   })
 
   const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage)
+  const { selectionColumn, selectionActions } = useBulkDraft(
+    "package", filteredData, paginatedData, (item) => item.id, (item) => item.status !== "Draft", fetchPaketSoal,
+  )
 
   const mapelOptions = Array.from(new Set(data.map(d => d.mata_pelajaran))).filter(Boolean)
   const guruOptions = Array.from(new Set(data.map(d => d.guru_nama))).filter(Boolean)
 
   const columns: Column<Record<string, unknown>>[] = [
+    { ...selectionColumn, render: (item) => selectionColumn.render(item as unknown as PaketSoal) },
     {
       key: "nama_paket",
       header: "Nama Paket",
@@ -362,6 +367,7 @@ export function PaketSoalListPage() {
         </Select>
       </div>
 
+      {selectionActions}
       <DataTable
         page={page}
         perPage={perPage}

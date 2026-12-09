@@ -35,7 +35,7 @@ export function QuizFormDialog({
 
   const [classes, setClasses] = useState<Array<{ id: number, name: string }>>([])
   const [teachingClasses, setTeachingClasses] = useState<Array<{ id: number, mata_pelajaran: string, kelas: string, guru_nama: string }>>([])
-  const [packages, setPackages] = useState<Array<{ id: number, judul: string, mata_pelajaran: string, tingkat?: string | null }>>([])
+  const [packages, setPackages] = useState<Array<{ id: number, judul: string, mata_pelajaran: string, tingkat?: string | null, durasi_menit: number }>>([])
 
   useEffect(() => {
     async function fetchMasterData() {
@@ -61,19 +61,14 @@ export function QuizFormDialog({
            setTeachingClasses(items)
         }
         if (dataPackages.data) {
-           const items = (dataPackages.data.data ? dataPackages.data.data : dataPackages.data).map((p: { id: number; judul: string; mata_pelajaran: string }) => ({
-             id: p.id,
-             judul: p.judul,
-             mata_pelajaran: p.mata_pelajaran
-           }))
-           setPackages(items)
+           setPackages(dataPackages.data.data ?? dataPackages.data)
         }
       } catch (error) {
         console.error("Gagal memuat data master", error)
       }
     }
-    fetchMasterData()
-  }, [])
+    if (open) fetchMasterData()
+  }, [open])
 
   useEffect(() => {
     if (editingItem) {
@@ -159,7 +154,17 @@ export function QuizFormDialog({
 
           <div className="space-y-2">
             <Label>Paket Soal *</Label>
-            <Select value={form.paket_soal_id ? String(form.paket_soal_id) : ""} onValueChange={(v) => v && handleChange("paket_soal_id", Number(v))}>
+            <Select
+              value={form.paket_soal_id ? String(form.paket_soal_id) : ""}
+              onValueChange={(value) => {
+                const selectedPackage = packages.find((item) => String(item.id) === value)
+                if (!selectedPackage) return
+                handleChange("paket_soal_id", selectedPackage.id)
+                if (selectedPackage.durasi_menit > 0) {
+                  handleChange("durasi", selectedPackage.durasi_menit)
+                }
+              }}
+            >
               <SelectTrigger><SelectValue placeholder="Pilih Paket Soal" /></SelectTrigger>
               <SelectContent>
                 {packages.map((p) => (

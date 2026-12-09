@@ -1,5 +1,6 @@
 "use client"
 
+import { QuestionImageLayout } from "@/components/question-image-layout"
 import { useState, useRef } from "react"
 import {
   ResponsiveDialog,
@@ -216,16 +217,21 @@ export function PaketSoalPrintDialog({
                           {idx + 1}.
                         </span>
                         <div className="flex-1 space-y-2">
-                          {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
-                            <img
-                              src={(soal.lampiran as any).url}
-                              alt={`Gambar soal ${idx + 1}`}
-                              className="max-h-56 rounded border object-contain"
-                            />
-                          )}
-                          <div className="text-sm font-medium whitespace-pre-wrap leading-relaxed">
-                            {soal?.pertanyaan}
-                          </div>
+                          <QuestionImageLayout
+                            text={soal?.pertanyaan ?? ""}
+                            attachment={soal?.lampiran}
+                            renderText={(text) => (
+                              <div className="text-sm font-medium whitespace-pre-wrap leading-relaxed">{text}</div>
+                            )}
+                          >
+                            {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+                              <img
+                                src={(soal.lampiran as any).url}
+                                alt={`Gambar soal ${idx + 1}`}
+                                className="max-h-56 rounded border object-contain"
+                              />
+                            )}
+                          </QuestionImageLayout>
                         </div>
                       </div>
                       {includeKey && (

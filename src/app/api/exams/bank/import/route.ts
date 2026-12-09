@@ -14,7 +14,7 @@ type ParsedQuestion = {
   tipe_soal: "PILIHAN_GANDA" | "ISIAN_SINGKAT" | "ESAI"
   kesulitan: "MUDAH" | "SEDANG" | "SULIT"
   pembahasan?: string
-  lampiran?: { url: string } | null
+  lampiran?: { url: string; afterLines?: number } | null
   pilihan_ganda?: { teks: string; is_correct: boolean }[]
   jawaban_benar_esai?: string
 }
@@ -129,15 +129,15 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
       passages.push({ first: Number(passage[1]), last: Number(passage[2] ?? passage[1]), lines: collectingPassage })
       continue
     }
-    const question = line.match(/^(\d+)[.)]\s+(\S.*)$/)
+    const question = line.match(/^(\d+)[.)](?:\s+(\S.*))?$/)
     if (question) {
       if (current.length > 0) blocks.push({ number, lines: current })
       number = Number(question[1])
-      current = [question[2]]
+      current = question[2] ? [question[2]] : []
       collectingPassage = null
     } else if (collectingPassage) {
       collectingPassage.push(line)
-    } else if (current.length > 0) {
+    } else if (number > 0) {
       current.push(line)
     }
   }
@@ -153,12 +153,16 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     let kunci = ""
     let pembahasan = ""
     let gambarUrl = ""
+    let imageAfterLines: number | undefined
     let inMeta = false
 
     for (const line of block) {
       const imgMarker = line.match(/^\[IMG:(https?:\/\/[^\]]+)\]$/)
       if (imgMarker) {
-        if (!gambarUrl) gambarUrl = imgMarker[1].trim()
+        if (!gambarUrl) {
+          gambarUrl = imgMarker[1].trim()
+          if (!inMeta) imageAfterLines = questionLines.length
+        }
         continue
       }
 
@@ -217,7 +221,10 @@ function parseTemplateText(rawText: string): ParsedQuestion[] {
     const pertanyaan = [...context, questionLines.join("\n")].join("\n\n").trim()
     if (!pertanyaan) continue
 
-    const lampiran = gambarUrl ? { url: gambarUrl } : null
+    const lampiran = gambarUrl ? {
+      url: gambarUrl,
+      ...(imageAfterLines === undefined ? {} : { afterLines: imageAfterLines + (context.length ? context.join("\n\n").split("\n").length + 1 : 0) }),
+    } : null
     const writtenType = tipeExplicit === "ISIAN_SINGKAT" ? "ISIAN_SINGKAT" : "ESAI"
     const isWritten = tipeExplicit === "ESAI" || tipeExplicit === "ISIAN_SINGKAT"
       || (tipeExplicit === null && options.length < 2 && Boolean(kunci))

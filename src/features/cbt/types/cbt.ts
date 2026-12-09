@@ -5,6 +5,7 @@ export interface CBTExam {
   nama_ujian: string
   deskripsi: string
   paket_soal_id: number
+  susulan_dari_id?: number | null
   teaching_class_id: number | null
   kelas: string
   durasi: number

@@ -572,6 +572,7 @@ export const ExamScalarFieldEnum = {
   tampilkan_nilai: 'tampilkan_nilai',
   token: 'token',
   token_expires_at: 'token_expires_at',
+  susulan_dari_id: 'susulan_dari_id',
   status: 'status',
   created_at: 'created_at',
   updated_at: 'updated_at'

@@ -16,6 +16,8 @@ import { toast } from "sonner"
 import { formatDateTimeWIB } from "@/lib/date-utils"
 import { CBTFormDialog } from "./cbt-form-dialog"
 import { CBTDeleteDialog } from "./cbt-delete-dialog"
+import { CBTSusulanDialog } from "./cbt-susulan-dialog"
+import { useBulkDraft } from "../hooks/use-bulk-draft"
 import {
   STATUS_CBT_COLORS,
   STATUS_CBT_OPTIONS,
@@ -24,6 +26,7 @@ import type { CBTExam, CBTExamFormData } from "../types/cbt"
 
 interface ExamApiResponseItem {
   id: number
+  susulan_dari_id?: number | null
   judul: string
   deskripsi?: string
   tipe?: string
@@ -67,6 +70,7 @@ export function CBTListPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<CBTExam | null>(null)
   const [deletingItem, setDeletingItem] = useState<CBTExam | null>(null)
+  const [susulanSource, setSusulanSource] = useState<CBTExam | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [data, setData] = useState<CBTExam[]>([])
 
@@ -82,6 +86,7 @@ export function CBTListPage() {
         const sourceData = Array.isArray(json.data) ? json.data : (json.data?.data || [])
         const mapped: CBTExam[] = (sourceData as ExamApiResponseItem[]).map((d) => ({
           id: d.id,
+          susulan_dari_id: d.susulan_dari_id,
           nama_ujian: d.judul,
           deskripsi: d.deskripsi || "",
           paket_soal_id: d.paket_soal_id || 0,
@@ -185,11 +190,15 @@ export function CBTListPage() {
   })
 
   const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage)
+  const { selectionColumn, selectionActions } = useBulkDraft(
+    "cbt", filteredData, paginatedData, (item) => item.id, (item) => item.status !== "Draft", fetchCbts,
+  )
 
   const mapelOptions = Array.from(new Set(data.map((d) => d.mata_pelajaran))).filter((m): m is string => Boolean(m))
   const kelasOptions = Array.from(new Set(data.map((d) => d.kelas))).filter((k): k is string => Boolean(k))
 
   const columns: Column<CBTExam>[] = [
+    selectionColumn,
     {
       key: "nama_ujian",
       header: "Nama Ujian",
@@ -324,6 +333,11 @@ export function CBTListPage() {
             <Eye className="h-3.5 w-3.5" />
             <span>Monitor</span>
           </Button>
+          {!item.susulan_dari_id && (
+            <Button variant="outline" size="sm" className="h-8" onClick={() => setSusulanSource(item)}>
+              Buat Susulan
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -462,6 +476,7 @@ export function CBTListPage() {
         </Select>
       </div>
 
+      {selectionActions}
       <DataTable<CBTExam>
         page={page}
         perPage={perPage}
@@ -473,6 +488,14 @@ export function CBTListPage() {
         onRowClick={(row) => router.push(`/guru/cbt/${row.id}`)}
       />
 
+      {susulanSource && (
+        <CBTSusulanDialog exam={susulanSource} onClose={() => setSusulanSource(null)} onCreated={() => {
+          setSusulanSource(null)
+          setStatusFilter("Draft")
+          setPage(1)
+          void fetchCbts()
+        }} />
+      )}
       <CBTFormDialog
         open={FormDialogOpen}
         onOpenChange={setFormDialogOpen}

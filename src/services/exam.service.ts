@@ -168,6 +168,10 @@ export const examService = {
               { status: "SELESAI" as const },
             ],
           },
+          { OR: [
+            { susulan_dari_id: null },
+            ...(studentId ? [{ participants: { some: { student_id: studentId } } }] : []),
+          ] },
           ...(tipe ? [{ tipe }] : []),
         ],
       },

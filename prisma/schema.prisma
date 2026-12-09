@@ -728,6 +728,9 @@ model Exam {
   tampilkan_nilai   Boolean        @default(false)
   token             String?
   token_expires_at  DateTime?
+  susulan_dari_id   Int?
+  susulan_dari      Exam?          @relation("CbtSusulan", fields: [susulan_dari_id], references: [id], onDelete: Restrict)
+  ujian_susulan     Exam[]         @relation("CbtSusulan")
   status            ExamStatus     @default(DRAFT)
   created_at        DateTime       @default(now())
   updated_at        DateTime       @updatedAt
@@ -737,6 +740,7 @@ model Exam {
 
   @@index([paket_soal_id])
   @@index([teaching_class_id])
+  @@index([susulan_dari_id])
   @@map("exams")
 }
 

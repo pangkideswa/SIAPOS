@@ -42,6 +42,37 @@ function shuffleWithSeed<T>(array: T[], seed: number): T[] {
   return copy
 }
 
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const student = await getExamStudentProfile(await requireApiUser("siswa"))
+    if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
+    const examId = Number((await params).id)
+    if (!Number.isSafeInteger(examId) || examId <= 0) {
+      return apiError(new Error("ID ujian tidak valid"), 400)
+    }
+    const participant = await prisma.examParticipant.findUnique({
+      where: { exam_id_student_id: { exam_id: examId, student_id: student.id } },
+      select: {
+        status: true, waktu_mulai: true,
+        exam: { select: { tipe: true, status: true, durasi_menit: true, waktu_mulai: true, waktu_selesai: true } },
+      },
+    })
+    if (participant?.status !== "MENGERJAKAN" || !participant.waktu_mulai || participant.exam.tipe !== "CBT") {
+      return ok({ remaining_ms: null })
+    }
+    return ok({
+      remaining_ms: participant.exam.status === "PUBLISH"
+        ? Math.max(0, examDeadline(participant.exam, participant.waktu_mulai) - Date.now())
+        : 0,
+    })
+  } catch (error) {
+    return apiError(error)
+  }
+}
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -74,6 +105,9 @@ export async function POST(
       take: 2,
     }) : []
     let participant = await examService.getParticipant(examId, student.id)
+    if (exam.susulan_dari_id !== null && !participant) {
+      return apiError(new Error("Anda tidak terdaftar sebagai peserta CBT susulan ini."), 403)
+    }
     if (!participant || participant.status === "BELUM_MULAI") {
       if (exam.status !== "PUBLISH"
         || (exam.waktu_mulai && now < exam.waktu_mulai.getTime())

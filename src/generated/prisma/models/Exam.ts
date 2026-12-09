@@ -33,6 +33,7 @@ export type ExamAvgAggregateOutputType = {
   durasi_menit: number | null
   kkm: number | null
   percobaan_maksimal: number | null
+  susulan_dari_id: number | null
 }
 
 export type ExamSumAggregateOutputType = {
@@ -42,6 +43,7 @@ export type ExamSumAggregateOutputType = {
   durasi_menit: number | null
   kkm: number | null
   percobaan_maksimal: number | null
+  susulan_dari_id: number | null
 }
 
 export type ExamMinAggregateOutputType = {
@@ -62,6 +64,7 @@ export type ExamMinAggregateOutputType = {
   tampilkan_nilai: boolean | null
   token: string | null
   token_expires_at: Date | null
+  susulan_dari_id: number | null
   status: $Enums.ExamStatus | null
   created_at: Date | null
   updated_at: Date | null
@@ -85,6 +88,7 @@ export type ExamMaxAggregateOutputType = {
   tampilkan_nilai: boolean | null
   token: string | null
   token_expires_at: Date | null
+  susulan_dari_id: number | null
   status: $Enums.ExamStatus | null
   created_at: Date | null
   updated_at: Date | null
@@ -108,6 +112,7 @@ export type ExamCountAggregateOutputType = {
   tampilkan_nilai: number
   token: number
   token_expires_at: number
+  susulan_dari_id: number
   status: number
   created_at: number
   updated_at: number
@@ -122,6 +127,7 @@ export type ExamAvgAggregateInputType = {
   durasi_menit?: true
   kkm?: true
   percobaan_maksimal?: true
+  susulan_dari_id?: true
 }
 
 export type ExamSumAggregateInputType = {
@@ -131,6 +137,7 @@ export type ExamSumAggregateInputType = {
   durasi_menit?: true
   kkm?: true
   percobaan_maksimal?: true
+  susulan_dari_id?: true
 }
 
 export type ExamMinAggregateInputType = {
@@ -151,6 +158,7 @@ export type ExamMinAggregateInputType = {
   tampilkan_nilai?: true
   token?: true
   token_expires_at?: true
+  susulan_dari_id?: true
   status?: true
   created_at?: true
   updated_at?: true
@@ -174,6 +182,7 @@ export type ExamMaxAggregateInputType = {
   tampilkan_nilai?: true
   token?: true
   token_expires_at?: true
+  susulan_dari_id?: true
   status?: true
   created_at?: true
   updated_at?: true
@@ -197,6 +206,7 @@ export type ExamCountAggregateInputType = {
   tampilkan_nilai?: true
   token?: true
   token_expires_at?: true
+  susulan_dari_id?: true
   status?: true
   created_at?: true
   updated_at?: true
@@ -307,6 +317,7 @@ export type ExamGroupByOutputType = {
   tampilkan_nilai: boolean
   token: string | null
   token_expires_at: Date | null
+  susulan_dari_id: number | null
   status: $Enums.ExamStatus
   created_at: Date
   updated_at: Date
@@ -353,11 +364,14 @@ export type ExamWhereInput = {
   tampilkan_nilai?: Prisma.BoolFilter<"Exam"> | boolean
   token?: Prisma.StringNullableFilter<"Exam"> | string | null
   token_expires_at?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
+  susulan_dari_id?: Prisma.IntNullableFilter<"Exam"> | number | null
   status?: Prisma.EnumExamStatusFilter<"Exam"> | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
   paket_soal?: Prisma.XOR<Prisma.PaketSoalScalarRelationFilter, Prisma.PaketSoalWhereInput>
   teaching_class?: Prisma.XOR<Prisma.TeachingClassNullableScalarRelationFilter, Prisma.TeachingClassWhereInput> | null
+  susulan_dari?: Prisma.XOR<Prisma.ExamNullableScalarRelationFilter, Prisma.ExamWhereInput> | null
+  ujian_susulan?: Prisma.ExamListRelationFilter
   participants?: Prisma.ExamParticipantListRelationFilter
   asasSessions?: Prisma.AsasSessionExamListRelationFilter
 }
@@ -380,11 +394,14 @@ export type ExamOrderByWithRelationInput = {
   tampilkan_nilai?: Prisma.SortOrder
   token?: Prisma.SortOrderInput | Prisma.SortOrder
   token_expires_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   paket_soal?: Prisma.PaketSoalOrderByWithRelationInput
   teaching_class?: Prisma.TeachingClassOrderByWithRelationInput
+  susulan_dari?: Prisma.ExamOrderByWithRelationInput
+  ujian_susulan?: Prisma.ExamOrderByRelationAggregateInput
   participants?: Prisma.ExamParticipantOrderByRelationAggregateInput
   asasSessions?: Prisma.AsasSessionExamOrderByRelationAggregateInput
 }
@@ -410,11 +427,14 @@ export type ExamWhereUniqueInput = Prisma.AtLeast<{
   tampilkan_nilai?: Prisma.BoolFilter<"Exam"> | boolean
   token?: Prisma.StringNullableFilter<"Exam"> | string | null
   token_expires_at?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
+  susulan_dari_id?: Prisma.IntNullableFilter<"Exam"> | number | null
   status?: Prisma.EnumExamStatusFilter<"Exam"> | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
   paket_soal?: Prisma.XOR<Prisma.PaketSoalScalarRelationFilter, Prisma.PaketSoalWhereInput>
   teaching_class?: Prisma.XOR<Prisma.TeachingClassNullableScalarRelationFilter, Prisma.TeachingClassWhereInput> | null
+  susulan_dari?: Prisma.XOR<Prisma.ExamNullableScalarRelationFilter, Prisma.ExamWhereInput> | null
+  ujian_susulan?: Prisma.ExamListRelationFilter
   participants?: Prisma.ExamParticipantListRelationFilter
   asasSessions?: Prisma.AsasSessionExamListRelationFilter
 }, "id">
@@ -437,6 +457,7 @@ export type ExamOrderByWithAggregationInput = {
   tampilkan_nilai?: Prisma.SortOrder
   token?: Prisma.SortOrderInput | Prisma.SortOrder
   token_expires_at?: Prisma.SortOrderInput | Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -468,6 +489,7 @@ export type ExamScalarWhereWithAggregatesInput = {
   tampilkan_nilai?: Prisma.BoolWithAggregatesFilter<"Exam"> | boolean
   token?: Prisma.StringNullableWithAggregatesFilter<"Exam"> | string | null
   token_expires_at?: Prisma.DateTimeNullableWithAggregatesFilter<"Exam"> | Date | string | null
+  susulan_dari_id?: Prisma.IntNullableWithAggregatesFilter<"Exam"> | number | null
   status?: Prisma.EnumExamStatusWithAggregatesFilter<"Exam"> | $Enums.ExamStatus
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Exam"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"Exam"> | Date | string
@@ -493,6 +515,8 @@ export type ExamCreateInput = {
   updated_at?: Date | string
   paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
   teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
 }
@@ -515,9 +539,11 @@ export type ExamUncheckedCreateInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
 }
@@ -542,6 +568,8 @@ export type ExamUpdateInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
   teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
 }
@@ -564,9 +592,11 @@ export type ExamUncheckedUpdateInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
 }
@@ -589,6 +619,7 @@ export type ExamCreateManyInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
@@ -632,6 +663,7 @@ export type ExamUncheckedUpdateManyInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -645,6 +677,11 @@ export type ExamListRelationFilter = {
 
 export type ExamOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ExamNullableScalarRelationFilter = {
+  is?: Prisma.ExamWhereInput | null
+  isNot?: Prisma.ExamWhereInput | null
 }
 
 export type ExamCountOrderByAggregateInput = {
@@ -665,6 +702,7 @@ export type ExamCountOrderByAggregateInput = {
   tampilkan_nilai?: Prisma.SortOrder
   token?: Prisma.SortOrder
   token_expires_at?: Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -677,6 +715,7 @@ export type ExamAvgOrderByAggregateInput = {
   durasi_menit?: Prisma.SortOrder
   kkm?: Prisma.SortOrder
   percobaan_maksimal?: Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrder
 }
 
 export type ExamMaxOrderByAggregateInput = {
@@ -697,6 +736,7 @@ export type ExamMaxOrderByAggregateInput = {
   tampilkan_nilai?: Prisma.SortOrder
   token?: Prisma.SortOrder
   token_expires_at?: Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -720,6 +760,7 @@ export type ExamMinOrderByAggregateInput = {
   tampilkan_nilai?: Prisma.SortOrder
   token?: Prisma.SortOrder
   token_expires_at?: Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -732,6 +773,7 @@ export type ExamSumOrderByAggregateInput = {
   durasi_menit?: Prisma.SortOrder
   kkm?: Prisma.SortOrder
   percobaan_maksimal?: Prisma.SortOrder
+  susulan_dari_id?: Prisma.SortOrder
 }
 
 export type ExamScalarRelationFilter = {
@@ -823,12 +865,70 @@ export type ExamUncheckedUpdateManyWithoutPaket_soalNestedInput = {
   deleteMany?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
 }
 
+export type ExamCreateNestedOneWithoutUjian_susulanInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutUjian_susulanInput, Prisma.ExamUncheckedCreateWithoutUjian_susulanInput>
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutUjian_susulanInput
+  connect?: Prisma.ExamWhereUniqueInput
+}
+
+export type ExamCreateNestedManyWithoutSusulan_dariInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput> | Prisma.ExamCreateWithoutSusulan_dariInput[] | Prisma.ExamUncheckedCreateWithoutSusulan_dariInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutSusulan_dariInput | Prisma.ExamCreateOrConnectWithoutSusulan_dariInput[]
+  createMany?: Prisma.ExamCreateManySusulan_dariInputEnvelope
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+}
+
+export type ExamUncheckedCreateNestedManyWithoutSusulan_dariInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput> | Prisma.ExamCreateWithoutSusulan_dariInput[] | Prisma.ExamUncheckedCreateWithoutSusulan_dariInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutSusulan_dariInput | Prisma.ExamCreateOrConnectWithoutSusulan_dariInput[]
+  createMany?: Prisma.ExamCreateManySusulan_dariInputEnvelope
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+}
+
 export type EnumExamTypeFieldUpdateOperationsInput = {
   set?: $Enums.ExamType
 }
 
 export type EnumExamStatusFieldUpdateOperationsInput = {
   set?: $Enums.ExamStatus
+}
+
+export type ExamUpdateOneWithoutUjian_susulanNestedInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutUjian_susulanInput, Prisma.ExamUncheckedCreateWithoutUjian_susulanInput>
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutUjian_susulanInput
+  upsert?: Prisma.ExamUpsertWithoutUjian_susulanInput
+  disconnect?: Prisma.ExamWhereInput | boolean
+  delete?: Prisma.ExamWhereInput | boolean
+  connect?: Prisma.ExamWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExamUpdateToOneWithWhereWithoutUjian_susulanInput, Prisma.ExamUpdateWithoutUjian_susulanInput>, Prisma.ExamUncheckedUpdateWithoutUjian_susulanInput>
+}
+
+export type ExamUpdateManyWithoutSusulan_dariNestedInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput> | Prisma.ExamCreateWithoutSusulan_dariInput[] | Prisma.ExamUncheckedCreateWithoutSusulan_dariInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutSusulan_dariInput | Prisma.ExamCreateOrConnectWithoutSusulan_dariInput[]
+  upsert?: Prisma.ExamUpsertWithWhereUniqueWithoutSusulan_dariInput | Prisma.ExamUpsertWithWhereUniqueWithoutSusulan_dariInput[]
+  createMany?: Prisma.ExamCreateManySusulan_dariInputEnvelope
+  set?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  disconnect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  delete?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  update?: Prisma.ExamUpdateWithWhereUniqueWithoutSusulan_dariInput | Prisma.ExamUpdateWithWhereUniqueWithoutSusulan_dariInput[]
+  updateMany?: Prisma.ExamUpdateManyWithWhereWithoutSusulan_dariInput | Prisma.ExamUpdateManyWithWhereWithoutSusulan_dariInput[]
+  deleteMany?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
+}
+
+export type ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput> | Prisma.ExamCreateWithoutSusulan_dariInput[] | Prisma.ExamUncheckedCreateWithoutSusulan_dariInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutSusulan_dariInput | Prisma.ExamCreateOrConnectWithoutSusulan_dariInput[]
+  upsert?: Prisma.ExamUpsertWithWhereUniqueWithoutSusulan_dariInput | Prisma.ExamUpsertWithWhereUniqueWithoutSusulan_dariInput[]
+  createMany?: Prisma.ExamCreateManySusulan_dariInputEnvelope
+  set?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  disconnect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  delete?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  update?: Prisma.ExamUpdateWithWhereUniqueWithoutSusulan_dariInput | Prisma.ExamUpdateWithWhereUniqueWithoutSusulan_dariInput[]
+  updateMany?: Prisma.ExamUpdateManyWithWhereWithoutSusulan_dariInput | Prisma.ExamUpdateManyWithWhereWithoutSusulan_dariInput[]
+  deleteMany?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
 }
 
 export type ExamCreateNestedOneWithoutAsasSessionsInput = {
@@ -878,6 +978,8 @@ export type ExamCreateWithoutTeaching_classInput = {
   created_at?: Date | string
   updated_at?: Date | string
   paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
 }
@@ -899,9 +1001,11 @@ export type ExamUncheckedCreateWithoutTeaching_classInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
 }
@@ -953,6 +1057,7 @@ export type ExamScalarWhereInput = {
   tampilkan_nilai?: Prisma.BoolFilter<"Exam"> | boolean
   token?: Prisma.StringNullableFilter<"Exam"> | string | null
   token_expires_at?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
+  susulan_dari_id?: Prisma.IntNullableFilter<"Exam"> | number | null
   status?: Prisma.EnumExamStatusFilter<"Exam"> | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"Exam"> | Date | string
@@ -977,6 +1082,8 @@ export type ExamCreateWithoutPaket_soalInput = {
   created_at?: Date | string
   updated_at?: Date | string
   teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
 }
@@ -998,9 +1105,11 @@ export type ExamUncheckedCreateWithoutPaket_soalInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
   asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
 }
@@ -1031,6 +1140,201 @@ export type ExamUpdateManyWithWhereWithoutPaket_soalInput = {
   data: Prisma.XOR<Prisma.ExamUpdateManyMutationInput, Prisma.ExamUncheckedUpdateManyWithoutPaket_soalInput>
 }
 
+export type ExamCreateWithoutUjian_susulanInput = {
+  judul: string
+  tipe?: $Enums.ExamType
+  kelas?: string | null
+  deskripsi?: string | null
+  waktu_mulai?: Date | string | null
+  waktu_selesai?: Date | string | null
+  durasi_menit?: number | null
+  kkm?: number
+  percobaan_maksimal?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+  token?: string | null
+  token_expires_at?: Date | string | null
+  status?: $Enums.ExamStatus
+  created_at?: Date | string
+  updated_at?: Date | string
+  paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
+  teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
+  asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
+}
+
+export type ExamUncheckedCreateWithoutUjian_susulanInput = {
+  id?: number
+  judul: string
+  tipe?: $Enums.ExamType
+  paket_soal_id: number
+  teaching_class_id?: number | null
+  kelas?: string | null
+  deskripsi?: string | null
+  waktu_mulai?: Date | string | null
+  waktu_selesai?: Date | string | null
+  durasi_menit?: number | null
+  kkm?: number
+  percobaan_maksimal?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+  token?: string | null
+  token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
+  status?: $Enums.ExamStatus
+  created_at?: Date | string
+  updated_at?: Date | string
+  participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
+  asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
+}
+
+export type ExamCreateOrConnectWithoutUjian_susulanInput = {
+  where: Prisma.ExamWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExamCreateWithoutUjian_susulanInput, Prisma.ExamUncheckedCreateWithoutUjian_susulanInput>
+}
+
+export type ExamCreateWithoutSusulan_dariInput = {
+  judul: string
+  tipe?: $Enums.ExamType
+  kelas?: string | null
+  deskripsi?: string | null
+  waktu_mulai?: Date | string | null
+  waktu_selesai?: Date | string | null
+  durasi_menit?: number | null
+  kkm?: number
+  percobaan_maksimal?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+  token?: string | null
+  token_expires_at?: Date | string | null
+  status?: $Enums.ExamStatus
+  created_at?: Date | string
+  updated_at?: Date | string
+  paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
+  teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
+  participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
+  asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
+}
+
+export type ExamUncheckedCreateWithoutSusulan_dariInput = {
+  id?: number
+  judul: string
+  tipe?: $Enums.ExamType
+  paket_soal_id: number
+  teaching_class_id?: number | null
+  kelas?: string | null
+  deskripsi?: string | null
+  waktu_mulai?: Date | string | null
+  waktu_selesai?: Date | string | null
+  durasi_menit?: number | null
+  kkm?: number
+  percobaan_maksimal?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+  token?: string | null
+  token_expires_at?: Date | string | null
+  status?: $Enums.ExamStatus
+  created_at?: Date | string
+  updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
+  participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
+  asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
+}
+
+export type ExamCreateOrConnectWithoutSusulan_dariInput = {
+  where: Prisma.ExamWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput>
+}
+
+export type ExamCreateManySusulan_dariInputEnvelope = {
+  data: Prisma.ExamCreateManySusulan_dariInput | Prisma.ExamCreateManySusulan_dariInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExamUpsertWithoutUjian_susulanInput = {
+  update: Prisma.XOR<Prisma.ExamUpdateWithoutUjian_susulanInput, Prisma.ExamUncheckedUpdateWithoutUjian_susulanInput>
+  create: Prisma.XOR<Prisma.ExamCreateWithoutUjian_susulanInput, Prisma.ExamUncheckedCreateWithoutUjian_susulanInput>
+  where?: Prisma.ExamWhereInput
+}
+
+export type ExamUpdateToOneWithWhereWithoutUjian_susulanInput = {
+  where?: Prisma.ExamWhereInput
+  data: Prisma.XOR<Prisma.ExamUpdateWithoutUjian_susulanInput, Prisma.ExamUncheckedUpdateWithoutUjian_susulanInput>
+}
+
+export type ExamUpdateWithoutUjian_susulanInput = {
+  judul?: Prisma.StringFieldUpdateOperationsInput | string
+  tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waktu_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waktu_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durasi_menit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kkm?: Prisma.IntFieldUpdateOperationsInput | number
+  percobaan_maksimal?: Prisma.IntFieldUpdateOperationsInput | number
+  acak_urutan_soal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acak_urutan_jawaban?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
+  teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
+  asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUncheckedUpdateWithoutUjian_susulanInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  judul?: Prisma.StringFieldUpdateOperationsInput | string
+  tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  paket_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
+  teaching_class_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waktu_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waktu_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durasi_menit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kkm?: Prisma.IntFieldUpdateOperationsInput | number
+  percobaan_maksimal?: Prisma.IntFieldUpdateOperationsInput | number
+  acak_urutan_soal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acak_urutan_jawaban?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
+  asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUpsertWithWhereUniqueWithoutSusulan_dariInput = {
+  where: Prisma.ExamWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExamUpdateWithoutSusulan_dariInput, Prisma.ExamUncheckedUpdateWithoutSusulan_dariInput>
+  create: Prisma.XOR<Prisma.ExamCreateWithoutSusulan_dariInput, Prisma.ExamUncheckedCreateWithoutSusulan_dariInput>
+}
+
+export type ExamUpdateWithWhereUniqueWithoutSusulan_dariInput = {
+  where: Prisma.ExamWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExamUpdateWithoutSusulan_dariInput, Prisma.ExamUncheckedUpdateWithoutSusulan_dariInput>
+}
+
+export type ExamUpdateManyWithWhereWithoutSusulan_dariInput = {
+  where: Prisma.ExamScalarWhereInput
+  data: Prisma.XOR<Prisma.ExamUpdateManyMutationInput, Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariInput>
+}
+
 export type ExamCreateWithoutAsasSessionsInput = {
   judul: string
   tipe?: $Enums.ExamType
@@ -1051,6 +1355,8 @@ export type ExamCreateWithoutAsasSessionsInput = {
   updated_at?: Date | string
   paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
   teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantCreateNestedManyWithoutExamInput
 }
 
@@ -1072,9 +1378,11 @@ export type ExamUncheckedCreateWithoutAsasSessionsInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
   participants?: Prisma.ExamParticipantUncheckedCreateNestedManyWithoutExamInput
 }
 
@@ -1114,6 +1422,8 @@ export type ExamUpdateWithoutAsasSessionsInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
   teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
 }
 
@@ -1135,9 +1445,11 @@ export type ExamUncheckedUpdateWithoutAsasSessionsInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
 }
 
@@ -1161,6 +1473,8 @@ export type ExamCreateWithoutParticipantsInput = {
   updated_at?: Date | string
   paket_soal: Prisma.PaketSoalCreateNestedOneWithoutExamsInput
   teaching_class?: Prisma.TeachingClassCreateNestedOneWithoutExamsInput
+  susulan_dari?: Prisma.ExamCreateNestedOneWithoutUjian_susulanInput
+  ujian_susulan?: Prisma.ExamCreateNestedManyWithoutSusulan_dariInput
   asasSessions?: Prisma.AsasSessionExamCreateNestedManyWithoutExamInput
 }
 
@@ -1182,9 +1496,11 @@ export type ExamUncheckedCreateWithoutParticipantsInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
+  ujian_susulan?: Prisma.ExamUncheckedCreateNestedManyWithoutSusulan_dariInput
   asasSessions?: Prisma.AsasSessionExamUncheckedCreateNestedManyWithoutExamInput
 }
 
@@ -1224,6 +1540,8 @@ export type ExamUpdateWithoutParticipantsInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
   teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
   asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
 }
 
@@ -1245,9 +1563,11 @@ export type ExamUncheckedUpdateWithoutParticipantsInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
   asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
 }
 
@@ -1268,6 +1588,7 @@ export type ExamCreateManyTeaching_classInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
@@ -1292,6 +1613,8 @@ export type ExamUpdateWithoutTeaching_classInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
 }
@@ -1313,9 +1636,11 @@ export type ExamUncheckedUpdateWithoutTeaching_classInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
 }
@@ -1337,6 +1662,7 @@ export type ExamUncheckedUpdateManyWithoutTeaching_classInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1359,6 +1685,7 @@ export type ExamCreateManyPaket_soalInput = {
   tampilkan_nilai?: boolean
   token?: string | null
   token_expires_at?: Date | string | null
+  susulan_dari_id?: number | null
   status?: $Enums.ExamStatus
   created_at?: Date | string
   updated_at?: Date | string
@@ -1383,6 +1710,8 @@ export type ExamUpdateWithoutPaket_soalInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  susulan_dari?: Prisma.ExamUpdateOneWithoutUjian_susulanNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
 }
@@ -1404,9 +1733,11 @@ export type ExamUncheckedUpdateWithoutPaket_soalInput = {
   tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
   token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
   participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
   asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
 }
@@ -1415,6 +1746,104 @@ export type ExamUncheckedUpdateManyWithoutPaket_soalInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   judul?: Prisma.StringFieldUpdateOperationsInput | string
   tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  teaching_class_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waktu_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waktu_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durasi_menit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kkm?: Prisma.IntFieldUpdateOperationsInput | number
+  percobaan_maksimal?: Prisma.IntFieldUpdateOperationsInput | number
+  acak_urutan_soal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acak_urutan_jawaban?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  susulan_dari_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ExamCreateManySusulan_dariInput = {
+  id?: number
+  judul: string
+  tipe?: $Enums.ExamType
+  paket_soal_id: number
+  teaching_class_id?: number | null
+  kelas?: string | null
+  deskripsi?: string | null
+  waktu_mulai?: Date | string | null
+  waktu_selesai?: Date | string | null
+  durasi_menit?: number | null
+  kkm?: number
+  percobaan_maksimal?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+  token?: string | null
+  token_expires_at?: Date | string | null
+  status?: $Enums.ExamStatus
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type ExamUpdateWithoutSusulan_dariInput = {
+  judul?: Prisma.StringFieldUpdateOperationsInput | string
+  tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waktu_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waktu_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durasi_menit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kkm?: Prisma.IntFieldUpdateOperationsInput | number
+  percobaan_maksimal?: Prisma.IntFieldUpdateOperationsInput | number
+  acak_urutan_soal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acak_urutan_jawaban?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paket_soal?: Prisma.PaketSoalUpdateOneRequiredWithoutExamsNestedInput
+  teaching_class?: Prisma.TeachingClassUpdateOneWithoutExamsNestedInput
+  ujian_susulan?: Prisma.ExamUpdateManyWithoutSusulan_dariNestedInput
+  participants?: Prisma.ExamParticipantUpdateManyWithoutExamNestedInput
+  asasSessions?: Prisma.AsasSessionExamUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUncheckedUpdateWithoutSusulan_dariInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  judul?: Prisma.StringFieldUpdateOperationsInput | string
+  tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  paket_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
+  teaching_class_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waktu_mulai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waktu_selesai?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  durasi_menit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kkm?: Prisma.IntFieldUpdateOperationsInput | number
+  percobaan_maksimal?: Prisma.IntFieldUpdateOperationsInput | number
+  acak_urutan_soal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acak_urutan_jawaban?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tampilkan_nilai?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  token_expires_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExamStatusFieldUpdateOperationsInput | $Enums.ExamStatus
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ujian_susulan?: Prisma.ExamUncheckedUpdateManyWithoutSusulan_dariNestedInput
+  participants?: Prisma.ExamParticipantUncheckedUpdateManyWithoutExamNestedInput
+  asasSessions?: Prisma.AsasSessionExamUncheckedUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUncheckedUpdateManyWithoutSusulan_dariInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  judul?: Prisma.StringFieldUpdateOperationsInput | string
+  tipe?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  paket_soal_id?: Prisma.IntFieldUpdateOperationsInput | number
   teaching_class_id?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kelas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deskripsi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1439,11 +1868,13 @@ export type ExamUncheckedUpdateManyWithoutPaket_soalInput = {
  */
 
 export type ExamCountOutputType = {
+  ujian_susulan: number
   participants: number
   asasSessions: number
 }
 
 export type ExamCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  ujian_susulan?: boolean | ExamCountOutputTypeCountUjian_susulanArgs
   participants?: boolean | ExamCountOutputTypeCountParticipantsArgs
   asasSessions?: boolean | ExamCountOutputTypeCountAsasSessionsArgs
 }
@@ -1456,6 +1887,13 @@ export type ExamCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the ExamCountOutputType
    */
   select?: Prisma.ExamCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ExamCountOutputType without action
+ */
+export type ExamCountOutputTypeCountUjian_susulanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExamWhereInput
 }
 
 /**
@@ -1491,11 +1929,14 @@ export type ExamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   tampilkan_nilai?: boolean
   token?: boolean
   token_expires_at?: boolean
+  susulan_dari_id?: boolean
   status?: boolean
   created_at?: boolean
   updated_at?: boolean
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
+  ujian_susulan?: boolean | Prisma.Exam$ujian_susulanArgs<ExtArgs>
   participants?: boolean | Prisma.Exam$participantsArgs<ExtArgs>
   asasSessions?: boolean | Prisma.Exam$asasSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ExamCountOutputTypeDefaultArgs<ExtArgs>
@@ -1519,11 +1960,13 @@ export type ExamSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   tampilkan_nilai?: boolean
   token?: boolean
   token_expires_at?: boolean
+  susulan_dari_id?: boolean
   status?: boolean
   created_at?: boolean
   updated_at?: boolean
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
 }, ExtArgs["result"]["exam"]>
 
 export type ExamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1544,11 +1987,13 @@ export type ExamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   tampilkan_nilai?: boolean
   token?: boolean
   token_expires_at?: boolean
+  susulan_dari_id?: boolean
   status?: boolean
   created_at?: boolean
   updated_at?: boolean
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
 }, ExtArgs["result"]["exam"]>
 
 export type ExamSelectScalar = {
@@ -1569,15 +2014,18 @@ export type ExamSelectScalar = {
   tampilkan_nilai?: boolean
   token?: boolean
   token_expires_at?: boolean
+  susulan_dari_id?: boolean
   status?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type ExamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "judul" | "tipe" | "paket_soal_id" | "teaching_class_id" | "kelas" | "deskripsi" | "waktu_mulai" | "waktu_selesai" | "durasi_menit" | "kkm" | "percobaan_maksimal" | "acak_urutan_soal" | "acak_urutan_jawaban" | "tampilkan_nilai" | "token" | "token_expires_at" | "status" | "created_at" | "updated_at", ExtArgs["result"]["exam"]>
+export type ExamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "judul" | "tipe" | "paket_soal_id" | "teaching_class_id" | "kelas" | "deskripsi" | "waktu_mulai" | "waktu_selesai" | "durasi_menit" | "kkm" | "percobaan_maksimal" | "acak_urutan_soal" | "acak_urutan_jawaban" | "tampilkan_nilai" | "token" | "token_expires_at" | "susulan_dari_id" | "status" | "created_at" | "updated_at", ExtArgs["result"]["exam"]>
 export type ExamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
+  ujian_susulan?: boolean | Prisma.Exam$ujian_susulanArgs<ExtArgs>
   participants?: boolean | Prisma.Exam$participantsArgs<ExtArgs>
   asasSessions?: boolean | Prisma.Exam$asasSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ExamCountOutputTypeDefaultArgs<ExtArgs>
@@ -1585,10 +2033,12 @@ export type ExamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ExamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
 }
 export type ExamIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paket_soal?: boolean | Prisma.PaketSoalDefaultArgs<ExtArgs>
   teaching_class?: boolean | Prisma.Exam$teaching_classArgs<ExtArgs>
+  susulan_dari?: boolean | Prisma.Exam$susulan_dariArgs<ExtArgs>
 }
 
 export type $ExamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1596,6 +2046,8 @@ export type $ExamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     paket_soal: Prisma.$PaketSoalPayload<ExtArgs>
     teaching_class: Prisma.$TeachingClassPayload<ExtArgs> | null
+    susulan_dari: Prisma.$ExamPayload<ExtArgs> | null
+    ujian_susulan: Prisma.$ExamPayload<ExtArgs>[]
     participants: Prisma.$ExamParticipantPayload<ExtArgs>[]
     asasSessions: Prisma.$AsasSessionExamPayload<ExtArgs>[]
   }
@@ -1617,6 +2069,7 @@ export type $ExamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     tampilkan_nilai: boolean
     token: string | null
     token_expires_at: Date | null
+    susulan_dari_id: number | null
     status: $Enums.ExamStatus
     created_at: Date
     updated_at: Date
@@ -2016,6 +2469,8 @@ export interface Prisma__ExamClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   paket_soal<T extends Prisma.PaketSoalDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaketSoalDefaultArgs<ExtArgs>>): Prisma.Prisma__PaketSoalClient<runtime.Types.Result.GetResult<Prisma.$PaketSoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   teaching_class<T extends Prisma.Exam$teaching_classArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$teaching_classArgs<ExtArgs>>): Prisma.Prisma__TeachingClassClient<runtime.Types.Result.GetResult<Prisma.$TeachingClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  susulan_dari<T extends Prisma.Exam$susulan_dariArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$susulan_dariArgs<ExtArgs>>): Prisma.Prisma__ExamClient<runtime.Types.Result.GetResult<Prisma.$ExamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ujian_susulan<T extends Prisma.Exam$ujian_susulanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$ujian_susulanArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participants<T extends Prisma.Exam$participantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$participantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExamParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   asasSessions<T extends Prisma.Exam$asasSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$asasSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AsasSessionExamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2064,6 +2519,7 @@ export interface ExamFieldRefs {
   readonly tampilkan_nilai: Prisma.FieldRef<"Exam", 'Boolean'>
   readonly token: Prisma.FieldRef<"Exam", 'String'>
   readonly token_expires_at: Prisma.FieldRef<"Exam", 'DateTime'>
+  readonly susulan_dari_id: Prisma.FieldRef<"Exam", 'Int'>
   readonly status: Prisma.FieldRef<"Exam", 'ExamStatus'>
   readonly created_at: Prisma.FieldRef<"Exam", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"Exam", 'DateTime'>
@@ -2484,6 +2940,49 @@ export type Exam$teaching_classArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.TeachingClassInclude<ExtArgs> | null
   where?: Prisma.TeachingClassWhereInput
+}
+
+/**
+ * Exam.susulan_dari
+ */
+export type Exam$susulan_dariArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Exam
+   */
+  select?: Prisma.ExamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Exam
+   */
+  omit?: Prisma.ExamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExamInclude<ExtArgs> | null
+  where?: Prisma.ExamWhereInput
+}
+
+/**
+ * Exam.ujian_susulan
+ */
+export type Exam$ujian_susulanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Exam
+   */
+  select?: Prisma.ExamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Exam
+   */
+  omit?: Prisma.ExamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExamInclude<ExtArgs> | null
+  where?: Prisma.ExamWhereInput
+  orderBy?: Prisma.ExamOrderByWithRelationInput | Prisma.ExamOrderByWithRelationInput[]
+  cursor?: Prisma.ExamWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExamScalarFieldEnum | Prisma.ExamScalarFieldEnum[]
 }
 
 /**

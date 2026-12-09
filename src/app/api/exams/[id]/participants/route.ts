@@ -54,7 +54,7 @@ export async function GET(
     let allClassStudents: any[] = []
     const targetClass = exam.kelas || exam.teaching_class?.kelas
 
-    if (targetClass) {
+    if (targetClass && exam.susulan_dari_id === null) {
       allClassStudents = await prisma.student.findMany({
         where: {
           ...(targetClass === ALL_EXAM_CLASSES ? {} : { kelas: targetClass }),

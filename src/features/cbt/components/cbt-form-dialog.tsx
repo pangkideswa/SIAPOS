@@ -139,7 +139,7 @@ export function CBTFormDialog({
                 const pId = Number(v)
                 handleChange("paket_soal_id", pId)
                 const selectedPaket = paketOptions.find((p) => p.id === pId)
-                if (selectedPaket?.durasi_menit && (!form.durasi || form.durasi === 60)) {
+                if (selectedPaket?.durasi_menit > 0) {
                   handleChange("durasi", selectedPaket.durasi_menit)
                 }
               }}

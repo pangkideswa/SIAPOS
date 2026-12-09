@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
       prisma.exam.findMany({
         where: { id: { in: links.map(({ exam_id }) => exam_id) } },
         select: {
-          id: true, judul: true, kelas: true,
+          id: true, judul: true, kelas: true, susulan_dari_id: true,
           tipe: true, status: true, waktu_mulai: true, waktu_selesai: true, durasi_menit: true,
           teaching_class: { select: { kelas: true } },
           paket_soal: { select: { mata_pelajaran: true, _count: { select: { items: true } } } },
@@ -146,6 +146,7 @@ export async function GET(request: NextRequest) {
         if (!canMonitorAsasClass(managesExam, assignment?.kelas ?? null, kelas)) return []
         if (!doesExamMatchStudentClass(exam.kelas, exam.teaching_class?.kelas, student.kelas || kelas)) return []
         const record = participants.get(student.id)
+        if (exam.susulan_dari_id !== null && !record) return []
         return [{
           studentId: student.id, nama: student.nama_lengkap, kelas,
           participantId: record?.id ?? null,

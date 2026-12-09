@@ -354,6 +354,10 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           </fieldset>
           <fieldset disabled={!draft.id || saving} className="space-y-2">
             <legend className="text-sm font-medium">Pengawas dan kelas yang ditugaskan</legend>
+            <p className="text-sm text-muted-foreground">
+              Pilih akun pengawas satu per satu, lalu atur kelas untuk masing-masing akun.
+              {draft.proctors.length > 0 && ` Pengawas dipilih: ${draft.proctors.length}.`}
+            </p>
             {draft.proctors.map((item, index) => (
               <div key={item.user_id} className="space-y-2 rounded-lg border p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
@@ -386,7 +390,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                 const user_id = Number(event.target.value)
                 if (user_id) setDraft({ ...draft, proctors: [...draft.proctors, { user_id, kelas: null }] })
               }}>
-              <option value="">Pilih akun guru untuk ditugaskan</option>
+              <option value="">{draft.proctors.length ? "Tambah pengawas lain" : "Pilih pengawas pertama"}</option>
               {directory.teachers.filter((teacher) => !draft.proctors.some(({ user_id }) => user_id === teacher.id))
                 .map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name}{teacher.username ? ` (@${teacher.username})` : ""}{teacher.status === "BELUM_AKTIF" ? " · Belum aktif" : ""}</option>)}
             </select>

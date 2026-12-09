@@ -1,5 +1,6 @@
 "use client"
 
+import { QuestionImageLayout } from "@/components/question-image-layout"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -107,6 +108,47 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       clearInterval(interval)
     }
   }, [isStarted, isFinished, isCurang])
+
+  useEffect(() => {
+    if (!isStarted || isFinished || isCurang) return
+    const controller = new AbortController()
+    let checking = false
+
+    async function syncExamTime() {
+      if (checking || submitting.current) return
+      checking = true
+      const sentAt = performance.now()
+      try {
+        const response = await fetch(`/api/exams/${id}/start`, {
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+        })
+        if (!response.ok) return
+        const { data } = await response.json()
+        const remaining = data?.remaining_ms
+        if (controller.signal.aborted || submitting.current || typeof remaining !== "number" || !Number.isFinite(remaining)) return
+        const localNow = performance.now()
+        const serverEstimate = sentAt + (localNow - sentAt) / 2
+        const deadline = serverEstimate + remaining
+        const currentDeadline = targetEndTimeRef.current
+        if (remaining === 0 && currentDeadline !== null && currentDeadline <= localNow) return
+        if (currentDeadline === null || Math.abs(deadline - currentDeadline) > 1000) {
+          targetEndTimeRef.current = deadline
+          setTimeLeft(Math.max(0, Math.ceil((deadline - localNow) / 1000)))
+        }
+      } catch {
+        // Keep the last known deadline while the connection is unavailable.
+      } finally {
+        checking = false
+      }
+    }
+
+    const interval = window.setInterval(() => void syncExamTime(), 10_000)
+    return () => {
+      controller.abort()
+      window.clearInterval(interval)
+    }
+  }, [id, isStarted, isFinished, isCurang])
 
   async function checkUnlockStatus() {
     setIsCheckingUnlock(true)
@@ -1049,21 +1091,23 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                   </Button>
                 </div>
 
-                {/* Question Image if lampiran exists */}
-                {currentSoal.lampiran && typeof currentSoal.lampiran === "object" && (currentSoal.lampiran as any).url && (
-                  <div className="rounded-lg border p-2 bg-muted/20 max-w-md">
-                    <img
-                      src={(currentSoal.lampiran as any).url}
-                      alt="Lampiran Soal"
-                      className="max-h-72 rounded object-contain mx-auto"
-                    />
-                  </div>
-                )}
-
-                {/* Question Text */}
-                <div className={`${textSizeClass} leading-relaxed whitespace-pre-wrap select-none font-medium`}>
-                  {currentSoal.pertanyaan}
-                </div>
+                <QuestionImageLayout
+                  text={currentSoal.pertanyaan}
+                  attachment={currentSoal.lampiran}
+                  renderText={(text) => (
+                    <div className={`${textSizeClass} leading-relaxed whitespace-pre-wrap select-none font-medium`}>{text}</div>
+                  )}
+                >
+                  {currentSoal.lampiran && typeof currentSoal.lampiran === "object" && (currentSoal.lampiran as any).url && (
+                    <div className="rounded-lg border p-2 bg-muted/20 max-w-md">
+                      <img
+                        src={(currentSoal.lampiran as any).url}
+                        alt="Lampiran Soal"
+                        className="max-h-72 rounded object-contain mx-auto"
+                      />
+                    </div>
+                  )}
+                </QuestionImageLayout>
 
                 {/* Multiple Choice Options */}
                 {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (
