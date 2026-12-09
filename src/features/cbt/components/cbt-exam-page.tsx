@@ -59,7 +59,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const pendingSave = useRef(Promise.resolve())
   const latestAnswers = useRef(new Map<number, string>())
   const submitting = useRef(false)
-  const finishRef = useRef<() => Promise<void>>(async () => {})
+  const finishRef = useRef<(automatic?: boolean) => Promise<void>>(async () => {})
   const targetEndTimeRef = useRef<number | null>(null)
   const lastViolationRef = useRef<number>(0)
 
@@ -281,14 +281,16 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   useEffect(() => {
     if (!isStarted || isFinished || isCurang || !targetEndTimeRef.current) return
 
+    let checkedDeadline: number | null = null
     const timer = setInterval(() => {
       const now = performance.now()
-      const diff = Math.max(0, Math.ceil((targetEndTimeRef.current! - now) / 1000))
+      const deadline = targetEndTimeRef.current!
+      const diff = Math.max(0, Math.ceil((deadline - now) / 1000))
       setTimeLeft(diff)
 
-      if (diff <= 0) {
-        clearInterval(timer)
-        void finishRef.current()
+      if (diff <= 0 && checkedDeadline !== deadline && !submitting.current) {
+        checkedDeadline = deadline
+        void finishRef.current(true)
       }
     }, 1000)
 
@@ -560,7 +562,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   }
 
   // Handle Final Submission
-  async function handleFinish() {
+  async function handleFinish(automatic = false) {
     if (!participant?.id || submitting.current) return
     submitting.current = true
     setShowFinishDialog(false)
@@ -582,6 +584,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       const payload = {
         participant_id: participant?.id,
         action: "submit",
+        automatic,
         answers: formattedAnswers,
       }
       const res = await fetch("/api/exams/submit", {
@@ -591,6 +594,11 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         signal: AbortSignal.timeout(15_000),
       })
       const json = await res.json()
+      if (res.ok && automatic && json.data?.status === "MENGERJAKAN" && Number.isFinite(json.data.remaining_seconds)) {
+        targetEndTimeRef.current = performance.now() + json.data.remaining_seconds * 1000
+        setTimeLeft(json.data.remaining_seconds)
+        return
+      }
       if (res.ok && json.data?.status === "SELESAI") {
         setParticipant(json.data)
         setIsFinished(true)
@@ -1186,7 +1194,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
             <Button variant="outline" onClick={() => setShowFinishDialog(false)}>
               Periksa Kembali
             </Button>
-            <Button onClick={handleFinish} className="bg-green-600 hover:bg-green-700 text-white font-semibold">
+            <Button onClick={() => void handleFinish()} className="bg-green-600 hover:bg-green-700 text-white font-semibold">
               <CheckCircle2 className="mr-1.5 h-4 w-4" />
               Ya, Kumpulkan Sekarang
             </Button>

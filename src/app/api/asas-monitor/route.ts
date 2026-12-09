@@ -31,6 +31,10 @@ const sessionSchema = z.discriminatedUnion("action", [
 ])
 const unlockSchema = z.object({ session_id: idSchema, participant_id: idSchema })
 const resetSchema = unlockSchema.extend({ started_at: z.string().datetime() })
+const extendSchema = z.object({
+  action: z.literal("extend_time"), session_id: idSchema, exam_id: idSchema,
+  minutes: z.number().int().min(1).max(120), deadline: z.string().datetime(),
+})
 const tokenSchema = z.object({ action: z.literal("release_token"), session_id: idSchema })
 
 async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
@@ -147,10 +151,14 @@ export async function GET(request: NextRequest) {
       if (!managesExam && assignment?.kelas.length !== 0 && !rows.length) return []
       const active = sessionActive && exam.status === "PUBLISH" && !!exam.waktu_mulai
         && now >= exam.waktu_mulai && now.getTime() < examDeadline(exam, now)
+      const deadline = examDeadline(exam, now)
       return [{
         id: exam.id, judul: exam.judul, mapel: exam.paket_soal.mata_pelajaran,
+        kelas: exam.kelas || exam.teaching_class?.kelas || "Semua kelas",
         canManageExam: managesExam,
         status: exam.status, active,
+        extendDeadline: active && (admin || assignment?.kelas.length === 0) && deadline < +session.waktu_selesai
+          ? new Date(deadline).toISOString() : null,
         questionCount: exam.paket_soal._count.items, rows,
       }]
     })
@@ -230,6 +238,44 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireApiUser("admin", "super_admin", "guru")
     const body = await request.json()
+    if (body?.action === "extend_time") {
+      const input = parseWithSchema(extendSchema, body)
+      const deadline = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${input.session_id} FOR UPDATE`
+        const session = await tx.asasSession.findUnique({
+          where: { id: input.session_id },
+          select: {
+            waktu_mulai: true, waktu_selesai: true,
+            proctors: { where: { user_id: user.id, kelas: { isEmpty: true }, user: { role: "GURU", status: { not: "DIBLOKIR" } } }, select: { user_id: true } },
+          },
+        })
+        if (!session || (!isAdmin(user) && !session.proctors.length)) {
+          throw new AppError("Hanya admin atau pengawas semua kelas dalam sesi yang bisa menambah waktu CBT.", 403)
+        }
+        await tx.$queryRaw`SELECT id FROM "exams" WHERE id = ${input.exam_id} FOR UPDATE`
+        const exam = await tx.exam.findFirst({
+          where: { id: input.exam_id, tipe: "CBT", asasSessions: { some: { session_id: input.session_id } } },
+          select: { id: true, tipe: true, status: true, waktu_mulai: true, waktu_selesai: true, durasi_menit: true, _count: { select: { asasSessions: true } } },
+        })
+        const now = new Date()
+        if (!exam?.waktu_mulai || exam.status !== "PUBLISH" || exam._count.asasSessions !== 1
+          || now < session.waktu_mulai || now >= session.waktu_selesai || now < exam.waktu_mulai) {
+          throw new AppError("Tambahan waktu hanya tersedia untuk CBT aktif dalam sesi ini.", 409)
+        }
+        const previous = examDeadline(exam, now)
+        if (previous <= +now || previous !== Date.parse(input.deadline)) {
+          throw new AppError("Batas waktu sudah habis atau berubah. Muat ulang monitor.", 409)
+        }
+        const next = Math.min(previous + input.minutes * 60_000, +session.waktu_selesai)
+        if (next <= previous) throw new AppError("Batas CBT sudah mencapai akhir sesi ASAS.", 409)
+        await tx.exam.update({
+          where: { id: exam.id },
+          data: { waktu_selesai: new Date(next), durasi_menit: Math.ceil((next - +exam.waktu_mulai) / 60_000) },
+        })
+        return new Date(next)
+      })
+      return ok({ deadline }, "Waktu CBT diperpanjang.")
+    }
     if (body?.action === "release_token") {
       const { session_id: id } = parseWithSchema(tokenSchema, body)
       const token = await prisma.$transaction(async (tx) => {

@@ -367,6 +367,7 @@ export const examService = {
     action: "save" | "submit" | "violation",
     answers: AnswerInput[],
     instant: boolean,
+    automatic = false,
   ) {
     const receivedAt = Date.now()
     return prisma.$transaction(async (tx) => {
@@ -385,8 +386,11 @@ export const examService = {
         throw new AppError("Sesi ujian tidak aktif.", 409)
       }
 
-      const expired = participant.exam.status !== "PUBLISH"
-        || receivedAt >= examDeadline(participant.exam, participant.waktu_mulai)
+      const deadline = examDeadline(participant.exam, participant.waktu_mulai)
+      const expired = participant.exam.status !== "PUBLISH" || receivedAt >= deadline
+      if (!expired && action === "submit" && automatic && participant.exam.tipe === "CBT") {
+        return { status: "MENGERJAKAN" as const, remaining_seconds: Math.max(1, Math.ceil((deadline - Date.now()) / 1000)) }
+      }
       if (expired) {
         if (action === "submit") {
           return {

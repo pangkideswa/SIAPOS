@@ -30,7 +30,9 @@ type Row = {
 }
 type Exam = {
   id: number; judul: string; mapel: string; status: string; active: boolean
+  kelas: string
   canManageExam: boolean
+  extendDeadline: string | null
   questionCount: number; rows: Row[]
 }
 type SessionToken = { code: string; expiresAt: string }
@@ -88,6 +90,8 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
   } | null>(null)
   const [resetting, setResetting] = useState(false)
   const [releasingToken, setReleasingToken] = useState(false)
+  const [extending, setExtending] = useState(false)
+  const [extension, setExtension] = useState<{ examId: number; minutes: number } | null>(null)
   const [revision, setRevision] = useState(0)
   const monitorSessions = directory?.sessions.filter((item) => !directory.admin || item.exams?.length) ?? []
   const availableSlots = directory?.sessions.filter((item) => !item.exams?.length) ?? []
@@ -217,6 +221,31 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
 
   const current = detail?.id === sessionId ? detail?.data : undefined
   const exams = current?.monitor ?? []
+  const extendableExams = exams.filter((exam) => exam.extendDeadline)
+  const extensionExam = extendableExams.find((exam) => exam.id === extension?.examId)
+
+  async function extendTime(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!extension || !extensionExam?.extendDeadline || !sessionId || extending) return
+    setExtending(true)
+    try {
+      const result = await request<{ deadline: string }>("/api/asas-monitor", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "extend_time", session_id: sessionId, exam_id: extension.examId,
+          minutes: extension.minutes, deadline: extensionExam.extendDeadline,
+        }),
+      })
+      toast.success(`Batas CBT diperpanjang sampai ${formatDateTimeWIB(result.deadline)}.`)
+      setExtension(null)
+      setRevision((value) => value + 1)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menambah waktu.")
+      setRevision((value) => value + 1)
+    } finally {
+      setExtending(false)
+    }
+  }
   const subjects = [...new Set(exams.map((exam) => exam.mapel))].sort()
   const visibleExams = exams.filter((exam) => !mapel || exam.mapel === mapel)
   const rows = visibleExams.flatMap((exam) => exam.rows.map((row) => ({ ...row, exam })))
@@ -426,6 +455,11 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
             <Button size="sm" variant="outline" onClick={() => setRevision((value) => value + 1)}>
               <RefreshCw className="size-4" aria-hidden="true" /> Refresh
             </Button>
+            {extendableExams.length > 0 && (
+              <Button size="sm" variant="outline" onClick={() => setExtension({ examId: extendableExams[0].id, minutes: 15 })}>
+                Tambah Waktu
+              </Button>
+            )}
             <Dialog>
               <DialogTrigger render={<Button size="sm" className="bg-amber-300 font-semibold text-slate-950 hover:bg-amber-400" />}>
                 <BookOpen className="size-4" aria-hidden="true" /> Panduan Pengawas
@@ -441,6 +475,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                   <li>Kalau token habis, rilis lagi dari panel yang sama. Siswa yang sudah mulai tetap bisa mengerjakan.</li>
                   <li>Jika layar siswa terkunci, buka menu <strong>titik tiga</strong> pada baris siswa lalu pilih <strong>Buka Kunci</strong>. Minta siswa menekan <strong>Cek Status Buka Kunci</strong> jika diperlukan.</li>
                   <li>Gunakan <strong>Reset Ulang Ujian</strong> jika siswa benar-benar harus mengulang. Semua jawaban terhapus dan batas waktu ujian tetap sama.</li>
+                  <li>Admin atau pengawas semua kelas dapat memilih <strong>Tambah Waktu</strong> untuk CBT yang masih berjalan. Batas baru tidak melewati akhir sesi ASAS.</li>
                   <li>Tekan <strong>Refresh</strong> untuk mengambil status terbaru. Koreksi esai dilakukan oleh guru mapel.</li>
                 </ol>
               </DialogContent>
@@ -518,6 +553,39 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           </div>
         </>
       )}
+      <Dialog open={extension !== null} onOpenChange={(open) => { if (!open && !extending) setExtension(null) }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Tambah waktu CBT</DialogTitle>
+            <DialogDescription>Tambahan berlaku untuk seluruh peserta CBT yang dipilih, maksimal sampai akhir sesi ASAS.</DialogDescription>
+          </DialogHeader>
+          {extension && <form className="space-y-3" onSubmit={extendTime}>
+            <label className="grid gap-1 text-sm">CBT
+              <select className={selectClass} value={extension.examId} disabled={extending}
+                onChange={(event) => setExtension({ ...extension, examId: Number(event.target.value) })}>
+                {extendableExams.map((exam) => <option key={exam.id} value={exam.id}>{exam.judul} · {exam.kelas}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">Tambahan (menit)
+              <Input type="number" min={1} max={120} step={1} required value={extension.minutes || ""} disabled={extending}
+                onChange={(event) => setExtension({ ...extension, minutes: Number(event.target.value) })} />
+            </label>
+            {extensionExam?.extendDeadline && session && (
+              <p className="text-sm">
+                Batas lama {formatDateTimeWIB(extensionExam.extendDeadline)}.
+                Batas baru {formatDateTimeWIB(new Date(Math.min(
+                  Date.parse(extensionExam.extendDeadline) + extension.minutes * 60_000,
+                  Date.parse(session.waktu_selesai),
+                )).toISOString())}.
+              </p>
+            )}
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={extending} onClick={() => setExtension(null)}>Batal</Button>
+              <Button type="submit" disabled={extending || !extensionExam}>{extending ? "Menyimpan…" : "Tambah Waktu"}</Button>
+            </DialogFooter>
+          </form>}
+        </DialogContent>
+      </Dialog>
       <Dialog open={resetTarget !== null} onOpenChange={(open) => { if (!open && !resetting) setResetTarget(null) }}>
         <DialogContent>
           <DialogHeader>
