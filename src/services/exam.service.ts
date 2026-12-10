@@ -3,6 +3,7 @@ import { AppError } from "@/lib/api-utils"
 import { gradeLevel } from "@/lib/question-grade"
 import { examDeadline } from "@/lib/exam-datetime"
 import { generateExamToken } from "@/lib/exam-token"
+import { isDueFollowupCbt } from "./exam-scheduled-publish"
 import type { Prisma } from "@/generated/prisma/client"
 import type { ExamType, ExamStatus } from "@/generated/prisma/enums"
 
@@ -124,6 +125,34 @@ export async function finishExpiredCbts(id?: number) {
   `
 }
 
+async function publishDueFollowupCbts(now: Date) {
+  const where = {
+    tipe: "CBT" as const,
+    status: "DRAFT" as const,
+    susulan_dari_id: { not: null },
+    waktu_mulai: { lte: now },
+    waktu_selesai: { gt: now },
+  }
+  const dueExams = await prisma.exam.findMany({
+    where,
+    select: {
+      id: true,
+      tipe: true,
+      status: true,
+      susulan_dari_id: true,
+      waktu_mulai: true,
+      waktu_selesai: true,
+    },
+  })
+  const dueIds = dueExams.filter((exam) => isDueFollowupCbt(exam, now)).map((exam) => exam.id)
+  if (!dueIds.length) return
+
+  await prisma.exam.updateMany({
+    where: { ...where, id: { in: dueIds } },
+    data: { status: "PUBLISH" },
+  })
+}
+
 export const examService = {
   async getAll(teachingClassId?: number) {
     await finishExpiredCbts()
@@ -158,7 +187,11 @@ export const examService = {
   },
 
   async getForStudent(kelas: string, tipe?: ExamType, studentId?: number) {
-    if (!tipe || tipe === "CBT") await finishExpiredCbts()
+    if (!tipe || tipe === "CBT") {
+      const now = new Date()
+      await publishDueFollowupCbts(now)
+      await finishExpiredCbts()
+    }
     const exams = await prisma.exam.findMany({
       where: {
         AND: [

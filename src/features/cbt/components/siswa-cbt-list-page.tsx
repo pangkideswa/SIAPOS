@@ -51,19 +51,46 @@ export function SiswaCBTListPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    fetch("/api/student/exams?tipe=CBT")
-      .then(res => res.json())
-      .then(data => {
-        if (data.data || data.success) {
+    let active = true
+    let isFetching = false
+    let hasShownError = false
+
+    const fetchExams = async () => {
+      if (isFetching) return
+      isFetching = true
+      try {
+        const response = await fetch("/api/student/exams?tipe=CBT")
+        const data = await response.json()
+        if (!response.ok) throw new Error("Gagal memuat daftar ujian CBT")
+        if (active && (data.data || data.success)) {
           const sourceData = Array.isArray(data.data) ? data.data : (data.data?.data || [])
           setExams(sourceData)
         }
-        setIsLoading(false)
-      })
-      .catch(() => {
-        toast.error("Gagal memuat daftar ujian CBT")
-        setIsLoading(false)
-      })
+        hasShownError = false
+      } catch {
+        if (active && !hasShownError) {
+          toast.error("Gagal memuat daftar ujian CBT")
+          hasShownError = true
+        }
+      } finally {
+        isFetching = false
+        if (active) setIsLoading(false)
+      }
+    }
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void fetchExams()
+    }
+
+    void fetchExams()
+    const interval = window.setInterval(refreshWhenVisible, 60_000)
+    document.addEventListener("visibilitychange", refreshWhenVisible)
+
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      document.removeEventListener("visibilitychange", refreshWhenVisible)
+    }
   }, [])
 
   const filteredData = prioritizePublishedExams(exams.filter((item) => {
