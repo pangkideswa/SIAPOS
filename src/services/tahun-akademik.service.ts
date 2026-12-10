@@ -105,7 +105,7 @@ export const tahunAkademikService = {
     await assertUniqueField(
       (value) => tahunAkademikRepository.findFirst({ nama: value }),
       data.nama,
-      "Nama tahun akademik"
+      "Nama tahun ajaran"
     )
     const row = await tahunAkademikRepository.create(toTahunAkademikCreate(data))
     return toTahunAkademik(row)
@@ -118,7 +118,7 @@ export const tahunAkademikService = {
     await assertUniqueField(
       (value) => tahunAkademikRepository.findFirst({ nama: value }),
       data.nama,
-      "Nama tahun akademik",
+      "Nama tahun ajaran",
       id
     )
     const row = await tahunAkademikRepository.update(id, toTahunAkademikCreate(data))

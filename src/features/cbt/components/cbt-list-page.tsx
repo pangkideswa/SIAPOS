@@ -8,10 +8,12 @@ import { DataTable, type Column } from "@/components/ui/data-table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { PaginationControls } from "@/components/ui/pagination-controls"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
-import { Plus, Pencil, Trash2, Eye, Search, KeyRound, Copy, RefreshCw } from "lucide-react"
+import { Plus, Pencil, Trash2, Eye, Search, KeyRound, Copy, RefreshCw, MoreHorizontal } from "lucide-react"
 import { toast } from "sonner"
 import { formatDateTimeWIB } from "@/lib/date-utils"
 import { CBTFormDialog } from "./cbt-form-dialog"
@@ -70,6 +72,7 @@ export function CBTListPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<CBTExam | null>(null)
   const [deletingItem, setDeletingItem] = useState<CBTExam | null>(null)
+  const [remedial, setRemedial] = useState(false)
   const [susulanSource, setSusulanSource] = useState<CBTExam | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [data, setData] = useState<CBTExam[]>([])
@@ -196,6 +199,21 @@ export function CBTListPage() {
 
   const mapelOptions = Array.from(new Set(data.map((d) => d.mata_pelajaran))).filter((m): m is string => Boolean(m))
   const kelasOptions = Array.from(new Set(data.map((d) => d.kelas))).filter((k): k is string => Boolean(k))
+
+  function openFollowup(item: CBTExam, isRemedial: boolean) {
+    setRemedial(isRemedial)
+    setSusulanSource(item)
+  }
+
+  function openEdit(item: CBTExam) {
+    setEditingItem(item)
+    setFormDialogOpen(true)
+  }
+
+  function openDelete(item: CBTExam) {
+    setDeletingItem(item)
+    setDeleteDialogOpen(true)
+  }
 
   const columns: Column<CBTExam>[] = [
     selectionColumn,
@@ -334,9 +352,14 @@ export function CBTListPage() {
             <span>Monitor</span>
           </Button>
           {!item.susulan_dari_id && (
-            <Button variant="outline" size="sm" className="h-8" onClick={() => setSusulanSource(item)}>
-              Buat Susulan
-            </Button>
+            <>
+              <Button variant="outline" size="sm" className="h-8" onClick={() => openFollowup(item, false)}>
+                Buat Susulan
+              </Button>
+              <Button variant="outline" size="sm" className="h-8" onClick={() => openFollowup(item, true)}>
+                Buat Remedial
+              </Button>
+            </>
           )}
           <Button
             variant="ghost"
@@ -344,10 +367,7 @@ export function CBTListPage() {
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
             title="Edit"
             aria-label="Edit"
-            onClick={() => {
-              setEditingItem(item as unknown as CBTExam)
-              setFormDialogOpen(true)
-            }}
+            onClick={() => openEdit(item)}
           >
             <Pencil className="h-4 w-4" />
           </Button>
@@ -357,10 +377,7 @@ export function CBTListPage() {
             className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
             title="Hapus"
             aria-label="Hapus"
-            onClick={() => {
-              setDeletingItem(item as unknown as CBTExam)
-              setDeleteDialogOpen(true)
-            }}
+            onClick={() => openDelete(item)}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -477,19 +494,81 @@ export function CBTListPage() {
       </div>
 
       {selectionActions}
-      <DataTable<CBTExam>
-        page={page}
-        perPage={perPage}
-        total={filteredData.length}
-        onPageChange={setPage}
-        data={paginatedData}
-        columns={columns}
-        emptyMessage="Tidak ada ujian CBT ditemukan"
-        onRowClick={(row) => router.push(`/guru/cbt/${row.id}`)}
-      />
+      <div className="hidden lg:block">
+        <DataTable<CBTExam>
+          data={paginatedData}
+          columns={columns}
+          emptyMessage="Tidak ada ujian CBT ditemukan"
+          onRowClick={(row) => router.push(`/guru/cbt/${row.id}`)}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+        {paginatedData.some((item) => item.status !== "Draft") && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
+            {selectionColumn.header}
+            <span>Pilih semua di halaman ini</span>
+          </div>
+        )}
+        {paginatedData.length === 0 && (
+          <p className="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground sm:col-span-2">
+            Tidak ada ujian CBT ditemukan
+          </p>
+        )}
+        {paginatedData.map((item) => (
+          <article key={item.id} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="min-w-0 break-words text-sm font-semibold">{item.nama_ujian}</h2>
+              <Badge className={STATUS_CBT_COLORS[item.status]}>{item.status}</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {[item.mata_pelajaran, item.kelas, item.guru_nama].filter(Boolean).join(" · ")}
+            </p>
+            <p className="text-sm">
+              {item.tanggal_mulai
+                ? formatDateTimeWIB(item.tanggal_mulai, { includeYear: false })
+                : "Jadwal belum diatur"}
+              {item.tanggal_mulai && item.tanggal_berakhir && (
+                <> s.d. {formatDateTimeWIB(item.tanggal_berakhir, { includeYear: false })}</>
+              )}
+              {item.durasi > 0 && <span className="block text-xs text-muted-foreground">{item.durasi} menit</span>}
+            </p>
+            {item.token && <p className="text-xs">Token <span className="font-mono font-semibold">{item.token}</span></p>}
+            <div className="mt-auto flex items-center gap-2 border-t pt-3">
+              {selectionColumn.render(item)}
+              <Button variant="outline" className="flex-1" onClick={() => router.push(`/guru/cbt/${item.id}`)}>
+                <Eye className="h-4 w-4" /> Monitor
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant="outline" />}>
+                  <MoreHorizontal className="h-4 w-4" /> Aksi
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {!item.susulan_dari_id && (
+                    <>
+                      <DropdownMenuItem onClick={() => openFollowup(item, false)}>Buat Susulan</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openFollowup(item, true)}>Buat Remedial</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  {item.token && <DropdownMenuItem onClick={() => handleCopyToken(item.token || "")}>Salin Token</DropdownMenuItem>}
+                  <DropdownMenuItem disabled={isTokenActionId === item.id} onClick={() => void handleToggleToken(item.id, "generate")}>
+                    {item.token ? "Ganti Token Baru" : "Rilis Token"}
+                  </DropdownMenuItem>
+                  {Boolean(item.paket_soal_id) && (
+                    <DropdownMenuItem onClick={() => router.push(`/guru/paket-soal/${item.paket_soal_id}`)}>Atur Bobot Soal</DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => openEdit(item)}>Edit CBT</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={() => openDelete(item)}>Hapus CBT</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </article>
+        ))}
+      </div>
+      <PaginationControls page={page} perPage={perPage} total={filteredData.length} onPageChange={setPage} />
 
       {susulanSource && (
-        <CBTSusulanDialog exam={susulanSource} onClose={() => setSusulanSource(null)} onCreated={() => {
+        <CBTSusulanDialog remedial={remedial} exam={susulanSource} onClose={() => setSusulanSource(null)} onCreated={() => {
           setSusulanSource(null)
           setStatusFilter("Draft")
           setPage(1)

@@ -149,13 +149,13 @@ export function PaketSoalListPage() {
       className: "w-[120px]",
       render: (item) => (
         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Lihat" aria-label="Lihat" onClick={() => router.push(`${basePath}/paket-soal/${item.id}`)}>
+          <Button variant="ghost" size="icon" className="size-10 lg:size-8" title="Lihat" aria-label="Lihat" onClick={() => router.push(`${basePath}/paket-soal/${item.id}`)}>
             <Eye className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="size-10 lg:size-8"
             title="Edit"
             aria-label="Edit"
             onClick={async () => {
@@ -185,14 +185,14 @@ export function PaketSoalListPage() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="size-10 lg:size-8"
             title="Duplikat"
             aria-label="Duplikat"
             onClick={() => handleDuplicate(item as unknown as PaketSoal)}
           >
             <Copy className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" title="Hapus" aria-label="Hapus" onClick={() => { setDeletingItem(item as unknown as PaketSoal); setDeleteDialogOpen(true) }}>
+          <Button variant="ghost" size="icon" className="size-10 lg:size-8 text-destructive" title="Hapus" aria-label="Hapus" onClick={() => { setDeletingItem(item as unknown as PaketSoal); setDeleteDialogOpen(true) }}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
@@ -339,27 +339,27 @@ export function PaketSoalListPage() {
         }
       />
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:gap-3">
+        <div className="relative col-span-2 min-w-0 lg:min-w-64 lg:flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Cari nama paket, mapel, guru..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} className="pl-9" />
         </div>
         <Select value={mapelFilter === "semua" ? undefined : mapelFilter} onValueChange={(v) => { if (v) { setMapelFilter(v); setPage(1) } }}>
-          <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Mapel" /></SelectTrigger>
+          <SelectTrigger className="w-full min-w-0 lg:w-[150px]"><SelectValue placeholder="Mapel" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Mapel</SelectItem>
             {mapelOptions.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={guruFilter === "semua" ? undefined : guruFilter} onValueChange={(v) => { if (v) { setGuruFilter(v); setPage(1) } }}>
-          <SelectTrigger className="w-full sm:w-[150px]"><SelectValue placeholder="Guru" /></SelectTrigger>
+          <SelectTrigger className="w-full min-w-0 lg:w-[150px]"><SelectValue placeholder="Guru" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Guru</SelectItem>
             {guruOptions.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={statusFilter === "semua" ? undefined : statusFilter} onValueChange={(v) => { if (v) { setStatusFilter(v); setPage(1) } }}>
-          <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger className="col-span-2 w-full min-w-0 lg:w-[130px]"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Status</SelectItem>
             {STATUS_PAKET_SOAL_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -368,7 +368,7 @@ export function PaketSoalListPage() {
       </div>
 
       {selectionActions}
-      <DataTable
+      <DataTable mobileTitleKey="nama_paket"
         page={page}
         perPage={perPage}
         total={filteredData.length}

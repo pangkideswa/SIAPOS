@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       teacherSubjectAssignmentSchema,
       await request.json()
     )
-    const assignment = await teachingClassService.createAssignment(body)
+    const assignment = await teachingClassService.saveAssignment(body)
     return created(assignment, "Penugasan guru berhasil ditambahkan")
   } catch (error) {
     return apiError(error, 422)

@@ -16,8 +16,8 @@ export function TahunAjaranOptions({ legacyYears }: { legacyYears: readonly stri
       {years.map((year) => (
         <SelectItem key={year} value={year}>{year}</SelectItem>
       ))}
-      {isPending && <p className="px-2 py-1 text-xs">Memuat tahun akademik…</p>}
-      {isError && <p role="alert" className="px-2 py-1 text-xs">Gagal memuat tahun akademik</p>}
+      {isPending && <p className="px-2 py-1 text-xs">Memuat tahun ajaran…</p>}
+      {isError && <p role="alert" className="px-2 py-1 text-xs">Gagal memuat tahun ajaran</p>}
     </>
   )
 }

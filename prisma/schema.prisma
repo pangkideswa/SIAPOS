@@ -23,6 +23,38 @@ enum Role {
   WALI
 }
 
+enum SchoolPackage {
+  POS
+  CBT
+  ALL_IN_ONE
+}
+
+model School {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String
+  name_key    String         @unique
+  package     SchoolPackage?
+  starts_on   DateTime?      @db.Date
+  ends_on     DateTime?      @db.Date
+  created_at  DateTime       @default(now())
+  updated_at  DateTime       @updatedAt
+  first_admin SchoolAdmin?
+
+  @@map("schools")
+}
+
+model SchoolAdmin {
+  id            String   @id @default(uuid()) @db.Uuid
+  school_id     String   @unique @db.Uuid
+  school        School   @relation(fields: [school_id], references: [id], onDelete: Restrict)
+  name          String
+  email         String   @unique
+  password_hash String
+  created_at    DateTime @default(now())
+
+  @@map("school_admins")
+}
+
 enum AccountStatus {
   BELUM_AKTIF
   AKTIF
@@ -729,6 +761,7 @@ model Exam {
   token             String?
   token_expires_at  DateTime?
   susulan_dari_id   Int?
+  is_remedial        Boolean        @default(false)
   susulan_dari      Exam?          @relation("CbtSusulan", fields: [susulan_dari_id], references: [id], onDelete: Restrict)
   ujian_susulan     Exam[]         @relation("CbtSusulan")
   status            ExamStatus     @default(DRAFT)

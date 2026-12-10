@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       const { participants, token, ...rest } = item
       return {
         ...rest,
-        has_token: Boolean(token),
+        has_token: item.tipe === "CBT" && Boolean(token),
         participant,
       }
     })

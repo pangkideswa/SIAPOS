@@ -152,7 +152,7 @@ export function JadwalPelajaranListPage() {
             </CardHeader>
             <CardContent>
               <div className="rounded-lg border border-border overflow-hidden">
-                <table className="w-full text-sm">
+                <table role="table" className="mobile-table-cards w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground w-20">Jam</th>
@@ -173,18 +173,18 @@ export function JadwalPelajaranListPage() {
                             : ""
                         }
                       >
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap font-medium">
+                        <td data-label="Jam (WIB)" className="px-4 py-3 text-muted-foreground whitespace-nowrap font-medium">
                           {jadwal.jam_mulai} - {jadwal.jam_selesai} WIB
                         </td>
                         <td className="px-4 py-3 font-medium">{jadwal.mata_pelajaran}</td>
-                        <td className="px-4 py-3">{jadwal.guru_nama}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Guru" className="px-4 py-3">{jadwal.guru_nama}</td>
+                        <td data-label="Kelas" className="px-4 py-3">
                           <Badge className="bg-primary/10 text-primary">{jadwal.kelas}</Badge>
                         </td>
-                        <td className="px-4 py-3 hidden sm:table-cell text-muted-foreground">
+                        <td data-label="Ruang" className="px-4 py-3 hidden sm:table-cell text-muted-foreground">
                           {jadwal.ruang}
                         </td>
-                        <td className="px-4 py-3 hidden md:table-cell">
+                        <td data-label="Status" className="px-4 py-3 hidden md:table-cell">
                           <Badge className={STATUS_JADWAL_COLORS[jadwal.status] ?? ""}>
                             {jadwal.status}
                           </Badge>

@@ -66,6 +66,10 @@ export const teachingClassRepository = {
     })
   },
 
+  async updateWithRelations(id: number, data: TeachingClassUpdateData) {
+    return prisma.teachingClass.update({ where: { id }, data, include: ASSIGNMENT_INCLUDE })
+  },
+
   async update(
     id: number,
     data: TeachingClassUpdateData

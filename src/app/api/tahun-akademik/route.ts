@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const tahunAkademik = await tahunAkademikService.create(
       body as unknown as TahunAkademikCreateInput
     )
-    return created(tahunAkademik, "Tahun akademik berhasil ditambahkan")
+    return created(tahunAkademik, "Tahun ajaran berhasil ditambahkan")
   } catch (error) {
     return apiError(error, 422)
   }

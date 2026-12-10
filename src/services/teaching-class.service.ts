@@ -233,8 +233,9 @@ export const teachingClassService = {
     return rows.map(toTeacherSubject)
   },
 
-  async createAssignment(
-    data: TeacherSubjectCreateInput
+  async saveAssignment(
+    data: TeacherSubjectCreateInput,
+    id?: number,
   ): Promise<TeacherSubject> {
     let teacher: { id: number; nama_lengkap: string } | null =
       await teachingClassAssignmentRepository.getTeacherById(data.teacher_id)
@@ -258,17 +259,22 @@ export const teachingClassService = {
     if (!classroom) {
       throw new AppError("Kelas tidak ditemukan.", 422)
     }
-    const activeTahunAkademik = await tahunAkademikRepository.findActive()
-    const tahunAjaran = activeTahunAkademik ? activeTahunAkademik.nama : "2026/2027"
-
-    const row = await teachingClassRepository.createWithRelations({
+    const assignment = {
       teacher_id: teacher.id,
       subject_id: data.subject_id,
       classroom_id: data.class_id,
       guru_nama: teacher.nama_lengkap,
       mata_pelajaran: subject.name,
       kelas: classroom.name,
-      tahun_ajaran: tahunAjaran,
+    }
+    if (id !== undefined) {
+      return toTeacherSubject(await teachingClassRepository.updateWithRelations(id, assignment))
+    }
+
+    const activeTahunAkademik = await tahunAkademikRepository.findActive()
+    const row = await teachingClassRepository.createWithRelations({
+      ...assignment,
+      tahun_ajaran: activeTahunAkademik?.nama ?? "2026/2027",
       semester: "Ganjil",
       status: "Aktif",
     })

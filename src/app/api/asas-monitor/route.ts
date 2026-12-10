@@ -243,6 +243,29 @@ export async function PUT(request: NextRequest) {
   }
 }
 
+export async function DELETE(request: NextRequest) {
+  try {
+    await requireAdmin()
+    const { session_id: id } = parseWithSchema(z.object({ session_id: idSchema }), await request.json())
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "asas_sessions" WHERE id = ${id} FOR UPDATE`
+      const slot = await tx.asasSession.findUnique({
+        where: { id },
+        select: { waktu_mulai: true, waktu_selesai: true, _count: { select: { exams: true } } },
+      })
+      if (!slot) throw new AppError("Slot jadwal ASAS tidak ditemukan.", 404)
+      const now = new Date()
+      if (slot._count.exams > 0 && slot.waktu_mulai <= now && now < slot.waktu_selesai) {
+        throw new AppError("Slot dengan CBT yang sedang berlangsung bisa dihapus setelah sesi selesai.", 409)
+      }
+      await tx.asasSession.delete({ where: { id } })
+    })
+    return ok({ id })
+  } catch (error) {
+    return apiError(error)
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const user = await requireApiUser("admin", "super_admin", "guru")

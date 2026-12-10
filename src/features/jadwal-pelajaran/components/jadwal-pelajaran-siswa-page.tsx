@@ -100,7 +100,7 @@ export function JadwalPelajaranSiswaPage() {
             </CardHeader>
             <CardContent>
               <div className="rounded-lg border border-border overflow-hidden">
-                <table className="w-full text-sm">
+                <table role="table" className="mobile-table-cards w-full text-sm">
                   <thead>
                     <tr className="bg-muted/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground w-28">
@@ -127,16 +127,16 @@ export function JadwalPelajaranSiswaPage() {
                             : ""
                         }
                       >
-                        <td className="px-4 py-3 text-muted-foreground whitespace-nowrap font-medium">
+                        <td data-label="Jam (WIB)" className="px-4 py-3 text-muted-foreground whitespace-nowrap font-medium">
                           {jadwal.jam_mulai} - {jadwal.jam_selesai} WIB
                         </td>
                         <td className="px-4 py-3 font-medium">
                           {jadwal.mata_pelajaran}
                         </td>
-                        <td className="px-4 py-3 hidden sm:table-cell">
+                        <td data-label="Guru" className="px-4 py-3 hidden sm:table-cell">
                           {jadwal.guru_nama}
                         </td>
-                        <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
+                        <td data-label="Ruang" className="px-4 py-3 hidden md:table-cell text-muted-foreground">
                           <Badge variant="outline">{jadwal.ruang}</Badge>
                         </td>
                       </tr>

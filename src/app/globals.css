@@ -4,6 +4,101 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@media (width < 48rem) {
+  .mobile-table-cards,
+  .mobile-table-cards > tbody,
+  .mobile-table-cards > tbody > tr,
+  .mobile-table-cards > tbody > tr > td:not(.hidden),
+  .mobile-table-cards > tbody > tr > td[data-label] {
+    display: block;
+    min-width: 0;
+  }
+
+  .mobile-table-cards > thead:not(:has([data-mobile-controls])) {
+    display: none;
+  }
+
+  .mobile-table-cards > thead:has([data-mobile-controls]),
+  .mobile-table-cards > thead:has([data-mobile-controls]) > tr,
+  .mobile-table-cards [data-mobile-controls] {
+    display: block;
+    width: auto;
+  }
+
+  .mobile-table-cards > thead:has([data-mobile-controls]) th:not([data-mobile-controls]) {
+    display: none;
+  }
+
+  .mobile-table-cards > tbody {
+    padding: 0.5rem;
+  }
+
+  .mobile-table-cards > tbody > tr {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .mobile-table-cards > tbody > tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .mobile-table-cards > tbody > tr > td {
+    width: auto;
+    padding: 0.25rem 0.5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-table-cards > tbody > tr > td[data-label]::before {
+    display: block;
+    color: var(--muted-foreground);
+    content: attr(data-label);
+    font-size: 0.75rem;
+  }
+
+  .asas-participant-table > tbody {
+    padding: 0;
+  }
+
+  .asas-participant-table > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .asas-participant-table > tbody > tr > td {
+    padding: 0;
+  }
+
+  .asas-participant-table .asas-participant-name,
+  .asas-participant-table .asas-participant-exam,
+  .asas-participant-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+
+  .asas-participant-table tr:has(.asas-participant-actions button) .asas-participant-name {
+    min-height: 2rem;
+    padding-right: 2.5rem;
+    align-content: center;
+  }
+
+  .asas-participant-table .asas-participant-exam {
+    grid-row: 2;
+  }
+
+  .asas-participant-table .asas-participant-actions {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

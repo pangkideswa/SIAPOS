@@ -51,6 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  School: 'School',
+  SchoolAdmin: 'SchoolAdmin',
   User: 'User',
   Account: 'Account',
   Session: 'Session',
@@ -100,6 +102,32 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const SchoolScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  name_key: 'name_key',
+  package: 'package',
+  starts_on: 'starts_on',
+  ends_on: 'ends_on',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type SchoolScalarFieldEnum = (typeof SchoolScalarFieldEnum)[keyof typeof SchoolScalarFieldEnum]
+
+
+export const SchoolAdminScalarFieldEnum = {
+  id: 'id',
+  school_id: 'school_id',
+  name: 'name',
+  email: 'email',
+  password_hash: 'password_hash',
+  created_at: 'created_at'
+} as const
+
+export type SchoolAdminScalarFieldEnum = (typeof SchoolAdminScalarFieldEnum)[keyof typeof SchoolAdminScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {
@@ -573,6 +601,7 @@ export const ExamScalarFieldEnum = {
   token: 'token',
   token_expires_at: 'token_expires_at',
   susulan_dari_id: 'susulan_dari_id',
+  is_remedial: 'is_remedial',
   status: 'status',
   created_at: 'created_at',
   updated_at: 'updated_at'

@@ -79,6 +79,8 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [detail, setDetail] = useState<{ id: number; data: Monitor } | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [slotToDelete, setSlotToDelete] = useState<Session | null>(null)
+  const [deletingSlot, setDeletingSlot] = useState(false)
   const [mapel, setMapel] = useState("")
   const [kelas, setKelas] = useState("")
   const [search, setSearch] = useState("")
@@ -165,6 +167,27 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
       toast.error(err instanceof Error ? err.message : "Gagal menyimpan sesi.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function deleteSlot() {
+    if (!slotToDelete || deletingSlot) return
+    const { id } = slotToDelete
+    setDeletingSlot(true)
+    try {
+      await request("/api/asas-monitor", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: id }),
+      })
+      setDirectory((current) => current && { ...current, sessions: current.sessions.filter((slot) => slot.id !== id) })
+      setDraft((current) => current?.id === id ? null : current)
+      setSessionId((current) => current === id ? null : current)
+      setSlotToDelete(null)
+      toast.success("Slot jadwal ASAS dihapus.")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus slot jadwal.")
+    } finally {
+      setDeletingSlot(false)
     }
   }
 
@@ -407,7 +430,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
       )}
       {isSchedule && directory?.admin && directory.sessions.length > 0 && (
         <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-left text-sm">
+          <table role="table" className="mobile-table-cards w-full text-left text-sm">
             <thead className="bg-muted">
               <tr>
                 <th scope="col" className="px-3 py-2">Slot</th>
@@ -419,13 +442,16 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
               {directory.sessions.map((item) => (
                 <tr key={item.id} className="border-t align-top">
                   <td className="px-3 py-2 font-medium">{item.nama}</td>
-                  <td className="px-3 py-2">
+                  <td data-label="Jadwal (WIB)" className="px-3 py-2">
                     {formatDateTimeWIB(item.waktu_mulai)}<br />
                     s.d. {formatDateTimeWIB(item.waktu_selesai)}
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-1.5">
                       <Button size="sm" variant="outline" disabled={saving} onClick={() => setDraft(editSlot(item, "slot"))}>Edit Slot</Button>
+                      <Button size="sm" variant="outline" className="text-destructive" disabled={saving} onClick={() => setSlotToDelete(item)}>
+                        Hapus Slot
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -524,31 +550,31 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           {!mapel && visibleExams.length > 1 && (
             <p className="text-xs text-muted-foreground">Ringkasan menghitung status per siswa per ujian. Pilih mapel untuk mempersempit tampilan.</p>
           )}
-          <div className="max-h-[65dvh] overflow-auto rounded-lg border bg-card">
-            <table className="w-full text-left text-sm">
+          <div className="md:max-h-[65dvh] md:overflow-auto md:rounded-lg md:border md:bg-card">
+            <table role="table" className="mobile-table-cards asas-participant-table w-full text-left text-sm">
               <thead className="sticky top-0 bg-muted">
                 <tr>{["Siswa", "Kelas", "Ujian", "Status", "Progres", "Pelanggaran", "Aksi"].map((title) => <th key={title} scope="col" className="px-3 py-2">{title}</th>)}</tr>
               </thead>
               <tbody>
                 {visibleRows.map((row) => (
                   <tr key={`${row.exam.id}-${row.studentId}`} className="border-t">
-                    <td className="px-3 py-2 font-medium">{row.nama}</td>
-                    <td className="px-3 py-2">{row.kelas}</td>
-                    <td className="px-3 py-2">{row.exam.canManageExam
+                    <td className="asas-participant-name px-3 py-2 font-medium">{row.nama}</td>
+                    <td data-label="Kelas" className="px-3 py-2">{row.kelas}</td>
+                    <td data-label="Ujian" className="asas-participant-exam px-3 py-2">{row.exam.canManageExam
                       ? <Link className="text-primary hover:underline" href={`/guru/cbt/${row.exam.id}`}>{row.exam.judul}</Link>
                       : row.exam.judul}</td>
-                    <td className="px-3 py-2"><Badge className={statusColors[row.status]}>
+                    <td data-label="Status" className="px-3 py-2"><Badge className={statusColors[row.status]}>
                       {statusLabels[row.status as keyof typeof statusLabels] ?? row.status}
                     </Badge></td>
-                    <td className="px-3 py-2">
+                    <td data-label="Progres" className="px-3 py-2">
                       <span className="tabular-nums">{row.answered}/{row.exam.questionCount}</span>
                       <progress aria-label="Progres soal" className="block h-1.5 w-full min-w-14 accent-primary"
                         max={Math.max(1, row.exam.questionCount)} value={row.answered} />
                     </td>
-                    <td className="px-3 py-2">{row.violations > 0
+                    <td data-label="Pelanggaran" className="px-3 py-2">{row.violations > 0
                       ? <Badge variant="destructive">{row.violations}</Badge>
                       : <span className="text-muted-foreground">0</span>}</td>
-                    <td className="px-3 py-2">
+                    <td className="asas-participant-actions px-3 py-2">
                       {row.exam.active && row.participantId !== null && (row.status === "CURANG" || row.resetStartedAt) && (
                         <DropdownMenu>
                           <DropdownMenuTrigger
@@ -580,6 +606,24 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
           </div>
         </>
       )}
+      <Dialog open={slotToDelete !== null} onOpenChange={(open) => { if (!open && !deletingSlot) setSlotToDelete(null) }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Hapus Slot Jadwal ASAS</DialogTitle>
+            <DialogDescription>
+              Slot {slotToDelete?.nama} akan hilang dari jadwal dan Monitor ASAS.
+              {Boolean(slotToDelete?.exams?.length || slotToDelete?.proctors?.length) &&
+                " Hubungan CBT dan penugasan pengawas pada slot ini juga dilepas. Ujian, jawaban, dan nilai siswa tetap tersimpan."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" disabled={deletingSlot} onClick={() => setSlotToDelete(null)}>Batal</Button>
+            <Button variant="destructive" disabled={deletingSlot} onClick={() => void deleteSlot()}>
+              {deletingSlot ? "Menghapus…" : "Hapus Slot"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={extension !== null} onOpenChange={(open) => { if (!open && !extending) setExtension(null) }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>

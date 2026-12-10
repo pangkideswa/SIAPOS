@@ -241,7 +241,7 @@ export function GuruAbsensiInputPage() {
       </div>
 
       <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <table className="w-full text-sm">
+        <table role="table" className="mobile-table-cards w-full text-sm">
           <thead>
             <tr className="bg-muted/50">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground w-12">
@@ -283,7 +283,7 @@ export function GuruAbsensiInputPage() {
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <Badge variant="outline">{siswa.kelas}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     <div className="flex gap-1 flex-wrap">
                       {STATUS_KEHADIRAN_OPTIONS.map((status) => (
                         <button

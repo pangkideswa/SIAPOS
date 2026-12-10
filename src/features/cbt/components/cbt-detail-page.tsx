@@ -361,74 +361,39 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     }
   }
 
-  // Export CSV
-  function handleExportCSV() {
-    if (!data || !data.participants || data.participants.length === 0) {
+  async function handleExportExcel() {
+    if (!data || filteredParticipants.length === 0) {
       toast.error("Tidak ada data untuk diekspor")
       return
     }
 
     const exam = data.exam
     const totalSoal = data.total_soal || exam.paket_soal?._count?.items || 0
-    const kkm = exam.kkm || 75
+    const kkm = exam.kkm ?? 75
+    const rows = filteredParticipants.map((participant: any, index: number) => ({
+      No: index + 1,
+      "Nama Siswa": participant.student?.nama_lengkap || participant.student?.user?.name || "-",
+      NISN: String(participant.student?.nisn || participant.student?.nis || "-"),
+      Kelas: participant.student?.kelas || exam.kelas || "-",
+      "Status Ujian": participant.status,
+      "Soal Terjawab": `${participant.answers?.length ?? 0}/${totalSoal}`,
+      Benar: participant.answers?.filter((answer: { is_correct: boolean | null }) => answer.is_correct).length ?? 0,
+      Salah: participant.answers?.filter((answer: { is_correct: boolean | null; selected_option_id: number | null }) =>
+        answer.is_correct === false && answer.selected_option_id).length ?? 0,
+      "Nilai Akhir": participant.nilai_akhir == null ? null : Number(participant.nilai_akhir),
+      KKM: kkm,
+      Keterangan: participant.nilai_akhir == null ? "-" : Number(participant.nilai_akhir) >= kkm ? "LULUS" : "REMEDIAL",
+      "Jumlah Pelanggaran": participant.violation_count ?? 0,
+    }))
 
-    const headers = [
-      "No",
-      "Nama Siswa",
-      "NISN",
-      "Kelas",
-      "Status Ujian",
-      "Soal Terjawab",
-      "Benar",
-      "Salah",
-      "Nilai Akhir",
-      "KKM",
-      "Keterangan",
-      "Jumlah Pelanggaran",
-    ]
-
-    const rows = filteredParticipants.map((p: any, idx: number) => {
-      const studentName = p.student?.nama_lengkap || p.student?.user?.name || "Unknown"
-      const nisn = p.student?.nisn || p.student?.nis || "-"
-      const kelas = p.student?.kelas || exam.kelas || "-"
-      const status = p.status
-      const totalAnswers = p.answers?.length || 0
-      const benar = p.answers?.filter((a: any) => a.is_correct).length || 0
-      const salah = p.answers?.filter((a: any) => !a.is_correct && a.selected_option_id).length || 0
-      const nilai = p.nilai_akhir !== null ? Math.round(Number(p.nilai_akhir)) : "-"
-      const keterangan = p.nilai_akhir !== null ? (p.nilai_akhir >= kkm ? "LULUS" : "REMEDIAL") : "-"
-      const violations = p.violation_count || 0
-
-      return [
-        idx + 1,
-        `"${studentName.replace(/"/g, '""')}"`,
-        `"${nisn}"`,
-        `"${kelas}"`,
-        `"${status}"`,
-        `"${totalAnswers}/${totalSoal}"`,
-        benar,
-        salah,
-        nilai,
-        kkm,
-        `"${keterangan}"`,
-        violations,
-      ].join(",")
-    })
-
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n")
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.setAttribute("href", url)
-    link.setAttribute(
-      "download",
-      `Rekap_Nilai_${exam.judul.replace(/[^a-zA-Z0-9]/g, "_")}_${new Date().toISOString().slice(0, 10)}.csv`
-    )
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-    toast.success("Rekap nilai berhasil diunduh (CSV)")
+    try {
+      const { exportToExcel } = await import("@/lib/excel-export")
+      const title = exam.judul.replace(/[^a-zA-Z0-9]/g, "_")
+      exportToExcel(rows, `Rekap_Nilai_${title}_${new Date().toISOString().slice(0, 10)}`, "Rekap CBT")
+      toast.success("Rekap nilai berhasil diunduh")
+    } catch {
+      toast.error("Gagal mengunduh rekap nilai")
+    }
   }
 
   if (isLoading) {
@@ -727,7 +692,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                     <li>Gunakan <strong>Reset Ulang Ujian</strong> melalui menu titik tiga jika kendala mengharuskan siswa mengulang dari awal. Reset menghapus jawaban dan progres percobaan siswa tersebut. Siswa harus mulai lagi sebelum batas waktu bersama habis.</li>
                     <li>Waktu pengerjaan mengikuti jadwal mulai dan durasi ujian di server. Siswa yang terlambat hanya mendapat sisa waktu sampai batas ujian.</li>
                     <li>Pantau status, progres soal, dan pelanggaran di Daftar Pengawasan Peserta. Gunakan Refresh jika data belum terlihat terbaru.</li>
-                    <li>Setelah ujian, periksa status peserta dan gunakan Export Rekap (CSV) untuk mengunduh rekap.</li>
+                    <li>Setelah ujian, periksa status peserta dan gunakan Ekspor Rekap Excel untuk mengunduh rekap.</li>
                   </ol>
                 </DialogContent>
               </Dialog>
@@ -769,9 +734,9 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                 Selesaikan Semua ({mengerjakanCount})
               </Button>
             )}
-            <Button size="sm" onClick={handleExportCSV} className="bg-primary text-white">
+            <Button size="sm" onClick={handleExportExcel} className="bg-primary text-white">
               <Download className="mr-1.5 h-4 w-4" />
-              Export Rekap (CSV)
+              Ekspor Rekap Excel
             </Button>
           </div>
         }

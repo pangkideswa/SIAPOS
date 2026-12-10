@@ -29,7 +29,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ClipboardX, FileOutput } from "lucide-react"
 
 const PER_PAGE = 10
-const GURU_LOGIN = "Asep Nugraha"
 
 type Row = Record<string, unknown> & {
   id: number
@@ -45,12 +44,8 @@ type Row = Record<string, unknown> & {
 }
 
 export function NilaiAkademikGuruPage() {
-  const { data = [] } = useNilai()
+  const { data: items = [] } = useNilai()
   const updateNilai = useUpdateNilai()
-  const items = useMemo(
-    () => data.filter((d) => d.guru_nama === GURU_LOGIN),
-    [data]
-  )
   const [search, setSearch] = useState("")
   const [mapelFilter, setMapelFilter] = useState("semua")
   const [kelasFilter, setKelasFilter] = useState("semua")

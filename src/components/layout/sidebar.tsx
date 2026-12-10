@@ -44,6 +44,7 @@ const navItems: NavEntry[] = [
   { type: "label", label: "Utama" },
   { type: "item", label: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ["super_admin", "admin"] },
   { type: "item", label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone, roles: ["super_admin", "admin"] },
+  { type: "item", label: "Sekolah & Paket", href: "/admin/sekolah-paket", icon: School, roles: ["super_admin"] },
   
   { type: "label", label: "Data Master" },
   { type: "item", label: "Pengguna", href: "/admin/users", icon: Users, roles: ["super_admin", "admin"] },
@@ -54,7 +55,7 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Mata Pelajaran", href: "/admin/subjects", icon: BookMarked, roles: ["super_admin", "admin"] },
   { type: "item", label: "Slot Jadwal ASAS", href: "/admin/jadwal-asas", icon: Calendar, roles: ["super_admin", "admin"] },
   
-  { type: "item", label: "Tahun Akademik", href: "/admin/tahun-akademik", icon: CalendarDays, roles: ["super_admin"] },
+  { type: "item", label: "Tahun Ajaran", href: "/admin/tahun-akademik", icon: CalendarDays, roles: ["super_admin"] },
 
   { type: "label", label: "Akademik & KBM" },
   { type: "item", label: "Kalender Akademik", href: "/admin/kalender-akademik", icon: CalendarDays, roles: ["super_admin", "admin"] },
@@ -73,8 +74,6 @@ const navItems: NavEntry[] = [
   { type: "item", label: "Monitor ASAS", href: "/guru/cbt/monitor-asas", icon: Monitor, roles: ["super_admin", "admin"] },
   { type: "item", label: "Hasil Ujian", href: "/guru/hasil-ujian", icon: ClipboardCheck, roles: ["super_admin", "admin"] },
 
-  { type: "label", label: "Mendatang" },
-  { type: "item", label: "PKL", href: "/admin/pkl", icon: Award, roles: ["super_admin", "admin"] },
   { type: "item", label: "Analitik", href: "/guru/analitik", icon: BarChart3, roles: ["super_admin", "admin"] },
 
   // --- GURU ---

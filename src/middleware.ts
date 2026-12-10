@@ -42,8 +42,10 @@ function applyRateLimit(ip: string, pathname: string, userId?: string): boolean 
 
 const ROLE_ROUTES: { prefix: string; roles: UserRole[] }[] = [
   { prefix: "/admin/tahun-akademik", roles: ["super_admin"] },
+  { prefix: "/admin/sekolah-paket", roles: ["super_admin"] },
   { prefix: "/admin", roles: ["super_admin", "admin"] },
   { prefix: "/guru/hasil-ujian", roles: ["guru", "super_admin", "admin"] },
+  { prefix: "/guru/analitik", roles: ["guru", "super_admin", "admin"] },
   { prefix: "/guru/quiz", roles: ["guru", "super_admin", "admin"] },
   { prefix: "/guru/cbt", roles: ["guru", "super_admin", "admin"] },
   { prefix: "/guru", roles: ["guru"] },
@@ -91,14 +93,22 @@ export default NextAuth(authConfig).auth((req) => {
     }
   }
 
-  if (isStaticAsset(pathname)) return NextResponse.next()
-
   const session = req.auth
   const role = session?.user?.role
+  if (role === "school_admin") {
+    if (pathname === "/sekolah" || pathname.startsWith("/_next/") ||
+      ["/api/auth/session", "/api/auth/csrf", "/api/auth/signout"].includes(pathname)) return NextResponse.next()
+    if (pathname.startsWith("/api/")) return new NextResponse("Forbidden", { status: 403 })
+    if (isStaticAsset(pathname)) return NextResponse.next()
+    return NextResponse.redirect(new URL("/sekolah", req.url))
+  }
+
+  if (isStaticAsset(pathname)) return NextResponse.next()
+
   const isAuthPage = AUTH_PAGES.includes(pathname)
 
   if (!session?.user?.id) {
-    if (isAuthPage || pathname === "/") return NextResponse.next()
+    if (isAuthPage || pathname === "/" || pathname === "/sekolah/masuk") return NextResponse.next()
     const loginUrl = new URL("/masuk", req.url)
     loginUrl.searchParams.set("redirect", pathname)
     return NextResponse.redirect(loginUrl)

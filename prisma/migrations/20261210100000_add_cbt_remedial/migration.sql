@@ -1,0 +1,1 @@
+ALTER TABLE "exams" ADD COLUMN "is_remedial" BOOLEAN NOT NULL DEFAULT false;

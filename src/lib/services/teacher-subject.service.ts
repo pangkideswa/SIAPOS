@@ -9,6 +9,8 @@ interface TeacherSubjectFilters {
   per_page?: number
 }
 
+type TeacherSubjectInput = Pick<TeacherSubject, "teacher_id" | "subject_id" | "class_id">
+
 export const teacherSubjectService = {
   getAll: async (filters: TeacherSubjectFilters = {}) => {
     const params = new URLSearchParams()
@@ -28,13 +30,15 @@ export const teacherSubjectService = {
       },
     }
   },
-  create: async (data: {
-    teacher_id: number
-    subject_id: number
-    class_id: number
-  }) => {
+  create: async (data: TeacherSubjectInput) => {
     return apiFetch<TeacherSubject>('/api/teacher-subjects', {
       method: 'POST',
+      body: JSON.stringify(data),
+    })
+  },
+  update: async ({ id, data }: { id: number; data: TeacherSubjectInput }) => {
+    return apiFetch<TeacherSubject>(`/api/teacher-subjects/${id}`, {
+      method: 'PUT',
       body: JSON.stringify(data),
     })
   },

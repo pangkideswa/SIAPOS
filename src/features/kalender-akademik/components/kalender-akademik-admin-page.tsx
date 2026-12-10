@@ -115,7 +115,6 @@ export function KalenderAkademikAdminPage() {
     return data
   }, [events, search, kategoriFilter, semesterFilter, tahunAjaranFilter, bulanFilter])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const handleCreate = () => {
@@ -356,31 +355,6 @@ export function KalenderAkademikAdminPage() {
         emptyMessage="Tidak ada data kalender akademik"
         onRowClick={(item) => handleEventClick(events.find((ev) => ev.id === item.id)!)}
       />
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-muted-foreground">
-            Menampilkan {(page - 1) * PER_PAGE + 1}-
-            {Math.min(page * PER_PAGE, filteredData.length)} dari{" "}
-            {filteredData.length} data
-          </p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="px-3 py-1 text-sm rounded-md border border-border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted"
-            >
-              Sebelumnya
-            </button>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="px-3 py-1 text-sm rounded-md border border-border disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted"
-            >
-              Selanjutnya
-            </button>
-          </div>
-        </div>
-      )}
 
       <KalenderEventFormDialog
         open={formOpen}

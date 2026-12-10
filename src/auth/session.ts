@@ -19,7 +19,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const session = await auth()
   const id = session?.user?.id
   const role = session?.user?.role
-  if (!id || !role) return null
+  if (!id || !role || role === "school_admin" || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) return null
   return {
     id: Number(id),
     role: role as UserRole,

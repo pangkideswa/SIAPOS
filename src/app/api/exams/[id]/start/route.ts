@@ -115,7 +115,7 @@ export async function POST(
         return apiError(new Error("Ujian berada di luar jadwal pelaksanaan."), 403)
       }
       if (body.start === true) {
-        let expectedToken = exam.token
+        let expectedToken = exam.tipe === "CBT" ? exam.token : null
         if (asasLinks.length) {
           const session = asasLinks[0].session
           if (asasLinks.length !== 1 || now < session.waktu_mulai.getTime() || now >= session.waktu_selesai.getTime()) {
@@ -194,7 +194,7 @@ export async function POST(
       acak_urutan_jawaban: exam.acak_urutan_jawaban,
       waktu_mulai: exam.waktu_mulai,
       waktu_selesai: exam.waktu_selesai,
-      has_token: asasLinks.length > 0 || !!exam.token?.trim(),
+      has_token: exam.tipe === "CBT" && (asasLinks.length > 0 || !!exam.token?.trim()),
       soal_items: rawItems,
       paket_soal: {
         id: exam.paket_soal?.id,

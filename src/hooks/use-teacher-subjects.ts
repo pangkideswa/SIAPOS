@@ -24,3 +24,16 @@ export function useDeleteTeacherSubject() {
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teacher-subjects'] }) },
   })
 }
+
+export function useUpdateTeacherSubject() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: teacherSubjectService.update,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['teacher-subjects'] }),
+        queryClient.invalidateQueries({ queryKey: ['teaching-classes'] }),
+      ])
+    },
+  })
+}

@@ -18,7 +18,7 @@ export async function GET(
     if (isNaN(examId)) return apiError(new Error("ID ujian tidak valid"), 400)
 
     const exam = await prisma.exam.findUnique({
-      where: { id: examId },
+      where: { id: examId, tipe: "CBT" },
       select: { token: true, token_expires_at: true },
     })
 
@@ -62,7 +62,7 @@ export async function POST(
         throw new AppError("CBT ini memakai token sesi. Rilis token melalui Monitor ASAS.", 409)
       }
       return tx.exam.update({
-        where: { id: examId },
+        where: { id: examId, tipe: "CBT" },
         data: { token: nextToken, token_expires_at: nextToken ? new Date(Date.now() + 600_000) : null },
         select: { token: true, token_expires_at: true },
       })

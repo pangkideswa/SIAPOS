@@ -12,8 +12,9 @@ const CANONICAL_ROLES: UserRole[] = [
   "wali",
 ]
 
-function normalizeRole(role: unknown): UserRole | undefined {
+function normalizeRole(role: unknown): UserRole | "school_admin" | undefined {
   if (typeof role !== "string" || !role) return undefined
+  if (role === "school_admin") return role
   if (CANONICAL_ROLES.includes(role as UserRole)) return role as UserRole
   return mapRole(role)
 }

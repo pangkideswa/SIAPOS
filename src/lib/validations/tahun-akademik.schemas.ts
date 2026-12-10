@@ -6,10 +6,10 @@ const tanggalAkademik = z.string().date("Tanggal harus valid.")
 
 export const tahunAkademikSchema = z.object({
   nama: z
-    .string({ required_error: "Nama tahun akademik wajib diisi" })
+    .string({ required_error: "Nama tahun ajaran wajib diisi" })
     .trim()
-    .min(1, "Nama tahun akademik wajib diisi")
-    .max(50, "Nama tahun akademik maksimal 50 karakter"),
+    .min(1, "Nama tahun ajaran wajib diisi")
+    .max(50, "Nama tahun ajaran maksimal 50 karakter"),
   tanggal_mulai: tanggalAkademik,
   tanggal_selesai: tanggalAkademik,
   is_active: z.boolean().optional(),

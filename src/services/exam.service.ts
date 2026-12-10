@@ -251,7 +251,7 @@ export const examService = {
   async create(data: ExamCreateInput) {
     await validateCbtPlan(data)
     const isCbt = (data.tipe ?? "QUIZ") === "CBT"
-    const token = data.token || (isCbt ? generateExamToken() : null)
+    const token = isCbt ? data.token || generateExamToken() : null
 
     return await prisma.exam.create({
       data: {
@@ -280,12 +280,13 @@ export const examService = {
 
   async update(id: number, data: ExamUpdateInput) {
     const existing = await prisma.exam.findUniqueOrThrow({ where: { id } })
+    const examType = data.tipe ?? existing.tipe
     if (data.paket_soal_id !== undefined && data.paket_soal_id !== existing.paket_soal_id
       && await prisma.examParticipant.count({ where: { exam_id: id, waktu_mulai: { not: null } } })) {
       throw new AppError("Paket ujian tidak dapat diganti setelah peserta mulai.", 409)
     }
     await validateCbtPlan({
-      tipe: data.tipe ?? existing.tipe,
+      tipe: examType,
       paket_soal_id: data.paket_soal_id ?? existing.paket_soal_id,
       teaching_class_id: data.teaching_class_id === undefined ? existing.teaching_class_id : data.teaching_class_id,
       kelas: data.kelas ?? existing.kelas ?? undefined,
@@ -311,7 +312,8 @@ export const examService = {
         acak_urutan_soal: data.acak_urutan_soal,
         acak_urutan_jawaban: data.acak_urutan_jawaban,
         tampilkan_nilai: data.tampilkan_nilai,
-        token: data.token,
+        token: examType === "QUIZ" ? null : data.token,
+        token_expires_at: examType === "QUIZ" ? null : undefined,
         status: data.status,
       },
     })

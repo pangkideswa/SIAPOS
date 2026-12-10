@@ -200,7 +200,7 @@ export function PengaturanSekolahPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pengaturan Sekolah"
-        description="Konfigurasi data sekolah, logo, tahun akademik, dan pengaturan sistem"
+        description="Konfigurasi data sekolah, logo, tahun ajaran, dan pengaturan sistem"
         action={
           <Button
             onClick={handleSave}
@@ -396,12 +396,12 @@ export function PengaturanSekolahPage() {
         </CardContent>
       </Card>
 
-      {/* SECTION 4: Tahun Akademik */}
+      {/* SECTION 4: Tahun Ajaran */}
       <Card>
         <CardHeader>
           <SectionHeader
             icon={CalendarDays}
-            title="Tahun Akademik"
+            title="Tahun Ajaran"
             description="Pengaturan tahun ajaran dan semester aktif"
           />
         </CardHeader>

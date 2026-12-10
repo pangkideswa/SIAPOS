@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Plus, Trash2 } from "lucide-react"
+import { Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,9 @@ import type { TahunAkademikDTO } from "@/services/tahun-akademik.service"
 const endpoint = "/api/tahun-akademik"
 const queryKey = ["tahun-akademik"]
 const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" })
+const inputDateFormat = new Intl.DateTimeFormat("sv-SE", {
+  year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Jakarta",
+})
 
 function formatDate(value: unknown) {
   return typeof value === "string" ? dateFormat.format(new Date(value)) : "—"
@@ -27,16 +30,19 @@ function formatDate(value: unknown) {
 export default function TahunAkademikPage() {
   const queryClient = useQueryClient()
   const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<TahunAkademikDTO | null>(null)
   const [deleting, setDeleting] = useState<TahunAkademikDTO | null>(null)
   const [formError, setFormError] = useState("")
   const years = useQuery({ queryKey, queryFn: () => apiFetch<TahunAkademikDTO[]>(endpoint) })
   const refresh = () => queryClient.invalidateQueries({ queryKey })
 
-  const create = useMutation({
-    mutationFn: (body: string) => apiFetch(endpoint, { method: "POST", body }),
-    onSuccess: async () => {
+  const save = useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: string }) =>
+      apiFetch(id === undefined ? endpoint : `${endpoint}/${id}`, { method: id === undefined ? "POST" : "PUT", body }),
+    onSuccess: async (_, { id }) => {
       setFormOpen(false)
-      toast.success("Tahun akademik ditambahkan")
+      setEditing(null)
+      toast.success(id === undefined ? "Tahun ajaran ditambahkan" : "Tahun ajaran diperbarui")
       await refresh()
     },
     onError: (error: ApiClientError) => {
@@ -47,7 +53,7 @@ export default function TahunAkademikPage() {
     mutationFn: (id: number) => apiFetch(`${endpoint}/${id}`, { method: "DELETE" }),
     onSuccess: async () => {
       setDeleting(null)
-      toast.success("Tahun akademik dihapus")
+      toast.success("Tahun ajaran dihapus")
       await refresh()
     },
     onError: (error: ApiClientError) => toast.error(error.message),
@@ -57,12 +63,18 @@ export default function TahunAkademikPage() {
     event.preventDefault()
     setFormError("")
     const form = new FormData(event.currentTarget)
-    create.mutate(JSON.stringify({
+    save.mutate({ id: editing?.id, body: JSON.stringify({
       nama: form.get("nama"),
       tanggal_mulai: form.get("tanggal_mulai") || null,
       tanggal_selesai: form.get("tanggal_selesai") || null,
       keterangan: form.get("keterangan") || null,
-    }))
+    }) })
+  }
+
+  function openForm(year: TahunAkademikDTO | null) {
+    setEditing(year)
+    setFormError("")
+    setFormOpen(true)
   }
 
   const columns: Column<Record<string, unknown>>[] = [
@@ -77,24 +89,30 @@ export default function TahunAkademikPage() {
     {
       key: "actions", header: "",
       render: (item) => (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-destructive"
-          aria-label={`Hapus ${item.nama}`}
-          disabled={Boolean(item.is_active)}
-          onClick={() => setDeleting(item as unknown as TahunAkademikDTO)}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <div className="flex gap-1">
+          <Button variant="ghost" size="icon" aria-label={`Edit ${item.nama}`} title="Edit Tahun Ajaran"
+            onClick={() => openForm(item as unknown as TahunAkademikDTO)}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-destructive"
+            aria-label={`Hapus ${item.nama}`}
+            disabled={Boolean(item.is_active)}
+            onClick={() => setDeleting(item as unknown as TahunAkademikDTO)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       ),
     },
   ]
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Tahun Akademik" action={
-        <Button onClick={() => { setFormError(""); setFormOpen(true) }}>
+      <PageHeader title="Tahun Ajaran" action={
+        <Button onClick={() => openForm(null)}>
           <Plus className="mr-2 h-4 w-4" />
           Tambah Tahun Ajaran
         </Button>
@@ -103,38 +121,38 @@ export default function TahunAkademikPage() {
         columns={columns}
         data={(years.data ?? []) as unknown as Record<string, unknown>[]}
         loading={years.isLoading}
-        emptyMessage={years.error?.message || "Belum ada tahun akademik"}
+        emptyMessage={years.error?.message || "Belum ada tahun ajaran"}
       />
 
-      <Dialog open={formOpen} onOpenChange={(open) => { if (!create.isPending) setFormOpen(open) }}>
+      <Dialog open={formOpen} onOpenChange={(open) => { if (!save.isPending) setFormOpen(open) }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Tambah Tahun Ajaran</DialogTitle>
-            <DialogDescription>Tahun ajaran baru disimpan sebagai nonaktif.</DialogDescription>
+            <DialogTitle>{editing ? "Edit Tahun Ajaran" : "Tambah Tahun Ajaran"}</DialogTitle>
+            <DialogDescription>{editing ? "Perbarui tanggal dan keterangan tahun ajaran." : "Tahun ajaran baru disimpan sebagai nonaktif."}</DialogDescription>
           </DialogHeader>
-          <form onSubmit={submit} className="space-y-4">
+          <form key={editing?.id ?? "new"} onSubmit={submit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="nama-tahun">Tahun Ajaran</Label>
-              <Input id="nama-tahun" name="nama" placeholder="2027/2028" required maxLength={50} />
+              <Input id="nama-tahun" name="nama" placeholder="2027/2028" defaultValue={editing?.nama ?? ""} readOnly={Boolean(editing)} required maxLength={50} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tahun-mulai">Tanggal Mulai</Label>
-                <Input id="tahun-mulai" name="tanggal_mulai" type="date" />
+                <Input id="tahun-mulai" name="tanggal_mulai" type="date" defaultValue={editing?.tanggal_mulai ? inputDateFormat.format(new Date(editing.tanggal_mulai)) : ""} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="tahun-selesai">Tanggal Selesai</Label>
-                <Input id="tahun-selesai" name="tanggal_selesai" type="date" />
+                <Input id="tahun-selesai" name="tanggal_selesai" type="date" defaultValue={editing?.tanggal_selesai ? inputDateFormat.format(new Date(editing.tanggal_selesai)) : ""} />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="keterangan-tahun">Keterangan</Label>
-              <Textarea id="keterangan-tahun" name="keterangan" maxLength={500} />
+              <Textarea id="keterangan-tahun" name="keterangan" maxLength={500} defaultValue={editing?.keterangan ?? ""} />
             </div>
             {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={create.isPending} onClick={() => setFormOpen(false)}>Batal</Button>
-              <Button type="submit" disabled={create.isPending}>{create.isPending ? "Menyimpan..." : "Simpan"}</Button>
+              <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setFormOpen(false)}>Batal</Button>
+              <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan..." : "Simpan"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

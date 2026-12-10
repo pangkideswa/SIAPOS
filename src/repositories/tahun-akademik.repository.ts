@@ -57,11 +57,11 @@ export const tahunAkademikRepository = {
           _count: { select: { students: true, teaching_classes: true, schedules: true, nilais: true } },
         },
       })
-      if (!year) throw new NotFoundError("Tahun akademik tidak ditemukan.")
-      if (year.is_active) throw new AppError("Tahun akademik aktif tidak dapat dihapus.", 409)
+      if (!year) throw new NotFoundError("Tahun ajaran tidak ditemukan.")
+      if (year.is_active) throw new AppError("Tahun ajaran aktif tidak dapat dihapus.", 409)
 
       if (Object.values(year._count).some(Boolean)) {
-        throw new AppError("Tahun akademik masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
+        throw new AppError("Tahun ajaran masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
       }
 
       const where = { tahun_ajaran: year.nama }
@@ -75,7 +75,7 @@ export const tahunAkademikRepository = {
         tx.kalenderEvent.findFirst({ where, select }),
       ])
       if (historicalReferences.some(Boolean)) {
-        throw new AppError("Tahun akademik masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
+        throw new AppError("Tahun ajaran masih digunakan dalam data sekolah dan tidak dapat dihapus.", 409)
       }
 
       await tx.tahunAkademik.delete({ where: { id } })

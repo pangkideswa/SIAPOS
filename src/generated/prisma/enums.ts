@@ -20,6 +20,15 @@ export const Role = {
 export type Role = (typeof Role)[keyof typeof Role]
 
 
+export const SchoolPackage = {
+  POS: 'POS',
+  CBT: 'CBT',
+  ALL_IN_ONE: 'ALL_IN_ONE'
+} as const
+
+export type SchoolPackage = (typeof SchoolPackage)[keyof typeof SchoolPackage]
+
+
 export const AccountStatus = {
   BELUM_AKTIF: 'BELUM_AKTIF',
   AKTIF: 'AKTIF',

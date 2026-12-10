@@ -14,7 +14,7 @@ export async function GET(
     await requireRole("super_admin", "admin")
     const { id } = await context.params
     const tahunAkademik = await tahunAkademikService.getById(Number(id))
-    if (!tahunAkademik) return notFound("Tahun akademik tidak ditemukan")
+    if (!tahunAkademik) return notFound("Tahun ajaran tidak ditemukan")
     return ok(tahunAkademik)
   } catch (error) {
     return apiError(error)
@@ -33,8 +33,8 @@ export async function PUT(
       Number(id),
       body as unknown as TahunAkademikCreateInput
     )
-    if (!tahunAkademik) return notFound("Tahun akademik tidak ditemukan")
-    return ok(tahunAkademik, "Tahun akademik berhasil diperbarui")
+    if (!tahunAkademik) return notFound("Tahun ajaran tidak ditemukan")
+    return ok(tahunAkademik, "Tahun ajaran berhasil diperbarui")
   } catch (error) {
     return apiError(error)
   }
@@ -48,9 +48,9 @@ export async function DELETE(
     await requireRole("super_admin")
     const { id } = await context.params
     const yearId = Number(id)
-    if (!Number.isSafeInteger(yearId) || yearId <= 0) throw new AppError("ID tahun akademik tidak valid.", 400)
+    if (!Number.isSafeInteger(yearId) || yearId <= 0) throw new AppError("ID tahun ajaran tidak valid.", 400)
     await tahunAkademikService.remove(yearId)
-    return ok(true, "Tahun akademik berhasil dihapus")
+    return ok(true, "Tahun ajaran berhasil dihapus")
   } catch (error) {
     return apiError(error)
   }

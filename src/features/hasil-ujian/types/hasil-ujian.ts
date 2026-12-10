@@ -25,6 +25,10 @@ export interface HasilUjian {
   waktu_selesai: string
   tanggal: string
   nilai: number | null
+  cbt_asal_id: number
+  cbt_asal_judul: string
+  kelas_ujian: string
+  rincian_nilai: { awal: number | null; susulan: number | null; remedial: number | null } | null
   jumlah_soal: number
   jumlah_benar: number
   jumlah_salah: number

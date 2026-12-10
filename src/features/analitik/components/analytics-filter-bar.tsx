@@ -10,20 +10,16 @@ import {
 } from "@/components/ui/select"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  KELAS_ANALITIK_OPTIONS,
-  MATA_PELAJARAN_ANALITIK_OPTIONS,
-  JENIS_UJIAN_ANALITIK_OPTIONS,
-  EMPTY_FILTER,
-} from "../constants/analitik.constants"
+import { EMPTY_FILTER } from "../constants/analitik.constants"
 import type { AnalyticsFilterState } from "../types/analitik"
 
 interface AnalyticsFilterBarProps {
   filters: AnalyticsFilterState
   onFilterChange: (filters: AnalyticsFilterState) => void
+  options: Record<"kelas" | "mata_pelajaran" | "jenis_ujian", string[]>
 }
 
-export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterBarProps) {
+export function AnalyticsFilterBar({ filters, onFilterChange, options }: AnalyticsFilterBarProps) {
   const hasActiveFilters =
     filters.kelas !== EMPTY_FILTER.kelas ||
     filters.mata_pelajaran !== EMPTY_FILTER.mata_pelajaran ||
@@ -37,7 +33,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Select
           value={filters.kelas}
           onValueChange={(v: string | null) =>
@@ -48,7 +44,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
             <SelectValue placeholder="Kelas" />
           </SelectTrigger>
           <SelectContent>
-            {KELAS_ANALITIK_OPTIONS.map((kelas) => (
+            {[EMPTY_FILTER.kelas, ...options.kelas].map((kelas) => (
               <SelectItem key={kelas} value={kelas}>
                 {kelas}
               </SelectItem>
@@ -65,7 +61,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
             <SelectValue placeholder="Mata Pelajaran" />
           </SelectTrigger>
           <SelectContent>
-            {MATA_PELAJARAN_ANALITIK_OPTIONS.map((mapel) => (
+            {[EMPTY_FILTER.mata_pelajaran, ...options.mata_pelajaran].map((mapel) => (
               <SelectItem key={mapel} value={mapel}>
                 {mapel}
               </SelectItem>
@@ -82,7 +78,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
             <SelectValue placeholder="Jenis" />
           </SelectTrigger>
           <SelectContent>
-            {JENIS_UJIAN_ANALITIK_OPTIONS.map((jenis) => (
+            {[EMPTY_FILTER.jenis_ujian, ...options.jenis_ujian].map((jenis) => (
               <SelectItem key={jenis} value={jenis}>
                 {jenis}
               </SelectItem>
@@ -98,6 +94,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
             }
             className="w-full sm:w-[150px]"
             placeholder="Dari tanggal"
+            aria-label="Dari tanggal"
           />
           <Input
             type="date"
@@ -107,6 +104,7 @@ export function AnalyticsFilterBar({ filters, onFilterChange }: AnalyticsFilterB
             }
             className="w-full sm:w-[150px]"
             placeholder="Sampai tanggal"
+            aria-label="Sampai tanggal"
           />
         </div>
       </div>

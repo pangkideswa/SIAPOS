@@ -494,12 +494,12 @@ export function PaketSoalFormDialog({
                 {/* Question Selection & Weight Table */}
                 <div className="rounded-lg border border-border overflow-hidden">
                   <div className="overflow-x-auto max-h-[380px]">
-                    <table className="w-full text-sm">
+                    <table role="table" className="mobile-table-cards w-full text-sm">
                       <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur border-b border-border">
                         <tr className="text-muted-foreground text-xs font-semibold">
-                          <th className="w-10 px-3 py-2.5 text-left">
+                          <th data-mobile-controls className="w-10 px-3 py-2.5 text-left">
                             <input
-                              type="checkbox"
+                              type="checkbox" aria-label="Pilih semua soal hasil filter"
                               checked={allFilteredSelected}
                               onChange={() => toggleAllSoal(filteredBankSoal)}
                               className="h-4 w-4 rounded border-border"
@@ -546,12 +546,12 @@ export function PaketSoalFormDialog({
                                   </span>
                                 </div>
                               </td>
-                              <td className="px-3 py-2.5">
+                              <td data-label="Mapel" className="px-3 py-2.5">
                                 <Badge variant="outline" className="text-[11px] font-normal border-border bg-background">
                                   {soal.mata_pelajaran || "Umum"} · {soal.tingkat ?? "Kelas belum diisi"}
                                 </Badge>
                               </td>
-                              <td className="px-3 py-2.5">
+                              <td data-label="Guru" className="px-3 py-2.5">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-xs text-foreground font-medium">
                                     {soal.guru_nama}
@@ -563,17 +563,17 @@ export function PaketSoalFormDialog({
                                   )}
                                 </div>
                               </td>
-                              <td className="px-3 py-2.5">
+                              <td data-label="Tipe" className="px-3 py-2.5">
                                 <Badge className={`text-[10px] px-1.5 py-0.5 ${TIPE_SOAL_COLORS[soal.tipe_soal]}`}>
                                   {soal.tipe_soal}
                                 </Badge>
                               </td>
-                              <td className="px-3 py-2.5">
+                              <td data-label="Kesulitan" className="px-3 py-2.5">
                                 <Badge className={`text-[10px] px-1.5 py-0.5 ${KESULITAN_COLORS[soal.kesulitan]}`}>
                                   {soal.kesulitan}
                                 </Badge>
                               </td>
-                              <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
+                              <td data-label="Bobot (Poin)" className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                                 {isSelected ? (
                                   <div className="flex items-center justify-end gap-1">
                                     <Input

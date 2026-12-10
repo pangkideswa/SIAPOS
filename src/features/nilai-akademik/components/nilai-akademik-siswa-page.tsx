@@ -24,7 +24,6 @@ import { DataTable, type Column } from "@/components/ui/data-table"
 import { FileOutput, TrendingUp } from "lucide-react"
 
 const PER_PAGE = 10
-const SISWA_LOGIN = "Rizki Pratama"
 
 type Row = Record<string, unknown> & {
   id: number
@@ -38,11 +37,7 @@ type Row = Record<string, unknown> & {
 }
 
 export function NilaiAkademikSiswaPage() {
-  const { data = [] } = useNilai()
-  const items = useMemo(
-    () => data.filter((d) => d.siswa_nama === SISWA_LOGIN),
-    [data]
-  )
+  const { data: items = [] } = useNilai()
   const [search, setSearch] = useState("")
   const [semesterFilter, setSemesterFilter] = useState("semua")
   const [page, setPage] = useState(1)

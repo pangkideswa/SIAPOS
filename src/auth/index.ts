@@ -5,11 +5,23 @@ import { authConfig } from "@/auth/config"
 import { prismaAdapter } from "@/auth/adapter"
 import { authService } from "@/services/auth.service"
 import { loginSchema } from "@/lib/validations/auth.schemas"
+import { schoolService } from "@/services/school.service"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: prismaAdapter,
   providers: [
+    Credentials({
+      id: "school-admin",
+      name: "Admin Sekolah",
+      credentials: { identifier: { type: "email" }, password: { type: "password" } },
+      async authorize(credentials) {
+        const parsed = loginSchema.safeParse(credentials)
+        return parsed.success
+          ? schoolService.authenticate(parsed.data.identifier, parsed.data.password)
+          : null
+      },
+    }),
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",

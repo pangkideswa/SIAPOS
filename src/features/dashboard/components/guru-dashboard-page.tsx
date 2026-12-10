@@ -461,7 +461,7 @@ export function GuruDashboardPage() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm min-w-[560px]">
+            <table role="table" className="mobile-table-cards w-full text-xs sm:text-sm md:min-w-[560px]">
               <thead>
                 <tr className="bg-muted/40 border-b border-border/60">
                   <th className="text-left px-5 py-3 font-bold text-muted-foreground">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
 import { DataTable, type Column } from "@/components/ui/data-table"
 import { Button } from "@/components/ui/button"
+import { CBTSusulanDialog } from "@/features/cbt/components/cbt-susulan-dialog"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -234,6 +235,7 @@ export function HasilUjianListPage() {
     })
   }
 
+  const [remedialSource, setRemedialSource] = useState<{ id: number; nama_ujian: string; kelas: string } | null>(null)
   const columns: Column<Record<string, unknown>>[] = [
     {
       key: "siswa_nama",
@@ -305,19 +307,25 @@ export function HasilUjianListPage() {
       header: "Nilai",
       render: (item) => {
         const nilai = item.nilai as number | null
+        const rincian = item.rincian_nilai as HasilUjian["rincian_nilai"]
+        if (rincian) return (
+          <div className="text-xs text-muted-foreground">
+            <div>Awal {rincian.awal ?? "–"} · Susulan {rincian.susulan ?? "–"}</div>
+            <div>Remedial {rincian.remedial ?? "–"}</div>
+            <div className="font-semibold text-foreground">Akhir {nilai ?? "–"}</div>
+          </div>
+        )
         if (nilai === null) {
           return (
             <span className="text-sm text-muted-foreground">-</span>
           )
         }
-        const color =
-          nilai >= 80
-            ? "text-green-600"
-            : nilai >= 70
-              ? "text-yellow-600"
-              : "text-red-600"
+        const color = item.status === "Lulus" ? "text-green-600" : item.status === "Tidak Lulus" ? "text-red-600" : ""
         return (
-          <span className={`text-sm font-semibold ${color}`}>{nilai}</span>
+          <div>
+            <span className={`text-sm font-semibold ${color}`}>{nilai}</span>
+            <div className="text-xs text-muted-foreground">KKM {String(item.kkm)}</div>
+          </div>
         )
       },
     },
@@ -348,6 +356,15 @@ export function HasilUjianListPage() {
       className: "w-[60px]",
       render: (item) => (
         <div onClick={(e) => e.stopPropagation()}>
+          {!isSiswa && item.jenis_ujian === "CBT" && (
+            <Button variant="outline" size="sm" onClick={() => setRemedialSource({
+              id: Number(item.cbt_asal_id),
+              nama_ujian: String(item.cbt_asal_judul),
+              kelas: String(item.kelas_ujian),
+            })}>
+              Buat Remedial
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -367,6 +384,8 @@ export function HasilUjianListPage() {
 
   return (
     <div className="space-y-6">
+      {remedialSource && <CBTSusulanDialog remedial exam={remedialSource}
+        onClose={() => setRemedialSource(null)} onCreated={() => setRemedialSource(null)} />}
       <PageHeader
         title="Hasil Ujian"
         description={

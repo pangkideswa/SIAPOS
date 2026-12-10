@@ -159,7 +159,7 @@ export function KelasDetailPage({
             <span>·</span>
             <span>Semester {kelasMengajar.semester}</span>
             <span>·</span>
-            <span>Tahun Akademik {kelasMengajar.tahun_ajaran}</span>
+            <span>Tahun Ajaran {kelasMengajar.tahun_ajaran}</span>
             <span>·</span>
             <span>{jumlahSiswa} siswa</span>
           </div>
@@ -193,7 +193,7 @@ export function KelasDetailPage({
         value={tab}
         onValueChange={(value) => setTab(value as KelasTab)}
       >
-        <Tabs.List className="w-full overflow-x-auto justify-start">
+        <Tabs.List className="w-full h-auto flex-wrap justify-start">
           {TABS.map((t) => {
             const Icon = t.icon
             return (

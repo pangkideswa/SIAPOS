@@ -498,7 +498,7 @@ function AbsensiPanel({
         </div>
 
         <div className="mt-3 rounded-lg border border-border bg-background overflow-hidden">
-          <table className="w-full text-sm">
+          <table role="table" className="mobile-table-cards w-full text-sm">
             <thead>
               <tr className="bg-muted/50">
                 <th className="text-left px-3 py-2 font-medium text-muted-foreground w-10">
@@ -523,7 +523,7 @@ function AbsensiPanel({
                     <td className="px-3 py-2 font-medium">
                       {siswa.nama_lengkap}
                     </td>
-                    <td className="px-3 py-2">
+                    <td data-label="Status" className="px-3 py-2">
                       {status ? (
                         <Badge className="bg-green-100 text-green-800">
                           <CheckCircle2 className="mr-1 h-3 w-3" />
@@ -653,7 +653,7 @@ function EditableRoster({
       </div>
 
       <div className="mt-3 rounded-lg border border-border overflow-hidden">
-        <table className="w-full text-sm">
+        <table role="table" className="mobile-table-cards w-full text-sm">
           <thead>
             <tr className="bg-muted/50">
               <th className="text-left px-3 py-2 font-medium text-muted-foreground w-10">
@@ -678,7 +678,7 @@ function EditableRoster({
                   <td className="px-3 py-2 font-medium">
                     {siswa.nama_lengkap}
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-label="Status" className="px-3 py-2">
                     <div className="flex gap-1 flex-wrap">
                       {STATUS_KEHADIRAN_OPTIONS.map((status) => (
                         <button
