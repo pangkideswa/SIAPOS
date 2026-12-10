@@ -3,11 +3,9 @@ import { z } from "zod"
 import { AppError, apiError, created, ok, parseWithSchema } from "@/lib/api-utils"
 import { assertExamStaffAccess, isAdmin, requireApiUser } from "@/auth/api-authorization"
 import { generateExamToken } from "@/lib/exam-token"
-import { ungradedEssay } from "@/lib/cbt-remedial"
 import { prisma } from "@/lib/prisma"
-import type { Prisma } from "@/generated/prisma/client"
 import { gradeLevel } from "@/lib/question-grade"
-import { doesExamMatchStudentClass } from "@/services/exam.service"
+import { eligibleFollowupStudents } from "@/services/exam-followup.service"
 
 const idSchema = z.number().int().positive().max(2_147_483_647)
 const formSchema = z.object({
@@ -33,38 +31,6 @@ async function loadSource(params: Params["params"]) {
   return { source, user }
 }
 
-async function eligibleStudents(source: Awaited<ReturnType<typeof loadSource>>["source"], studentIds?: number[], remedial = false, db: Prisma.TransactionClient = prisma) {
-  const students = await db.student.findMany({
-    where: { status: "Aktif", ...(studentIds ? { id: { in: studentIds } } : {}) },
-    select: {
-      id: true, nama_lengkap: true, kelas: true, classroom: { select: { name: true } },
-      exam_participants: {
-        where: remedial ? { OR: [{ exam_id: source.id }, { exam: { susulan_dari_id: source.id } }] } : { exam_id: source.id },
-        orderBy: { id: "desc" },
-        select: {
-          exam_id: true, status: true, nilai_akhir: true,
-          exam: { select: { is_remedial: true } },
-          answers: { where: ungradedEssay, select: { id: true }, take: 1 },
-        },
-      },
-    },
-    orderBy: { nama_lengkap: "asc" },
-  })
-  return students.flatMap<{ id: number; nama: string; kelas: string; status: string; nilai: number | null }>((student) => {
-    const kelas = student.kelas || student.classroom?.name || ""
-    if (!doesExamMatchStudentClass(source.kelas, source.teaching_class?.kelas, kelas)) return []
-    const attempts = student.exam_participants
-    const original = attempts.find((attempt) => attempt.exam_id === source.id)
-    if (!remedial) return [{ id: student.id, nama: student.nama_lengkap, kelas, status: original?.status ?? "BELUM_MULAI", nilai: null }]
-
-    if (attempts.some((attempt) => attempt.exam.is_remedial)) return []
-    const baseline = attempts.find((attempt) => attempt.exam_id !== source.id) ?? original
-    if (baseline?.status !== "SELESAI" || baseline.nilai_akhir === null ||
-      baseline.answers.length || baseline.nilai_akhir >= source.kkm) return []
-    return [{ id: student.id, nama: student.nama_lengkap, kelas, status: baseline.status, nilai: baseline.nilai_akhir }]
-  })
-}
-
 function packageScope(source: Awaited<ReturnType<typeof loadSource>>["source"], user: Awaited<ReturnType<typeof requireApiUser>>) {
   return {
     mata_pelajaran: { equals: source.paket_soal.mata_pelajaran, mode: "insensitive" as const },
@@ -78,7 +44,7 @@ export async function GET(request: Request, { params }: Params) {
     const { source, user } = await loadSource(params)
     const remedial = new URL(request.url).searchParams.get("jenis") === "remedial"
     const [students, packages] = await Promise.all([
-      eligibleStudents(source, undefined, remedial),
+      eligibleFollowupStudents(source, undefined, remedial),
       prisma.paketSoal.findMany({
         where: packageScope(source, user),
         select: { id: true, judul: true, tingkat: true },
@@ -106,7 +72,7 @@ export async function POST(request: Request, { params }: Params) {
     const exam = await prisma.$transaction(async (tx) => {
       if (remedial) await tx.$queryRaw`SELECT id FROM exams WHERE id = ${source.id} FOR UPDATE`
       const [students, selectedPackage] = await Promise.all([
-        eligibleStudents(source, ids, remedial, tx),
+        eligibleFollowupStudents(source, ids, remedial, tx),
         tx.paketSoal.findFirst({
           where: { id: input.paket_soal_id, ...packageScope(source, user) },
           select: { id: true, tingkat: true },

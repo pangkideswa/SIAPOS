@@ -12,10 +12,12 @@ import { Clock, FileText, Loader2, CheckCircle2, AlertCircle, ShieldAlert } from
 import { toast } from "sonner"
 import { PaginationControls } from "@/components/ui/pagination-controls"
 import { formatDateTimeWIB } from "@/lib/date-utils"
+import { prioritizePublishedExams } from "../utils/prioritize-student-exams"
 
 interface StudentExamItem {
   id: number
   judul: string
+  status: string
   deskripsi?: string
   durasi_menit: number
   waktu_mulai?: string | null
@@ -64,10 +66,10 @@ export function SiswaCBTListPage() {
       })
   }, [])
 
-  const filteredData = exams.filter((item) => {
+  const filteredData = prioritizePublishedExams(exams.filter((item) => {
     const mapel = item.paket_soal?.mata_pelajaran || item.teaching_class?.mata_pelajaran
     return mapelFilter === "semua" || mapel === mapelFilter
-  })
+  }))
 
   function getExamStudentStatus(cbt: StudentExamItem) {
     const participant = cbt.participant

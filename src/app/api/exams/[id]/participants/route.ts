@@ -1,10 +1,19 @@
 import "server-only"
 import { NextRequest } from "next/server"
-import { ok, apiError } from "@/lib/api-utils"
+import { AppError, ok, apiError, parseWithSchema } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { examService, finishExpiredCbts } from "@/services/exam.service"
 import { ALL_EXAM_CLASSES } from "@/lib/exam-class"
+import { z } from "zod"
+import { eligibleFollowupStudents } from "@/services/exam-followup.service"
+import { gradeLevel } from "@/lib/question-grade"
+import { canAddFollowupParticipants } from "@/features/cbt/utils/can-add-followup-participants"
+
+const addParticipantsSchema = z.object({
+  action: z.literal("add_participants"),
+  student_ids: z.array(z.number().int().positive().max(2_147_483_647)).min(1).max(1000),
+})
 
 export async function GET(
   request: NextRequest,
@@ -127,6 +136,65 @@ export async function POST(
 
     const body = await request.json()
     const { action, participant_id, type } = body
+
+    if (action === "add_participants") {
+      const { student_ids } = parseWithSchema(addParticipantsSchema, body)
+      const ids = [...new Set(student_ids)]
+      await finishExpiredCbts(examId)
+
+      const count = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "exams" WHERE id = ${examId} FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM "exam_participants" WHERE exam_id = ${examId} ORDER BY id FOR UPDATE`
+        const exam = await tx.exam.findUnique({
+          where: { id: examId },
+          select: {
+            tipe: true, status: true, is_remedial: true, susulan_dari_id: true,
+            paket_soal: { select: { tingkat: true } },
+            participants: { select: { student_id: true, status: true } },
+          },
+        })
+        if (!exam || exam.tipe !== "CBT" || exam.susulan_dari_id === null) {
+          throw new AppError("Ujian CBT susulan atau remedial tidak ditemukan.", 404)
+        }
+        if (!canAddFollowupParticipants(exam.status, exam.participants.map(({ status }) => status))) {
+          throw new AppError("Peserta hanya bisa ditambahkan sebelum ada siswa yang mulai mengerjakan.", 409)
+        }
+
+        const existingStudentIds = new Set(exam.participants.map(({ student_id }) => student_id))
+        if (ids.some((studentId) => existingStudentIds.has(studentId))) {
+          throw new AppError("Sebagian siswa sudah terdaftar sebagai peserta.", 409)
+        }
+
+        const source = await tx.exam.findUnique({
+          where: { id: exam.susulan_dari_id },
+          select: {
+            id: true, kelas: true, kkm: true, susulan_dari_id: true,
+            teaching_class: { select: { kelas: true } },
+          },
+        })
+        if (!source || source.susulan_dari_id !== null) {
+          throw new AppError("CBT asal untuk ujian susulan tidak ditemukan.", 404)
+        }
+
+        const students = await eligibleFollowupStudents(source, ids, exam.is_remedial, tx)
+        if (students.length !== ids.length) {
+          throw new AppError(exam.is_remedial
+            ? "Sebagian siswa sudah dijadwalkan atau tidak memenuhi syarat remedial."
+            : "Sebagian siswa tidak memenuhi cakupan CBT asal.", 400)
+        }
+        const packageGrade = gradeLevel(exam.paket_soal.tingkat)
+        if (packageGrade && students.some((student) => gradeLevel(student.kelas) !== packageGrade)) {
+          throw new AppError("Tingkat paket soal tidak sesuai dengan kelas peserta.", 400)
+        }
+
+        await tx.examParticipant.createMany({
+          data: ids.map((student_id) => ({ exam_id: examId, student_id })),
+        })
+        return ids.length
+      })
+
+      return ok({ count }, `${count} siswa berhasil ditambahkan sebagai peserta.`)
+    }
 
     // 1. Force Submit a specific student
     if (action === "force_submit") {

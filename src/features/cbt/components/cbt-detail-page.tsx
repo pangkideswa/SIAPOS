@@ -49,9 +49,12 @@ import {
   Sparkles,
   Loader2,
   SlidersHorizontal,
+  Plus,
 } from "lucide-react"
 import { toast } from "sonner"
 import { formatDateTimeWIB } from "@/lib/date-utils"
+import { canAddFollowupParticipants } from "@/features/cbt/utils/can-add-followup-participants"
+import { CBTAddFollowupParticipantsDialog } from "./cbt-add-followup-participants-dialog"
 
 interface CBTDetailPageProps {
   id: string
@@ -76,6 +79,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const [selectedParticipant, setSelectedParticipant] = useState<any>(null)
   const [actionType, setActionType] = useState<"unlock" | "restart" | "force_submit" | "force_submit_all" | null>(null)
   const [isActionLoading, setIsActionLoading] = useState(false)
+  const [isAddParticipantsOpen, setIsAddParticipantsOpen] = useState(false)
 
   // Essay Grading & Review Dialog States
   const [isGradingOpen, setIsGradingOpen] = useState(false)
@@ -420,6 +424,9 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const { exam, participants, total_soal } = data
 
   const totalSiswa = participants.length
+  const existingStudentIds = participants.map((participant: any) => participant.student_id)
+  const canAddParticipants = Boolean(exam.susulan_dari_id)
+    && canAddFollowupParticipants(exam.status, participants.map((participant: any) => participant.status))
   const belumMulaiCount = participants.filter((r: any) => r.status === "BELUM_MULAI").length
   const mengerjakanCount = participants.filter((r: any) => r.status === "MENGERJAKAN").length
   const selesaiCount = participants.filter((r: any) => r.status === "SELESAI").length
@@ -878,6 +885,11 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                   Daftar Pengawasan Peserta ({filteredParticipants.length})
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  {canAddParticipants && (
+                    <Button variant="outline" size="sm" onClick={() => setIsAddParticipantsOpen(true)}>
+                      <Plus className="h-4 w-4" /> Tambah Peserta
+                    </Button>
+                  )}
                   <div className="relative flex-1 sm:w-60">
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
@@ -985,6 +997,20 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
           </Card>
         </div>
       </div>
+
+      {isAddParticipantsOpen && canAddParticipants && (
+        <CBTAddFollowupParticipantsDialog
+          examId={exam.id}
+          sourceExamId={exam.susulan_dari_id}
+          remedial={exam.is_remedial}
+          existingStudentIds={existingStudentIds}
+          onClose={() => setIsAddParticipantsOpen(false)}
+          onAdded={() => {
+            setIsAddParticipantsOpen(false)
+            void loadData(true)
+          }}
+        />
+      )}
 
       {/* Confirmation Dialogs for Proctor Actions */}
       <Dialog open={actionType !== null} onOpenChange={(open) => !open && setActionType(null)}>
