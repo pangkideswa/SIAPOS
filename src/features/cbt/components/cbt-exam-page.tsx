@@ -43,7 +43,7 @@ interface CBTExamPageProps {
   id: string
 }
 
-type SaveStatus = "saved" | "saving" | "offline"
+type SaveStatus = "idle" | "saved" | "saving" | "offline"
 type FontSize = "sm" | "base" | "lg"
 
 export function CBTExamPage({ id }: CBTExamPageProps) {
@@ -59,6 +59,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const [timeLeft, setTimeLeft] = useState(0)
   const pendingSave = useRef(Promise.resolve())
   const latestAnswers = useRef(new Map<number, string>())
+  const unsentAnswers = useRef(new Map<number, string>())
   const submitting = useRef(false)
   const finishRef = useRef<(automatic?: boolean) => Promise<void>>(async () => {})
   const targetEndTimeRef = useRef<number | null>(null)
@@ -74,7 +75,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const [showViolationDialog, setShowViolationDialog] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved")
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
   const [fontSize, setFontSize] = useState<FontSize>("base")
 
   const [inputToken, setInputToken] = useState("")
@@ -281,6 +282,8 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
               Object.keys(parsed).forEach((k) => {
                 const sId = Number(k)
                 if (typeof parsed[sId] === "string") {
+                  unsentAnswers.current.set(sId, parsed[sId])
+                  latestAnswers.current.set(sId, parsed[sId])
                   initialAnswersMap[sId] = {
                     ...(initialAnswersMap[sId] || { soal_id: sId, ditandai: false }),
                     jawaban: parsed[sId],
@@ -305,6 +308,8 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           }
 
           setAnswers(Object.values(initialAnswersMap))
+          if (unsentAnswers.current.size) setSaveStatus("offline")
+          else if (loadedParticipant.answers?.length) setSaveStatus("saved")
 
 
         } else {
@@ -511,6 +516,65 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const bookmarkedIds = answers.filter((a) => a.ditandai).map((a) => a.soal_id)
   const unansweredCount = soalList.length - answeredCount
 
+  const syncAnswers = useCallback((force = false) => {
+    if (!participant?.id || !isStarted || isFinished || isCurang) return pendingSave.current
+    pendingSave.current = pendingSave.current.then(async () => {
+      if ((!force && submitting.current) || !unsentAnswers.current.size || performance.now() >= (targetEndTimeRef.current ?? 0)) return
+
+      const sent = [...unsentAnswers.current].flatMap(([id, answer]) => {
+        const soal = soalList.find((item) => item.id === id)
+        if (!soal) return []
+        const multipleChoice = soal.tipe_soal === "PILIHAN_GANDA"
+        return [{
+          id, answer, payload: {
+            bank_soal_id: id,
+            selected_option_id: multipleChoice && answer ? Number(answer) : null,
+            jawaban_esai: multipleChoice ? null : answer,
+          },
+        }]
+      })
+      if (!sent.length) return
+      setSaveStatus("saving")
+      try {
+        const response = await fetch("/api/exams/submit", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ participant_id: participant.id, action: "save", answers: sent.map(({ payload }) => payload) }),
+          signal: AbortSignal.timeout(8_000),
+        })
+        if (!response.ok) throw new Error("Jawaban belum diterima server")
+        for (const { id, answer } of sent) {
+          if (unsentAnswers.current.get(id) === answer) unsentAnswers.current.delete(id)
+        }
+        try {
+          const key = "cbt_answers_" + participant.id
+          const cached = JSON.parse(localStorage.getItem(key) || "{}")
+          for (const { id, answer } of sent) {
+            if (!unsentAnswers.current.has(id) && cached[id] === answer) delete cached[id]
+          }
+          localStorage.setItem(key, JSON.stringify(cached))
+        } catch {
+          // Server has already acknowledged these answers.
+        }
+        setSaveStatus(unsentAnswers.current.size ? "saving" : "saved")
+      } catch {
+        setSaveStatus("offline")
+      }
+    })
+    return pendingSave.current
+  }, [participant?.id, isStarted, isFinished, isCurang, soalList])
+
+  useEffect(() => {
+    if (!isStarted || isFinished || isCurang) return
+    void syncAnswers()
+    const onOnline = () => { void syncAnswers() }
+    window.addEventListener("online", onOnline)
+    const retry = window.setInterval(() => { void syncAnswers() }, 10_000)
+    return () => {
+      window.removeEventListener("online", onOnline)
+      window.clearInterval(retry)
+    }
+  }, [isStarted, isFinished, isCurang, syncAnswers])
+
   // Handle Answer with Instant LocalStorage & Auto-Save
   const handleAnswer = useCallback(
     async (jawaban: string) => {
@@ -518,6 +582,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
       setSaveStatus("saving")
       latestAnswers.current.set(currentSoal.id, jawaban)
+      unsentAnswers.current.set(currentSoal.id, jawaban)
 
       // 1. Update State
       setAnswers((prev) => {
@@ -538,48 +603,9 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         console.error(e)
       }
 
-      // 3. Auto-save to Server
-      pendingSave.current = pendingSave.current.then(async () => {
-        if (submitting.current || latestAnswers.current.get(currentSoal.id) !== jawaban) return
-        try {
-          const payload = {
-            participant_id: participant.id,
-            action: "save",
-            answers: [
-              {
-                bank_soal_id: currentSoal.id,
-                selected_option_id: currentSoal.tipe_soal === "PILIHAN_GANDA" ? Number(jawaban) : null,
-                jawaban_esai: currentSoal.tipe_soal !== "PILIHAN_GANDA" ? jawaban : null,
-              },
-            ],
-          }
-          const res = await fetch("/api/exams/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(8_000),
-          })
-          if (res.ok && latestAnswers.current.get(currentSoal.id) === jawaban) {
-            try {
-              const key = `cbt_answers_${participant.id}`
-              const cached = JSON.parse(localStorage.getItem(key) || "{}")
-              if (cached[currentSoal.id] === jawaban) {
-                delete cached[currentSoal.id]
-                localStorage.setItem(key, JSON.stringify(cached))
-              }
-            } catch {
-              // Server has already acknowledged the answer.
-            }
-            setSaveStatus("saved")
-          } else if (!res.ok) {
-            setSaveStatus("offline")
-          }
-        } catch {
-          setSaveStatus("offline")
-        }
-      })
+      syncAnswers()
     },
-    [currentSoal, participant]
+    [currentSoal, participant, syncAnswers]
   )
 
   // Toggle Bookmark (Ragu-ragu)
@@ -607,10 +633,16 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   async function handleFinish(automatic = false) {
     if (!participant?.id || submitting.current) return
     submitting.current = true
-    setShowFinishDialog(false)
     setIsLoading(true)
 
     try {
+      await syncAnswers(true)
+      if (!automatic && unsentAnswers.current.size) {
+        toast.error("Ada jawaban yang belum tersimpan di server. Tunggu koneksi stabil lalu coba lagi.")
+        return
+      }
+      setShowFinishDialog(false)
+
       const formattedAnswers = answers
         .filter((a) => a.jawaban.trim() || latestAnswers.current.has(a.soal_id))
         .map((a) => {
@@ -990,20 +1022,20 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 </Button>
                 <div>
                   <h2 className="font-bold text-sm sm:text-base line-clamp-1">{exam.judul}</h2>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
                     {saveStatus === "saving" ? (
                       <span className="flex items-center gap-1 text-muted-foreground animate-pulse">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Menyimpan jawaban...
                       </span>
                     ) : saveStatus === "offline" ? (
                       <span className="flex items-center gap-1 text-amber-600">
-                        <CloudOff className="h-3 w-3" /> Tersimpan lokal (offline)
+                        <CloudOff className="h-3 w-3" /> Belum tersinkron ke server
                       </span>
-                    ) : (
+                    ) : saveStatus === "saved" ? (
                       <span className="flex items-center gap-1 text-green-600">
-                        <Check className="h-3 w-3" /> Jawaban tersimpan
+                        <Check className="h-3 w-3" /> Jawaban tersimpan di server
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -1043,7 +1075,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                   }`}
                 >
                   <Clock className="h-4 w-4" />
-                  <span>{formatTime(timeLeft)}</span>
+                  <span><span className="block text-[10px] font-sans leading-none">Sisa waktu</span>{formatTime(timeLeft)}</span>
                 </div>
               </div>
             </div>

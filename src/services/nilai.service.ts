@@ -22,7 +22,7 @@ function toStatusNilai(status: string): StatusNilai {
   return status === "LENGKAP" ? "Lengkap" : "Belum Lengkap"
 }
 
-function computeNilaiAkhir(data: {
+export function computeNilaiAkhir(data: {
   tugas?: number | null
   praktik?: number | null
   uts?: number | null

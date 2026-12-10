@@ -21,6 +21,7 @@ import {
   Monitor,
   ClipboardCheck,
   BarChart3,
+  Sparkles,
   CalendarCheck,
   Calendar,
   CalendarDays,
@@ -36,7 +37,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import type { UserRole } from "@/types/auth"
 
 type NavEntry =
-  | { type: "item"; label: string; href: string; icon: React.ComponentType<{ className?: string }>; roles: UserRole[] }
+  | { type: "item"; label: string; href?: string; detail?: string; icon: React.ComponentType<{ className?: string }>; roles: UserRole[] }
   | { type: "label"; label: string }
 
 const navItems: NavEntry[] = [
@@ -44,7 +45,6 @@ const navItems: NavEntry[] = [
   { type: "label", label: "Utama" },
   { type: "item", label: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ["super_admin", "admin"] },
   { type: "item", label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone, roles: ["super_admin", "admin"] },
-  { type: "item", label: "Sekolah & Paket", href: "/admin/sekolah-paket", icon: School, roles: ["super_admin"] },
   
   { type: "label", label: "Data Master" },
   { type: "item", label: "Pengguna", href: "/admin/users", icon: Users, roles: ["super_admin", "admin"] },
@@ -100,6 +100,10 @@ const navItems: NavEntry[] = [
   { type: "item", label: "CBT", href: "/guru/cbt", icon: Monitor, roles: ["guru"] },
   { type: "item", label: "Monitor ASAS", href: "/guru/cbt/monitor-asas", icon: Monitor, roles: ["guru"] },
   { type: "item", label: "Hasil Ujian", href: "/guru/hasil-ujian", icon: ClipboardCheck, roles: ["guru"] },
+
+  { type: "label", label: "Mendatang" },
+  { type: "item", label: "AI Asisten Guru", detail: "CP, ATP, dan administrasi guru", icon: Sparkles, roles: ["super_admin", "admin", "guru"] },
+  { type: "item", label: "Sekolah & Paket", href: "/admin/sekolah-paket", icon: School, roles: ["super_admin"] },
 
   // --- SISWA ---
   { type: "label", label: "Utama" },
@@ -182,7 +186,7 @@ function SidebarContent({
               <span className="font-bold text-base tracking-tight leading-none text-foreground truncate">
                 {settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}
               </span>
-              <span className="text-[10px] text-muted-foreground font-medium mt-0.5 truncate">
+              <span className="text-xs text-muted-foreground font-medium mt-0.5 truncate">
                 {roleLabel}
               </span>
             </div>
@@ -197,9 +201,22 @@ function SidebarContent({
             if (collapsed) return null
             return (
               <div key={entry.label} className="px-3 pt-3.5 pb-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {entry.label}
                 </span>
+              </div>
+            )
+          }
+
+          if (!entry.href) {
+            return (
+              <div key={entry.label} title={collapsed ? entry.label : undefined}
+                className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground">
+                <entry.icon className="size-5 shrink-0" />
+                {!collapsed && <div className="min-w-0">
+                  <div className="text-base font-semibold">{entry.label}</div>
+                  {entry.detail && <div className="text-xs">{entry.detail}</div>}
+                </div>}
               </div>
             )
           }
@@ -214,7 +231,7 @@ function SidebarContent({
               onClick={handleNavigate}
               title={collapsed ? entry.label : undefined}
               className={cn(
-                "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 select-none active:scale-[0.98]",
+                "group relative flex min-h-11 items-center gap-3 px-3 py-2.5 rounded-xl text-base leading-snug font-semibold transition-colors duration-150 select-none active:scale-[0.98]",
                 isActive
                   ? "bg-primary text-white font-semibold"
                   : "text-muted-foreground hover:bg-muted/80 hover:text-foreground active:bg-primary/10 active:text-primary"
@@ -222,11 +239,11 @@ function SidebarContent({
             >
               <entry.icon
                 className={cn(
-                  "h-4 w-4 sm:h-5 sm:w-5 shrink-0",
+                  "h-5 w-5 shrink-0",
                   isActive ? "text-white" : "text-muted-foreground group-hover:text-foreground"
                 )}
               />
-              {!collapsed && <span className="truncate">{entry.label}</span>}
+              {!collapsed && <span className="min-w-0 break-words">{entry.label}</span>}
             </Link>
           )
         })}
@@ -240,10 +257,10 @@ function SidebarContent({
               {user.name ? getInitials(user.name) : "?"}
             </div>
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-xs font-bold text-foreground truncate leading-tight">
+              <span className="text-sm font-bold text-foreground truncate leading-tight">
                 {user.name}
               </span>
-              <span className="text-[10px] text-muted-foreground truncate leading-tight mt-0.5">
+              <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
                 {roleLabel}
               </span>
             </div>

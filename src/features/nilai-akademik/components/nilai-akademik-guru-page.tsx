@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react"
 import { Search, Pencil, Sparkles } from "lucide-react"
 import { PageHeader } from "@/components/ui/page-header"
+import { TarikNilaiButton } from "./tarik-nilai-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -154,10 +155,13 @@ export function NilaiAkademikGuruPage() {
         title="Nilai Akademik"
         description="Kelola seluruh nilai siswa untuk mata pelajaran yang Anda ampu."
         action={
+          <div className="flex flex-wrap gap-2">
+          <TarikNilaiButton />
           <Button onClick={() => setAiDialogOpen(true)} className="bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-600/20 transition-all border border-purple-500">
             <Sparkles className="mr-2 h-4 w-4" />
             Analisis Kelas dengan AI
           </Button>
+          </div>
         }
       />
 

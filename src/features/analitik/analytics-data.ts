@@ -55,6 +55,7 @@ function metrics(rows: Row[]) {
   }
   return {
     jumlah_ujian: new Set(rows.map(({ cbt_asal_id }) => cbt_asal_id)).size,
+    jumlah_nilai_final: graded,
     jumlah_peserta: new Set(rows.filter(({ nilai }) => nilai !== null).map(({ siswa_id }) => siswa_id)).size,
     rata_rata_nilai: graded ? round(total / graded) : 0,
     persentase_lulus: graded ? round(passed / graded * 100) : 0,
@@ -86,7 +87,10 @@ export function buildAnalytics(rows: Row[], filters: AnalyticsFilterState) {
   return {
     empty: !filtered.length,
     summary: { ...overall, total_ujian: overall.jumlah_ujian, total_peserta: overall.jumlah_peserta },
-    bySubject: [...groupBy(filtered, (row) => row.mata_pelajaran)].map(([mata_pelajaran, group]) => ({ mata_pelajaran, ...metrics(group) })),
+    bySubject: [...groupBy(filtered, (row) => row.mata_pelajaran)].map(([mata_pelajaran, group]) => {
+      const counts = metrics(group)
+      return { mata_pelajaran, ...counts, jumlah_menunggu: counts.total_menunggu }
+    }),
     byExamType: [...groupBy(filtered, (row) => row.jenis_ujian)].map(([jenis_ujian, group]) => ({ jenis_ujian, ...metrics(group) })),
     byClass: [...groupBy(filtered, (row) => row.siswa_kelas)].map(([kelas, group]) => ({ kelas, ...metrics(group) })),
     timeline: [...groupBy(graded, (row) => row.tanggal)].sort(([a], [b]) => a.localeCompare(b))

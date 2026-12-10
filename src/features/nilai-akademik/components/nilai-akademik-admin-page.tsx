@@ -5,6 +5,7 @@ import { TahunAjaranOptions } from "@/components/tahun-ajaran-options"
 import { useState, useMemo } from "react"
 import { Search, Pencil, Download } from "lucide-react"
 import { PageHeader } from "@/components/ui/page-header"
+import { TarikNilaiButton } from "./tarik-nilai-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -157,11 +158,13 @@ export function NilaiAkademikAdminPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeader
           title="Nilai Akademik"
           description="Kelola seluruh nilai akademik siswa"
         />
+        <div className="flex flex-wrap gap-2">
+        <TarikNilaiButton />
         <Button
           variant="outline"
           onClick={() => {
@@ -186,6 +189,7 @@ export function NilaiAkademikAdminPage() {
           <Download className="mr-2 h-4 w-4" />
           Export Excel
         </Button>
+        </div>
       </div>
 
       <NilaiAkademikSummaryCards data={items} />

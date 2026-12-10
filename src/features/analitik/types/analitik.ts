@@ -11,6 +11,8 @@ export interface AnalyticsSummary {
 }
 
 export interface AnalyticsBySubject {
+  jumlah_nilai_final?: number
+  jumlah_menunggu?: number
   mata_pelajaran: string
   jumlah_ujian: number
   rata_rata_nilai: number
