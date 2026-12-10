@@ -55,6 +55,7 @@ import { useAnnouncements } from "@/hooks/use-announcements"
 import { useNilai } from "@/hooks/use-nilai"
 import { KATEGORI_PENGUMUMAN_COLORS } from "@/features/pengumuman/constants/pengumuman.constants"
 import { PengumumanBaruBadge } from "@/features/pengumuman/components/pengumuman-baru-badge"
+import { AiAssistantRoadmapCard } from "@/features/dashboard/components/ai-assistant-roadmap-card"
 import { cn } from "@/lib/utils"
 
 type AdminActivity = {
@@ -231,6 +232,8 @@ export function AdminDashboardPage() {
       new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
   )
   const announcements = announcementsData ?? []
+  const canSeeAiAssistantRoadmap =
+    user?.role === "super_admin" || user?.role === "admin"
 
   const quickActions = [
     { label: "Data Guru", desc: "Kelola akun & penugasan guru", href: "/admin/guru", icon: GraduationCap, color: "text-primary bg-primary/10 border-primary/20" },
@@ -290,6 +293,8 @@ export function AdminDashboardPage() {
           </div>
         </div>
       </motion.div>
+
+      {canSeeAiAssistantRoadmap && <AiAssistantRoadmapCard />}
 
       {/* 2. STATS CARDS (6 Master Data Counters) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">

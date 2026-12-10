@@ -41,6 +41,7 @@ import { filterPengumumanByRole } from "@/features/pengumuman/lib/pengumuman-hel
 import { KATEGORI_PENGUMUMAN_COLORS } from "@/features/pengumuman/constants/pengumuman.constants"
 import { formatDateID } from "@/features/kalender-akademik/components/kalender-helpers"
 import { PengumumanBaruBadge } from "@/features/pengumuman/components/pengumuman-baru-badge"
+import { AiAssistantRoadmapCard } from "@/features/dashboard/components/ai-assistant-roadmap-card"
 import { cn } from "@/lib/utils"
 
 const GURU_NAME = "Asep Nugraha"
@@ -267,6 +268,8 @@ export function GuruDashboardPage() {
           </div>
         </div>
       </motion.div>
+
+      {user?.role === "guru" && <AiAssistantRoadmapCard />}
 
       {/* 2. STATS CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
