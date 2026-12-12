@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
@@ -27,6 +28,7 @@ import {
   CalendarDays,
   Megaphone,
   FileSpreadsheet,
+  Database,
   X,
 } from "lucide-react"
 import { cn, getInitials } from "@/lib/utils"
@@ -48,6 +50,7 @@ const navItems: NavEntry[] = [
   
   { type: "label", label: "Data Master" },
   { type: "item", label: "Pengguna", href: "/admin/users", icon: Users, roles: ["super_admin", "admin"] },
+  { type: "item", label: "Backup Database", href: "/admin/database-backups", icon: Database, roles: ["super_admin"] },
   { type: "item", label: "Jurusan", href: "/admin/jurusan", icon: Layers, roles: ["super_admin", "admin"] },
   { type: "item", label: "Guru", href: "/admin/guru", icon: GraduationCap, roles: ["super_admin", "admin"] },
   { type: "item", label: "Siswa", href: "/admin/siswa", icon: Users, roles: ["super_admin", "admin"] },
@@ -179,7 +182,7 @@ function SidebarContent({
       <div className="flex items-center gap-3 px-4 h-16 border-b border-border/80 shrink-0">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-card border border-primary/20 overflow-hidden p-1 shrink-0">
-            <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+            <Image src="/favicon.png" alt="Logo SIAPOS" width={36} height={36} className="w-full h-full object-contain" />
           </div>
           {!collapsed && (
             <div className="flex flex-col min-w-0">
