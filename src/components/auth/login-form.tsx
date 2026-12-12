@@ -181,7 +181,7 @@ export function LoginForm() {
                 Kata Sandi
               </Label>
               <Link
-                href="/lupa-password"
+                href="/lupa-kata-sandi"
                 className="text-xs text-primary hover:underline font-semibold"
               >
                 Lupa sandi?
@@ -216,7 +216,7 @@ export function LoginForm() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex items-center pt-1">
             <Checkbox
               checked={rememberMe}
               onCheckedChange={(checked) => setValue("rememberMe", checked)}
@@ -227,9 +227,6 @@ export function LoginForm() {
               }
               disabled={isSubmitting}
             />
-            <Link href="/lupa-kata-sandi" className="text-xs font-semibold text-primary hover:underline">
-              Lupa kata sandi?
-            </Link>
           </div>
 
           <Button

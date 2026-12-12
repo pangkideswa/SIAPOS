@@ -86,6 +86,9 @@ function isStaticAsset(pathname: string): boolean {
 
 export default NextAuth(authConfig).auth((req) => {
   const { pathname } = req.nextUrl
+  if (pathname === "/lupa-password") {
+    return NextResponse.redirect(new URL("/lupa-kata-sandi", req.url))
+  }
   
   // Rate Limiting harus dijalankan SEBELUM isStaticAsset
   // karena isStaticAsset mengabaikan /api
