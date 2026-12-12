@@ -14,7 +14,10 @@ function applyRateLimit(ip: string, pathname: string, userId?: string): boolean 
   let limit = 200 // default max requests per 10s (safe for shared school NAT IP)
   let windowMs = 10000 // 10 seconds
 
-  if (pathname.startsWith("/api/auth")) {
+  if (pathname === "/api/auth/password-reset") {
+    limit = 20
+    windowMs = 60000
+  } else if (pathname.startsWith("/api/auth")) {
     limit = 150
     windowMs = 60000 // 1 min
   } else if (pathname.includes("/upload-url")) {
@@ -24,7 +27,7 @@ function applyRateLimit(ip: string, pathname: string, userId?: string): boolean 
     return true // only limit APIs for now
   }
 
-  const bucket = pathname.split('/')[2] || 'global'
+  const bucket = pathname === '/api/auth/password-reset' ? 'password-reset' : pathname.split('/')[2] || 'global'
   const actor = bucket === 'exams' && userId ? `user:${userId}` : `ip:${ip}`
   const key = `${actor}:${bucket}`
   const entry = rateLimitCache.get(key)
@@ -108,7 +111,7 @@ export default NextAuth(authConfig).auth((req) => {
   const isAuthPage = AUTH_PAGES.includes(pathname)
 
   if (!session?.user?.id) {
-    if (isAuthPage || pathname === "/" || pathname === "/sekolah/masuk") return NextResponse.next()
+    if (isAuthPage || ["/lupa-kata-sandi", "/reset-kata-sandi"].includes(pathname) || pathname === "/" || pathname === "/sekolah/masuk") return NextResponse.next()
     const loginUrl = new URL("/masuk", req.url)
     loginUrl.searchParams.set("redirect", pathname)
     return NextResponse.redirect(loginUrl)
