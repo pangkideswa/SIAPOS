@@ -1,28 +1,44 @@
 export function isSafeStoragePath(path: string | undefined | null): boolean {
-  if (!path) return false;
-  // Deny path traversal, absolute paths, and encoded traversal
-  if (path.startsWith('/')) return false;
-  if (path.includes('../') || path.includes('..\\')) return false;
-  if (path.includes('%2e%2e') || path.includes('%2E%2E')) return false;
-  return true;
+  if (!path) return false
+
+  let decodedPath = path
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (
+      decodedPath.startsWith("/") ||
+      /^[a-z]:/i.test(decodedPath) ||
+      decodedPath.includes("\\") ||
+      decodedPath.includes("\0") ||
+      decodedPath.split("/").some((segment) => segment === "." || segment === "..")
+    ) {
+      return false
+    }
+
+    try {
+      const nextPath = decodeURIComponent(decodedPath)
+      if (nextPath === decodedPath) return true
+      decodedPath = nextPath
+    } catch {
+      return false
+    }
+  }
+
+  return !decodedPath.includes("%")
 }
 
 export function assertValidMaterialPath(path: string, materialId?: number): boolean {
-  return isSafeStoragePath(path);
-}
-
-export function assertValidAssignmentPath(path: string, assignmentId?: number): boolean {
-  return isSafeStoragePath(path);
-}
-
-export function assertValidSubmissionPath(path: string, studentId: number, assignmentId: number): boolean {
-  return isSafeStoragePath(path);
+  if (!isSafeStoragePath(path)) return false
+  if (materialId === undefined || !path.startsWith("materials/")) return true
+  return path.split("/")[1] === String(materialId)
 }
 
 export function assertValidAvatarPath(path: string, type: 'teachers' | 'students', id?: number): boolean {
-  return isSafeStoragePath(path);
+  if (!isSafeStoragePath(path) || !path.startsWith(`${type}/`)) return false
+  if (id === undefined) return true
+
+  const [, namespace, ...remainingPath] = path.split("/")
+  return remainingPath.length === 0 || namespace === String(id)
 }
 
 export function assertValidSettingsPath(path: string): boolean {
-  return isSafeStoragePath(path);
+  return isSafeStoragePath(path)
 }

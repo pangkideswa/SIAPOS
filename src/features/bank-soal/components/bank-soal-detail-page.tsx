@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
+import Image from "next/image"
 import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +11,14 @@ import { ArrowLeft, CheckCircle } from "lucide-react"
 import {
   TIPE_SOAL_COLORS, KESULITAN_COLORS, STATUS_BANK_SOAL_COLORS,
 } from "../constants/bank-soal.constants"
+import type { Prisma } from "@/generated/prisma/client"
+
+type BankSoalDetail = Prisma.BankSoalGetPayload<{
+  include: {
+    options: true
+    guru: { select: { nama_lengkap: true } }
+  }
+}>
 
 interface BankSoalDetailPageProps {
   id: string
@@ -19,7 +28,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
   const router = useRouter()
   const pathname = usePathname()
   const basePath = pathname?.startsWith("/guru") ? "/guru" : "/admin"
-  const [soal, setSoal] = useState<any>(null)
+  const [soal, setSoal] = useState<BankSoalDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -31,7 +40,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
           setSoal(json.data)
         }
       } catch (error) {
-        console.error("Gagal memuat detail soal")
+        console.error("Gagal memuat detail soal", error)
       } finally {
         setIsLoading(false)
       }
@@ -56,18 +65,28 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
   }
 
   // Format options into PilihanGanda object if it's multiple choice
-  let pilihan: any = {}
+  const pilihan: Record<string, string> = {}
+  let jawabanBenar = ""
   if (soal.tipe_soal === "PILIHAN_GANDA" && soal.options) {
     const letters = ["A", "B", "C", "D", "E"]
-    soal.options.forEach((opt: any, index: number) => {
+    soal.options.forEach((opt, index) => {
       if (index < letters.length) {
         pilihan[letters[index]] = opt.teks
-        if (opt.is_correct) soal.jawaban_benar = letters[index]
+        if (opt.is_correct) jawabanBenar = letters[index]
       }
     })
   } else if (soal.options) {
-    soal.jawaban_benar = soal.options.find((opt: { is_correct: boolean }) => opt.is_correct)?.teks ?? ""
+    jawabanBenar = soal.options.find((option) => option.is_correct)?.teks ?? ""
   }
+  const attachment = soal.lampiran
+  const attachmentUrl =
+    typeof attachment === "object" &&
+    attachment !== null &&
+    !Array.isArray(attachment) &&
+    "url" in attachment &&
+    typeof attachment.url === "string"
+      ? attachment.url
+      : null
 
   const tipeSoalMap: Record<string, string> = {
     PILIHAN_GANDA: "Pilihan Ganda",
@@ -102,11 +121,14 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
               <CardTitle>Pertanyaan</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {soal.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
+              {attachmentUrl && (
                 <div className="rounded-lg border bg-muted/20 p-3 flex justify-center">
-                  <img
-                    src={(soal.lampiran as any).url}
+                  <Image
+                    src={attachmentUrl}
                     alt="Gambar Soal"
+                    width={800}
+                    height={600}
+                    unoptimized
                     className="max-h-72 rounded object-contain"
                   />
                 </div>
@@ -124,7 +146,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
                 {(["A", "B", "C", "D", "E"] as const).map((key) => {
                   const optionText = pilihan?.[key]
                   if (!optionText) return null
-                  const isCorrect = soal.jawaban_benar === key
+                  const isCorrect = jawabanBenar === key
                   return (
                     <div key={key} className={`flex items-start gap-3 p-3 rounded-lg border ${isCorrect ? "bg-green-50 border-green-200" : ""}`}>
                       <span className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold shrink-0 ${isCorrect ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`}>
@@ -139,19 +161,6 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
             </Card>
           )}
 
-          {soal.tipe_soal === "BENAR_SALAH" && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Jawaban</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium ${soal.jawaban_benar === "Benar" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                  {soal.jawaban_benar}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {(soal.tipe_soal === "ISIAN_SINGKAT" || soal.tipe_soal === "ESAI") && (
             <Card>
               <CardHeader>
@@ -159,7 +168,7 @@ export function BankSoalDetailPage({ id }: BankSoalDetailPageProps) {
               </CardHeader>
               <CardContent>
                 <p className="font-medium text-green-700 bg-green-50 px-4 py-2 rounded-lg inline-block">
-                  {soal.jawaban_benar}
+                  {jawabanBenar}
                 </p>
               </CardContent>
             </Card>

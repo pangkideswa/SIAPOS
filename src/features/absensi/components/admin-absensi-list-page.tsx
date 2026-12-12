@@ -115,7 +115,6 @@ export function AdminAbsensiListPage() {
     return data
   }, [sesiList, search, kelasFilter, guruFilter, mapelFilter, tanggalFilter])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice(
     (page - 1) * PER_PAGE,
     page * PER_PAGE

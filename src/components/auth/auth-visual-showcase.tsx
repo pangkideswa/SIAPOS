@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { motion } from "framer-motion"
 import {
   ArrowLeft,
@@ -46,7 +47,7 @@ export function AuthVisualShowcase() {
         >
           <Link href="/" className="inline-flex items-center gap-3 mb-5 group">
             <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-md p-2 transition-transform group-hover:scale-105">
-              <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+              <Image src="/favicon.png" alt="Logo SIAPOS" width={48} height={48} className="w-full h-full object-contain" />
             </div>
             <div className="flex flex-col text-left">
               <span className="font-bold text-2xl tracking-tight text-white leading-none">

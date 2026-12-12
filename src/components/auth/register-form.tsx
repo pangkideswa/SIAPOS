@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, Loader2, GraduationCap, BookOpen, Users } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 const registerSchema = z
@@ -143,7 +144,7 @@ export function RegisterForm() {
       <div className="mb-8 text-center lg:text-left">
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl overflow-hidden">
-            <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+            <Image src="/favicon.png" alt="Logo SIAPOS" width={48} height={48} className="w-full h-full object-contain" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Daftar Akun {settings.pengaturan_sistem?.nama_aplikasi || "SIAPOS"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">

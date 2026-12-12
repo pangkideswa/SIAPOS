@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/select"
 import { Eye, Search, Users } from "lucide-react"
 import { useClasses } from "@/hooks/use-classes"
-import { useTeachers } from "@/hooks/use-teachers"
 import { STATUS_TUGAS_COLORS } from "@/features/tugas/constants/tugas.constants"
 import { useAssignments } from "@/hooks/use-assignments"
 import { useSubmissions } from "@/hooks/use-submissions"
@@ -82,7 +81,7 @@ export function PengumpulanListPage() {
         total_siswa: itemSubmissions.length,
       }
     })
-  }, [assignments, submissions])
+  }, [myAssignments, submissions])
 
   const filteredData = tugasData.filter((item) => {
     const matchesSearch =
@@ -96,7 +95,6 @@ export function PengumpulanListPage() {
     return matchesSearch && matchesKelas && matchesStatus
   })
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage

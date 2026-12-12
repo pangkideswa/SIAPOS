@@ -177,6 +177,7 @@ export function SiswaKelasTugasTab({
 
       // 3. Save to DB
       const { file: rawFile, ...fileMetaWithoutFile } = fileMeta
+      void rawFile
       await createSubmission.mutateAsync({
         assignment_id: tugas.id,
         student_id: siswa.id,

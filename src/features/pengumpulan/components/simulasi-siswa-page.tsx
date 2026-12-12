@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { RichTextEditor } from "@/components/ui/rich-text-editor"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -220,6 +219,7 @@ export function SimulasiSiswaPage() {
 
       // 3. Save to DB
       const { file: rawFile, ...fileMetaWithoutFile } = file
+      void rawFile
       await createSubmission.mutateAsync({
         assignment_id: selectedTugas.id,
         student_id: currentStudent.id,
@@ -245,8 +245,6 @@ export function SimulasiSiswaPage() {
   if (selectedTugas) {
     const existing = getSiswaSubmission(selectedTugas.id)
     const deadline = isAfterDeadline(selectedTugas.tenggat_waktu)
-    const isGraded = existing ? existing.nilai !== null && !existing.allow_resubmit : false
-
     return (
       <div className="space-y-6">
         <PageHeader

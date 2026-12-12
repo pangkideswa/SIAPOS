@@ -69,7 +69,6 @@ export function MateriListPage() {
     return matchesSearch && matchesGuru && matchesKelas && matchesStatus
   })
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage

@@ -77,7 +77,6 @@ export function NilaiAkademikAdminPage() {
     return data
   }, [items, search, tahunFilter, semesterFilter, mapelFilter, guruFilter, kelasFilter])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const handleDetail = (item: NilaiAkademik) => {

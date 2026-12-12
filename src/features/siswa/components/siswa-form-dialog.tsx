@@ -200,7 +200,7 @@ export function SiswaFormDialog({
          if (!uploadRes.ok) throw new Error("Gagal mengunggah ke storage")
          
          submitForm = { ...form, foto: data.storagePath }
-       } catch (err) {
+       } catch {
          setErrors({ foto: ["Gagal mengunggah foto profil"] })
          return
        }

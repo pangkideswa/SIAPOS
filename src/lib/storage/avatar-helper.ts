@@ -11,8 +11,8 @@ export function extractStoragePath(url: string, bucket: string): string | null {
     if (url.includes(base) && url.includes(searchString)) {
       return url.split(searchString)[1]
     }
-  } catch (_e) {
-    // Ignore error
+  } catch {
+    return null
   }
   return null
 }

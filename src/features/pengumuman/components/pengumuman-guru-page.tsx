@@ -91,7 +91,6 @@ export function PengumumanGuruPage() {
     return data
   }, [items, search, kategoriFilter, statusFilter, mineOnly, user?.name])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const handleCreate = () => {

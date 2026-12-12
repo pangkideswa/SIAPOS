@@ -65,7 +65,6 @@ export function GuruAbsensiRekapPage() {
     })
   }, [rekapData, search, kelasFilter])
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage)
 
   const columns: Column<RekapRow>[] = [

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, CheckCircle2, XCircle, Clock, Award } from "lucide-react"
+import type { QuizResultPayload } from "../types/quiz"
 
 interface QuizResultPageProps {
   id: string
@@ -14,19 +15,19 @@ interface QuizResultPageProps {
 
 export function QuizResultPage({ id }: QuizResultPageProps) {
   const router = useRouter()
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<QuizResultPayload | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     async function loadResult() {
       try {
         const res = await fetch(`/api/exams/${id}/result`)
-        const json = await res.json()
+        const json = (await res.json()) as { success?: boolean; data?: QuizResultPayload }
         if (json.success) {
-          setData(json.data)
+          setData(json.data ?? null)
         }
       } catch (error) {
-        console.error("Gagal memuat hasil quiz")
+        console.error("Gagal memuat hasil quiz", error)
       } finally {
         setIsLoading(false)
       }
@@ -51,7 +52,7 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
   }
 
   const { exam, participant } = data
-  const soalList = exam.paket_soal?.items?.map((i: any) => i.bank_soal) || []
+  const soalList = exam.paket_soal?.items?.map((item) => item.bank_soal) || []
   
   const totalNilai = Math.round(participant.nilai_akhir || 0)
   const totalSoal = soalList.length
@@ -59,13 +60,17 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
   let totalBenar = 0
   let totalSalah = 0
   
-  participant.answers.forEach((ans: any) => {
-    if (ans.is_correct) totalBenar++
-    else if (ans.selected_option_id) totalSalah++
+  participant.answers?.forEach((answer) => {
+    if (answer.is_correct) totalBenar++
+    else if (answer.selected_option_id) totalSalah++
   })
   
-  const waktuMulai = new Date(participant.waktu_mulai || participant.created_at).getTime()
-  const waktuSelesai = new Date(participant.updated_at).getTime()
+  const waktuMulai = new Date(
+    participant.waktu_mulai ?? participant.created_at ?? Date.now()
+  ).getTime()
+  const waktuSelesai = new Date(
+    participant.updated_at ?? participant.created_at ?? Date.now()
+  ).getTime()
   const durasiMenit = Math.max(1, Math.round((waktuSelesai - waktuMulai) / 60000))
   
   const kkm = exam.kkm || 75
@@ -132,11 +137,11 @@ export function QuizResultPage({ id }: QuizResultPageProps) {
               <CardTitle>Pembahasan</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {soalList.map((soal: any, index: number) => {
-                const answer = participant.answers.find((a: any) => a.bank_soal_id === soal.id)
+              {soalList.map((soal, index) => {
+                const answer = participant.answers?.find((item) => item.bank_soal_id === soal.id)
                 const isCorrect = answer?.is_correct
-                const correctOption = soal.options?.find((o: any) => o.is_correct)
-                const selectedOption = soal.options?.find((o: any) => o.id === answer?.selected_option_id)
+                const correctOption = soal.options?.find((option) => option.is_correct)
+                const selectedOption = soal.options?.find((option) => option.id === answer?.selected_option_id)
                 
                 return (
                   <div key={soal.id} className={`p-4 rounded-lg border ${isCorrect ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}>

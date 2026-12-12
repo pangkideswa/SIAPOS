@@ -15,7 +15,7 @@ export async function GET(
     const participantId = Number(id)
     
     // Authorization check
-    let whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
+    const whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
     if (user.role === "siswa") {
       const student = await getExamStudentProfile(user)
       if (!student) return apiError(new Error("Profil siswa tidak ditemukan"), 404)
@@ -130,8 +130,8 @@ export async function GET(
       jumlah_salah,
       jumlah_kosong,
       status: statusHasil,
-      catatan_evaluasi: (participant as any).catatan_guru || "",
-      feedback_guru: (participant as any).catatan_guru || "", // Duplicate for frontend compatibility
+      catatan_evaluasi: participant.catatan_guru || "",
+      feedback_guru: participant.catatan_guru || "", // Duplicate for frontend compatibility
       soal_review
     }
 
@@ -152,7 +152,7 @@ export async function PUT(
     const body = await request.json()
     
     // Authorization check
-    let whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
+    const whereClause: Prisma.ExamParticipantWhereInput = { id: participantId }
     if (user.role === "guru") {
       whereClause.exam = await cbtResultsWhereForTeacher(user)
     }

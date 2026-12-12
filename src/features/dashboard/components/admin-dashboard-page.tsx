@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import {
   GraduationCap,
   Users,
@@ -35,14 +34,8 @@ import {
   Info,
   ChevronRight,
   BookOpenCheck,
-  FileSpreadsheet,
-  Calendar,
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
   CheckCircle2,
   Clock,
-  Layers,
   Monitor,
 } from "lucide-react"
 import { useTeachers } from "@/hooks/use-teachers"
@@ -52,7 +45,6 @@ import { useMaterials } from "@/hooks/use-materials"
 import { useAssignments } from "@/hooks/use-assignments"
 import { useSubmissions } from "@/hooks/use-submissions"
 import { useAnnouncements } from "@/hooks/use-announcements"
-import { useNilai } from "@/hooks/use-nilai"
 import { KATEGORI_PENGUMUMAN_COLORS } from "@/features/pengumuman/constants/pengumuman.constants"
 import { PengumumanBaruBadge } from "@/features/pengumuman/components/pengumuman-baru-badge"
 import { AiAssistantRoadmapCard } from "@/features/dashboard/components/ai-assistant-roadmap-card"
@@ -126,8 +118,6 @@ export function AdminDashboardPage() {
   const { data: assignments } = useAssignments()
   const { data: submissions } = useSubmissions()
   const { data: announcementsData } = useAnnouncements()
-  const { data: nilaiData } = useNilai()
-
   const allKelasMengajar = teachingClasses ?? []
   const totalGuru = (teachers ?? []).length
   const totalSiswa = (students ?? []).filter((s) => s.status === "Aktif").length

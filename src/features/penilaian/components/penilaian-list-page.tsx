@@ -25,7 +25,6 @@ import {
   ClipboardCheck,
 } from "lucide-react"
 import { useClasses } from "@/hooks/use-classes"
-import { useTeachers } from "@/hooks/use-teachers"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   STATUS_PENILAIAN_COLORS,
@@ -98,7 +97,6 @@ export function PenilaianListPage() {
     return matchesSearch && matchesKelas && matchesMapel && matchesStatus
   })
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage

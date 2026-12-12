@@ -1,6 +1,7 @@
 "use client"
 
 import { QuestionImageLayout } from "@/components/question-image-layout"
+import Image from "next/image"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -30,8 +31,6 @@ import {
   X,
   Check,
   CloudOff,
-  Type,
-  RotateCcw,
   KeyRound,
   RefreshCw,
 } from "lucide-react"
@@ -46,13 +45,54 @@ interface CBTExamPageProps {
 type SaveStatus = "idle" | "saved" | "saving" | "offline"
 type FontSize = "sm" | "base" | "lg"
 
+interface ExamOption {
+  id: number
+  teks: string
+}
+
+interface ExamQuestion {
+  id: number
+  nomor_urut: number
+  bobot: number
+  pertanyaan: string
+  tipe_soal: "PILIHAN_GANDA" | "ISIAN_SINGKAT" | "ESAI"
+  lampiran: unknown
+  options: ExamOption[]
+}
+
+interface ExamRecord {
+  id: number
+  judul: string
+  kkm?: number
+  durasi_menit?: number
+  tampilkan_nilai?: boolean
+  has_token?: boolean
+  soal_items?: ExamQuestion[]
+}
+
+interface ParticipantAnswerRecord {
+  bank_soal_id: number
+  selected_option_id: number | null
+  jawaban_esai: string | null
+}
+
+interface ExamParticipantRecord {
+  id: number
+  status: "BELUM_MULAI" | "MENGERJAKAN" | "SELESAI" | "CURANG"
+  violation_count?: number
+  catatan_guru?: string | null
+  nilai_akhir?: number | null
+  late?: boolean
+  answers?: ParticipantAnswerRecord[]
+}
+
 export function CBTExamPage({ id }: CBTExamPageProps) {
   const router = useRouter()
 
-  const [exam, setExam] = useState<any>(null)
-  const [participant, setParticipant] = useState<any>(null)
+  const [exam, setExam] = useState<ExamRecord | null>(null)
+  const [participant, setParticipant] = useState<ExamParticipantRecord | null>(null)
   const [totalSoal, setTotalSoal] = useState(0)
-  const [soalList, setSoalList] = useState<any[]>([])
+  const [soalList, setSoalList] = useState<ExamQuestion[]>([])
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<CBTAnswer[]>([])
@@ -175,7 +215,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         }
       }
       toast.info("Status ujian masih dibekukan. Silakan hubungi pengawas di ruangan.")
-    } catch (e) {
+    } catch {
       toast.error("Gagal memeriksa status kunci ujian")
     } finally {
       setIsCheckingUnlock(false)
@@ -265,7 +305,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
 
           // 1. Answers from DB
           if (loadedParticipant?.answers) {
-            loadedParticipant.answers.forEach((a: any) => {
+            loadedParticipant.answers.forEach((a: ParticipantAnswerRecord) => {
               initialAnswersMap[a.bank_soal_id] = {
                 soal_id: a.bank_soal_id,
                 jawaban: a.selected_option_id ? String(a.selected_option_id) : a.jawaban_esai || "",
@@ -303,8 +343,8 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 }
               })
             }
-          } catch (e) {
-            console.error("Gagal membaca cache lokal:", e)
+          } catch (error) {
+            console.error("Gagal membaca cache lokal:", error)
           }
 
           setAnswers(Object.values(initialAnswersMap))
@@ -315,7 +355,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         } else {
           toast.error(json.error || json.message || "Gagal memuat ujian")
         }
-      } catch (error) {
+      } catch {
         toast.error("Terjadi gangguan koneksi internet")
       } finally {
         setIsLoading(false)
@@ -379,8 +419,8 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
             return
           }
         }
-      } catch (e) {
-        console.error("Gagal mencatat pelanggaran", e)
+      } catch (error) {
+        console.error("Gagal mencatat pelanggaran", error)
       }
       if (!instant) {
         setShowViolationDialog(true)
@@ -462,6 +502,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   }, [isStarted, isFinished, isCurang, participant, violationCount])
 
   const startExam = async () => {
+    if (!exam) return
     const splitCheck = detectSplitScreen()
     if (splitCheck.isSplit) {
       setIsSplitScreen(true)
@@ -502,7 +543,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       } else {
         toast.error(json.error || json.message || "Gagal memulai ujian")
       }
-    } catch (e) {
+    } catch {
       toast.error("Terjadi gangguan koneksi internet")
     } finally {
       setIsStarting(false)
@@ -510,6 +551,14 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   }
 
   const currentSoal = soalList[currentIndex]
+  const attachment = currentSoal?.lampiran
+  const attachmentUrl =
+    typeof attachment === "object" &&
+    attachment !== null &&
+    "url" in attachment &&
+    typeof attachment.url === "string"
+      ? attachment.url
+      : null
   const progress = soalList.length > 0 ? ((currentIndex + 1) / soalList.length) * 100 : 0
 
   const answeredCount = answers.filter((a) => a.jawaban !== "").length
@@ -687,7 +736,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
       } else {
         toast.error(json.error || json.message || "Gagal mengumpulkan ujian")
       }
-    } catch (e) {
+    } catch {
       toast.error("Pengumpulan belum terkonfirmasi. Coba kumpulkan lagi atau hubungi pengawas.")
     } finally {
       submitting.current = false
@@ -1130,12 +1179,15 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                     <div className={`${textSizeClass} leading-relaxed whitespace-pre-wrap select-none font-medium`}>{text}</div>
                   )}
                 >
-                  {currentSoal.lampiran && typeof currentSoal.lampiran === "object" && (currentSoal.lampiran as any).url && (
+                  {attachmentUrl && (
                     <div className="rounded-lg border p-2 bg-muted/20 max-w-md">
-                      <img
-                        src={(currentSoal.lampiran as any).url}
+                      <Image
+                        src={attachmentUrl}
                         alt="Lampiran Soal"
+                        width={288}
+                        height={288}
                         className="max-h-72 rounded object-contain mx-auto"
+                        unoptimized
                       />
                     </div>
                   )}
@@ -1144,7 +1196,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 {/* Multiple Choice Options */}
                 {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (
                   <div className="space-y-3 pt-2">
-                    {currentSoal.options.map((opt: any, i: number) => {
+                    {currentSoal.options.map((opt, i) => {
                       const letter = String.fromCharCode(65 + i)
                       const isSelected = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban === String(opt.id)
                       return (

@@ -69,7 +69,6 @@ export function NilaiAkademikGuruPage() {
     return data
   }, [items, search, mapelFilter, kelasFilter])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const belumDiinput = items.filter((d) => d.status === "Belum Lengkap").length

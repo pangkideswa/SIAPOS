@@ -8,6 +8,7 @@ import { AppError, created, apiError } from "@/lib/api-utils"
 import { requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { BUCKETS, getPublicUrl, getSupabaseAdmin } from "@/lib/storage/supabase-server"
+import { generatedQuestionsSchema } from "@/lib/ai-generated-question"
 
 type ParsedQuestion = {
   pertanyaan: string
@@ -322,40 +323,49 @@ Aturan:
     },
   })
 
-  const parsed = JSON.parse(response?.text || "[]")
-  if (!Array.isArray(parsed)) return []
+  const rawGenerated: unknown = JSON.parse(response?.text || "[]")
+  const parsed = generatedQuestionsSchema.safeParse(rawGenerated)
+  if (!parsed.success) {
+    throw new AppError("Format soal dari layanan AI tidak valid.", 502)
+  }
 
-  return parsed
-    .filter((q: any) => q?.pertanyaan)
-    .map((q: any): ParsedQuestion => {
-      const isPg =
-        q.tipe_soal === "PILIHAN_GANDA" ||
-        (Array.isArray(q.pilihan_ganda) && q.pilihan_ganda.length >= 2)
-      const writtenType = q.tipe_soal === "ISIAN_SINGKAT" ? "ISIAN_SINGKAT" : "ESAI"
-      const options = isPg && Array.isArray(q.pilihan_ganda)
-        ? q.pilihan_ganda.map((o: any) => ({
-            teks: String(o?.teks || "Opsi"),
-            is_correct: o?.is_correct === true,
-          }))
-        : undefined
-      if (options && options.length > 0 && !options.some((o: { is_correct: boolean }) => o.is_correct)) {
-        options[0].is_correct = true
-      }
+  return parsed.data.flatMap((question): ParsedQuestion[] => {
+    if (typeof question.pertanyaan !== "string" || !question.pertanyaan.trim()) return []
+    const isMultipleChoice =
+      question.tipe_soal === "PILIHAN_GANDA" ||
+      (question.pilihan_ganda?.length ?? 0) >= 2
+    const writtenType = question.tipe_soal === "ISIAN_SINGKAT" ? "ISIAN_SINGKAT" : "ESAI"
+    const options = isMultipleChoice && question.pilihan_ganda
+      ? question.pilihan_ganda.map((option) => ({
+          teks: String(option.teks || "Opsi"),
+          is_correct: option.is_correct === true,
+        }))
+      : undefined
+    if (options?.length && !options.some((option) => option.is_correct)) {
+      options[0].is_correct = true
+    }
 
-      const imgUrl = typeof q.gambar_url === "string" && q.gambar_url.startsWith("http")
-        ? q.gambar_url.trim()
+    const imageUrl =
+      typeof question.gambar_url === "string" && question.gambar_url.startsWith("http")
+        ? question.gambar_url.trim()
         : null
 
-      return {
-        pertanyaan: String(q.pertanyaan).trim(),
-        tipe_soal: isPg ? "PILIHAN_GANDA" : writtenType,
-        kesulitan: normalizeDifficulty(q.kesulitan),
-        pembahasan: q.pembahasan ? String(q.pembahasan).trim() : undefined,
-        lampiran: imgUrl ? { url: imgUrl } : null,
-        pilihan_ganda: options,
-        jawaban_benar_esai: !isPg ? String(q.jawaban_benar_esai || "Kunci Jawaban").trim() : undefined,
-      }
-    })
+    return [{
+      pertanyaan: question.pertanyaan.trim(),
+      tipe_soal: isMultipleChoice ? "PILIHAN_GANDA" : writtenType,
+      kesulitan: normalizeDifficulty(
+        typeof question.kesulitan === "string" ? question.kesulitan : undefined
+      ),
+      pembahasan:
+        typeof question.pembahasan === "string" ? question.pembahasan.trim() : undefined,
+      lampiran: imageUrl ? { url: imageUrl } : null,
+      pilihan_ganda: options,
+      jawaban_benar_esai:
+        typeof question.jawaban_benar_esai === "string"
+          ? question.jawaban_benar_esai.trim()
+          : undefined,
+    }]
+  })
 }
 
 export async function POST(request: NextRequest) {

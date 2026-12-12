@@ -21,6 +21,7 @@ import {
   Mail,
 } from "lucide-react"
 import { motion } from "framer-motion"
+import Image from "next/image"
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -125,7 +126,7 @@ export function LoginForm() {
             whileTap={{ scale: 0.95 }}
             className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-card border border-primary/20 shadow-sm overflow-hidden p-2 mb-3"
           >
-            <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+            <Image src="/favicon.png" alt="Logo SIAPOS" width={56} height={56} className="w-full h-full object-contain" />
           </motion.div>
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">

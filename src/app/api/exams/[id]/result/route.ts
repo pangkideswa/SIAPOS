@@ -3,6 +3,7 @@ import { NextRequest } from "next/server"
 import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser, getExamStudentProfile } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
+import type { Prisma } from "@/generated/prisma/client"
 
 export async function GET(
   request: NextRequest,
@@ -59,7 +60,7 @@ export async function GET(
     }
 
     // Ambil participant
-    const whereParticipant: any = { exam_id: examId }
+    const whereParticipant: Prisma.ExamParticipantWhereInput = { exam_id: examId }
     if (targetStudentId) {
       whereParticipant.student_id = targetStudentId
     }

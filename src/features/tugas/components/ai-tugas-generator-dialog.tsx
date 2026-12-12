@@ -31,18 +31,17 @@ type AITugasValues = z.infer<typeof aiTugasSchema>
 interface AITugasGeneratorDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSuccess: () => void
 }
 
-export function AITugasGeneratorDialog({ open, onOpenChange, onSuccess }: AITugasGeneratorDialogProps) {
+export function AITugasGeneratorDialog({ open, onOpenChange }: AITugasGeneratorDialogProps) {
   const [isGenerating, setIsGenerating] = useState(false)
+  const [generatedContent, setGeneratedContent] = useState("")
 
   const {
     register,
     handleSubmit,
     setValue,
     watch,
-    reset,
     formState: { errors },
   } = useForm<AITugasValues>({
     resolver: zodResolver(aiTugasSchema),
@@ -59,16 +58,41 @@ export function AITugasGeneratorDialog({ open, onOpenChange, onSuccess }: AITuga
 
   const onSubmit = async (data: AITugasValues) => {
     setIsGenerating(true)
+    setGeneratedContent("")
     try {
-      // TODO: Panggil API backend untuk men-generate instruksi dan rubrik tugas dengan AI
-      await new Promise(resolve => setTimeout(resolve, 3500))
-      
-      toast.success(`Tugas "${data.judul_tugas}" berhasil dibuat beserta rubrik penilaian!`)
-      onSuccess()
-      reset()
-      onOpenChange(false)
+      const response = await fetch("/api/ai/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction:
+            "Anda membantu guru menyusun draf tugas sekolah yang jelas dan rubrik penilaian yang adil. Jawab dalam bahasa Indonesia, tanpa mengarang standar kurikulum khusus.",
+          prompt: `Buat draf instruksi tugas dan rubrik penilaian berdasarkan data berikut.
+Judul: ${data.judul_tugas}
+Mata pelajaran: ${data.mata_pelajaran}
+Kelas: ${data.kelas}
+Topik: ${data.topik}
+Jenis tugas: ${data.tipe_tugas}
+
+Sertakan tujuan, langkah pengerjaan, hasil yang harus dikumpulkan, dan rubrik dengan kriteria serta deskripsi tingkat pencapaian. Jangan menyatakan bahwa tugas sudah disimpan.`,
+        }),
+      })
+      const result = (await response.json()) as {
+        result?: unknown
+        message?: string
+        error?: string
+      }
+
+      if (!response.ok) {
+        throw new Error(result.message || result.error || "Gagal membuat draf tugas.")
+      }
+      if (typeof result.result !== "string" || !result.result.trim()) {
+        throw new Error("Layanan AI tidak mengembalikan draf tugas.")
+      }
+
+      setGeneratedContent(result.result.trim())
+      toast.success("Draf instruksi dan rubrik berhasil dibuat. Tinjau sebelum digunakan.")
     } catch (error) {
-      toast.error("Gagal membuat tugas otomatis. Silakan coba lagi.")
+      toast.error(error instanceof Error ? error.message : "Gagal membuat draf tugas.")
     } finally {
       setIsGenerating(false)
     }
@@ -85,7 +109,7 @@ export function AITugasGeneratorDialog({ open, onOpenChange, onSuccess }: AITuga
             <div>
               <DialogTitle className="text-xl">AI Assignment Generator</DialogTitle>
               <DialogDescription>
-                Buat deskripsi tugas dan rubrik penilaian otomatis dengan AI
+                Buat draf instruksi dan rubrik untuk ditinjau sebelum dimasukkan ke tugas.
               </DialogDescription>
             </div>
           </div>
@@ -162,6 +186,22 @@ export function AITugasGeneratorDialog({ open, onOpenChange, onSuccess }: AITuga
             )}
           </div>
 
+          {generatedContent && (
+            <div className="space-y-2">
+              <Label htmlFor="generated-content">Draf instruksi dan rubrik</Label>
+              <Textarea
+                id="generated-content"
+                value={generatedContent}
+                readOnly
+                rows={10}
+                className="resize-y"
+              />
+              <p className="text-xs text-muted-foreground">
+                Draf ini belum disimpan sebagai tugas. Tinjau dan salin bagian yang diperlukan ke formulir tugas.
+              </p>
+            </div>
+          )}
+
           <DialogFooter className="pt-3 border-t border-border mt-4">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isGenerating}>
               Batal
@@ -179,7 +219,7 @@ export function AITugasGeneratorDialog({ open, onOpenChange, onSuccess }: AITuga
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Buat Tugas Otomatis
+                  Buat Draf Tugas
                 </>
               )}
             </Button>

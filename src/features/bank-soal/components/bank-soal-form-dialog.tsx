@@ -2,6 +2,7 @@
 
 import { QUESTION_GRADES } from "@/lib/question-grade"
 import { useState, useEffect, useRef } from "react"
+import Image from "next/image"
 import {
   ResponsiveDialog, ResponsiveDialogContent, ResponsiveDialogDescription, ResponsiveDialogFooter, ResponsiveDialogHeader, ResponsiveDialogTitle, ResponsiveDialogBody,
 } from "@/components/ui/responsive-dialog"
@@ -253,9 +254,12 @@ export function BankSoalFormDialog({
             </div>
             {form.gambar_url && (
               <div className="relative inline-block mt-2 rounded-lg border bg-muted/20 p-2">
-                <img
+                <Image
                   src={form.gambar_url}
                   alt="Preview gambar soal"
+                  width={320}
+                  height={240}
+                  unoptimized
                   className="max-h-40 rounded object-contain"
                 />
                 <Button

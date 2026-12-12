@@ -270,6 +270,7 @@ export function KalenderAkademikAdminPage() {
       />
 
       <KalenderSummaryCards events={events} />
+      {isLoading && <p role="status">Memuat kalender...</p>}
 
       <Tabs.Root value={viewMode} onValueChange={(v) => { setViewMode(v as string); setPage(1) }}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

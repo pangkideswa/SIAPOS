@@ -95,8 +95,8 @@ export function AIPackageGeneratorDialog({ open, onOpenChange, onSuccess }: AIPa
       onSuccess()
       reset()
       onOpenChange(false)
-    } catch (error: any) {
-      toast.error(error.message || "Gagal membuat paket soal otomatis. Silakan coba lagi.")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal membuat paket soal otomatis. Silakan coba lagi.")
     } finally {
       setIsGenerating(false)
     }

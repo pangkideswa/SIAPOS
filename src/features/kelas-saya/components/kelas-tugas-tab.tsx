@@ -449,7 +449,6 @@ export function KelasTugasTab({ kelasMengajar }: KelasTugasTabProps) {
       <AITugasGeneratorDialog
         open={aiDialogOpen}
         onOpenChange={setAiDialogOpen}
-        onSuccess={() => {}}
       />
     </div>
   )

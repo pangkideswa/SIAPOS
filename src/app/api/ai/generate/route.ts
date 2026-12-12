@@ -1,33 +1,28 @@
 import { NextResponse } from "next/server"
 import { GoogleGenAI } from "@google/genai"
+import { z } from "zod"
+import { requireApiUser } from "@/auth/api-authorization"
+import { AppError, apiError, parseWithSchema } from "@/lib/api-utils"
 
-export async function POST(req: Request) {
+const generateSchema = z.object({
+  prompt: z.string().trim().min(1).max(10_000),
+  systemInstruction: z.string().trim().max(2_000).optional(),
+}).strict()
+
+export async function POST(request: Request) {
   try {
-    const { prompt, systemInstruction } = await req.json()
-
-    if (!prompt) {
-      return NextResponse.json(
-        { error: "Prompt tidak boleh kosong" },
-        { status: 400 }
-      )
-    }
+    await requireApiUser("super_admin", "admin", "guru")
+    const { prompt, systemInstruction } = parseWithSchema(
+      generateSchema,
+      await request.json()
+    )
 
     const apiKey = process.env.GEMINI_API_KEY
-
-    // Fallback jika API Key belum dikonfigurasi di server / local
     if (!apiKey) {
-      console.warn("GEMINI_API_KEY tidak ditemukan. Menggunakan fallback mode.")
-      // Jeda buatan agar terasa seperti memanggil API sungguhan
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-      
-      return NextResponse.json({
-        result: `[SIMULASI AI] Sistem AI belum dikonfigurasi sepenuhnya. Anda meminta: "${prompt.substring(0, 50)}...". Harap masukkan GEMINI_API_KEY di environment server Anda untuk mengaktifkan AI sungguhan.`,
-      })
+      throw new AppError("Layanan AI belum dikonfigurasi.", 503)
     }
 
     const ai = new GoogleGenAI({ apiKey })
-
-    // Memanggil API Gemini
     const response = await ai.models.generateContent({
       model: "gemini-flash-lite-latest",
       contents: prompt,
@@ -37,14 +32,13 @@ export async function POST(req: Request) {
       },
     })
 
-    return NextResponse.json({
-      result: response.text,
-    })
-  } catch (error: any) {
-    console.error("Kesalahan API AI:", error)
-    return NextResponse.json(
-      { error: "Gagal menghasilkan konten AI", details: error.message },
-      { status: 500 }
-    )
+    const result = response.text?.trim()
+    if (!result) {
+      throw new AppError("Layanan AI tidak menghasilkan konten.", 502)
+    }
+
+    return NextResponse.json({ result })
+  } catch (error) {
+    return apiError(error, 502)
   }
 }

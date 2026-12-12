@@ -26,7 +26,6 @@ import {
   Award,
   ClipboardCheck,
   ShieldCheck,
-  ArrowRight,
   CheckCircle2,
   Calendar,
   TrendingUp,

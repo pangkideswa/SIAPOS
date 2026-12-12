@@ -1,6 +1,7 @@
 "use client"
 
 import { useAuth } from "@/contexts/auth-context"
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -78,7 +79,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
             {/* Centered SIAPOS Logo */}
             <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-card border border-primary/25 shadow-md p-2 overflow-hidden">
-              <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+              <Image src="/favicon.png" alt="Logo SIAPOS" width={48} height={48} className="w-full h-full object-contain" />
             </div>
           </div>
 

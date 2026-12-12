@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import {
   Dialog,
   DialogContent,
@@ -24,15 +24,7 @@ export function AIClassAnalyticsDialog({ open, onOpenChange, data, mapel, kelas 
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [insight, setInsight] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (open) {
-      setInsight(null)
-      setIsAnalyzing(true)
-      fetchClassAnalytics()
-    }
-  }, [open])
-
-  const fetchClassAnalytics = async () => {
+  const fetchClassAnalytics = useCallback(async () => {
     if (data.length === 0) {
       setInsight("Belum ada data yang cukup untuk dianalisis.")
       setIsAnalyzing(false)
@@ -45,7 +37,7 @@ export function AIClassAnalyticsDialog({ open, onOpenChange, data, mapel, kelas 
       const avgTugas = Math.round(data.reduce((acc, curr) => acc + (curr.tugas || 0), 0) / data.length)
       const avgPraktik = Math.round(data.reduce((acc, curr) => acc + (curr.praktik || 0), 0) / data.length)
 
-      const prompt = `Saya adalah seorang guru. Ini adalah data rata-rata kelas saya: UTS (${avgUts}), UAS (${avgUas}), Tugas (${avgTugas}), Praktik (${avgPraktik}). Tolong buatkan 2-3 paragraf analisis kelas (menggunakan markdown format tebal/miring jika perlu) yang menyoroti tren nilai dan berikan masukan strategis mengajar yang dapat ditindaklanjuti.`
+      const prompt = `Saya adalah seorang guru mata pelajaran ${mapel} untuk kelas ${kelas}. Data rata-rata kelas: UTS (${avgUts}), UAS (${avgUas}), Tugas (${avgTugas}), Praktik (${avgPraktik}). Tolong buatkan 2-3 paragraf analisis kelas (menggunakan markdown format tebal/miring jika perlu) yang menyoroti tren nilai dan berikan masukan strategis mengajar yang dapat ditindaklanjuti.`
 
       const response = await fetch("/api/ai/generate", {
         method: "POST",
@@ -60,12 +52,20 @@ export function AIClassAnalyticsDialog({ open, onOpenChange, data, mapel, kelas 
       }
 
       setInsight(json.result)
-    } catch (error: any) {
-      setInsight(`Maaf, gagal memproses analisis: ${error.message}`)
+    } catch (error) {
+      setInsight(`Maaf, gagal memproses analisis: ${error instanceof Error ? error.message : "Terjadi kesalahan."}`)
     } finally {
       setIsAnalyzing(false)
     }
-  }
+  }, [data, kelas, mapel])
+
+  useEffect(() => {
+    if (open) {
+      setInsight(null)
+      setIsAnalyzing(true)
+      void fetchClassAnalytics()
+    }
+  }, [open, fetchClassAnalytics])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
