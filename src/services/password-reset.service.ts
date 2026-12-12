@@ -6,6 +6,9 @@ import { prisma } from "@/lib/prisma"
 
 const lifetime = 30 * 60_000
 const resendCooldown = 2 * 60_000
+// Existing SIAPOS accounts can sign in before their legacy status is changed.
+const eligibleStatuses = ["AKTIF", "BELUM_AKTIF"] as const
+const isEligible = (status: string) => eligibleStatuses.some((value) => value === status)
 const identifierFor = (id: number) => `password-reset:${id}`
 
 function digest(secret: string, email: string, passwordHash: string) {
@@ -31,7 +34,7 @@ export async function requestPasswordReset(email: string, apiKey: string) {
       where: { id },
       select: { email: true, password: true, status: true },
     })
-    if (!user?.email || user.email.toLowerCase() !== email || !user.password || user.status !== "AKTIF") return
+    if (!user?.email || user.email.toLowerCase() !== email || !user.password || !isEligible(user.status)) return
 
     const now = Date.now()
     const recent = await tx.verificationToken.findFirst({
@@ -76,7 +79,7 @@ export async function resetPassword(ticket: string, password: string) {
     where: { id },
     select: { email: true, password: true, status: true },
   })
-  if (!user?.email || !user.password || user.status !== "AKTIF") throw invalid()
+  if (!user?.email || !user.password || !isEligible(user.status)) throw invalid()
   const token = digest(secret, user.email, user.password)
   const valid = await prisma.verificationToken.findFirst({
     where: { identifier, token, expires: { gt: new Date() } },
@@ -90,7 +93,7 @@ export async function resetPassword(ticket: string, password: string) {
     })
     if (!claimed.count) throw invalid()
     const updated = await tx.user.updateMany({
-      where: { id, email: user.email, password: user.password, status: "AKTIF" },
+      where: { id, email: user.email, password: user.password, status: { in: [...eligibleStatuses] } },
       data: { password: passwordHash },
     })
     if (!updated.count) throw invalid()

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
           console.error("SIAPOS could not process a password reset request")
         }
       })
-      return ok(null, "Jika email terhubung ke akun aktif, cek kotak masuk atau folder spam untuk tautan reset.")
+      return ok(null, "Jika email terhubung ke akun yang bisa direset, cek kotak masuk atau folder spam untuk tautan reset.")
     }
     await resetPassword(body.token, body.password)
     return ok(null, "Kata sandi berhasil diubah. Silakan masuk kembali.")
