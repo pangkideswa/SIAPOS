@@ -1,5 +1,6 @@
 import "server-only"
 import * as XLSX from "xlsx"
+import { addExcelAutoFilter } from "@/lib/excel-export"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { studentService, type StudentFilters } from "./student.service"
@@ -143,7 +144,7 @@ export const studentImportExportService = {
     ])
 
     const wb = XLSX.utils.book_new()
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows])
+    const ws = addExcelAutoFilter(XLSX.utils.aoa_to_sheet([headers, ...rows]))
     XLSX.utils.book_append_sheet(wb, ws, "DATA SISWA")
 
     return XLSX.write(wb, { type: "buffer", bookType: "xlsx" })

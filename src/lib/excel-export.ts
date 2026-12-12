@@ -1,12 +1,18 @@
 import * as XLSX from "xlsx"
 
+export function addExcelAutoFilter(worksheet: XLSX.WorkSheet): XLSX.WorkSheet {
+  if (worksheet["!ref"] && worksheet["!ref"] !== "A1") {
+    worksheet["!autofilter"] = { ref: worksheet["!ref"] }
+  }
+  return worksheet
+}
+
 export function exportToExcel<T>(data: T[], fileName: string, sheetName: string = "Sheet1") {
   if (!data || data.length === 0) {
     throw new Error("Tidak ada data untuk diekspor")
   }
 
-  // Membuat lembar kerja (worksheet) baru dari array of objects JSON
-  const worksheet = XLSX.utils.json_to_sheet(data)
+  const worksheet = addExcelAutoFilter(XLSX.utils.json_to_sheet(data))
 
   // Membuat buku kerja (workbook) baru
   const workbook = XLSX.utils.book_new()

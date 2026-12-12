@@ -30,6 +30,7 @@ import type { NilaiUpdateData } from "@/lib/services/nilai.service"
 import { NilaiAkademikSummaryCards } from "./nilai-akademik-summary-cards"
 import { NilaiAkademikDetailDialog } from "./nilai-akademik-detail-dialog"
 import { NilaiAkademikFormDialog } from "./nilai-akademik-form-dialog"
+import { NilaiManualBatchButton } from "./nilai-manual-batch-dialog"
 import { DataTable, type Column } from "@/components/ui/data-table"
 
 const PER_PAGE = 10
@@ -165,6 +166,7 @@ export function NilaiAkademikAdminPage() {
         />
         <div className="flex flex-wrap gap-2">
         <TarikNilaiButton />
+        <NilaiManualBatchButton />
         <Button
           variant="outline"
           onClick={() => {

@@ -32,7 +32,7 @@ export function AnalyticsPage() {
       <PageHeader
         title="Analitik Penilaian"
         description="Perkembangan nilai Quiz dan CBT berdasarkan hasil ujian."
-        action={<Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Muat Ulang</Button>}
+        action={<Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>Refresh</Button>}
       />
 
       <AnalyticsFilterBar filters={filters} onFilterChange={setFilters} options={options} />

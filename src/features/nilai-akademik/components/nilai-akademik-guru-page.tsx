@@ -25,6 +25,7 @@ import type { NilaiUpdateData } from "@/lib/services/nilai.service"
 import { NilaiAkademikDetailDialog } from "./nilai-akademik-detail-dialog"
 import { NilaiAkademikFormDialog } from "./nilai-akademik-form-dialog"
 import { AIClassAnalyticsDialog } from "./ai-class-analytics-dialog"
+import { NilaiManualBatchButton } from "./nilai-manual-batch-dialog"
 import { DataTable, type Column } from "@/components/ui/data-table"
 import { Card, CardContent } from "@/components/ui/card"
 import { ClipboardX, FileOutput } from "lucide-react"
@@ -157,6 +158,7 @@ export function NilaiAkademikGuruPage() {
         action={
           <div className="flex flex-wrap gap-2">
           <TarikNilaiButton />
+          <NilaiManualBatchButton />
           <Button onClick={() => setAiDialogOpen(true)} className="bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-600/20 transition-all border border-purple-500">
             <Sparkles className="mr-2 h-4 w-4" />
             Analisis Kelas dengan AI

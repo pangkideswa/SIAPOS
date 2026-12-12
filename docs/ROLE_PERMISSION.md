@@ -1,6 +1,6 @@
 # Role & Permission
 
-> Role-based access control menggunakan Spatie Permission di Laravel dan filtering di frontend.
+> Ringkasan akses SIAPOS. Implementasi otorisasi di server menjadi sumber kebenaran.
 
 ---
 
@@ -78,32 +78,18 @@
 
 ---
 
-## Frontend Implementation
+## Implementasi Akses
 
-Filtering role di frontend dilakukan melalui:
+Navigasi disesuaikan dengan role melalui:
 
 - **Sidebar** — Setiap nav item memiliki properti `roles: UserRole[]`
 - **BottomNav** — Setiap item bottom navigation memiliki properti `roles`
 - **useAuth** — Hook `hasRole(...roles)` digunakan untuk conditional rendering
 
+API memeriksa role dan kepemilikan data di server melalui `src/auth/api-authorization.ts`.
+Pembatasan kelas guru, data siswa, dan operasi akademik tidak hanya mengandalkan tampilan frontend.
+
 ```typescript
 // Contoh sidebar nav item
 { type: "item", label: "Nilai Akademik", href: "/guru/nilai-akademik", icon: FileSpreadsheet, roles: ["guru"] }
-```
-
-## Backend Implementation (Coming Soon)
-
-Backend akan menggunakan Spatie Permission dengan struktur:
-
-```php
-// Permission naming convention
-{action}-{resource}
-
-// Contoh:
-view-users
-create-users
-edit-users
-delete-users
-view-grades
-input-grades
 ```

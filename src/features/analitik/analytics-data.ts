@@ -95,7 +95,11 @@ export function buildAnalytics(rows: Row[], filters: AnalyticsFilterState) {
     byClass: [...groupBy(filtered, (row) => row.siswa_kelas)].map(([kelas, group]) => ({ kelas, ...metrics(group) })),
     timeline: [...groupBy(graded, (row) => row.tanggal)].sort(([a], [b]) => a.localeCompare(b))
       .map(([tanggal, group]) => ({ tanggal, ...metrics(group) })),
-    topPerformers: byStudent.slice().sort((a, b) => b.rata_rata_nilai - a.rata_rata_nilai).slice(0, 5)
+    topPerformers: byStudent.filter(({ attempts }) => {
+      const averageScore = attempts.reduce((sum, row) => sum + (row.nilai ?? 0), 0) / attempts.length
+      const averageKkm = attempts.reduce((sum, row) => sum + row.kkm, 0) / attempts.length
+      return averageScore >= averageKkm
+    }).sort((a, b) => b.rata_rata_nilai - a.rata_rata_nilai).slice(0, 5)
       .map(({ siswa_nama, siswa_kelas, rata_rata_nilai, jumlah_ujian, total_lulus }) =>
         ({ siswa_nama, siswa_kelas, rata_rata_nilai, jumlah_ujian, jumlah_lulus: total_lulus })),
     studentsNeedingAttention: byStudent.filter((student) => student.total_tidak_lulus > 0)

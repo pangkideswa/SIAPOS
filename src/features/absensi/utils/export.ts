@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx"
+import { addExcelAutoFilter } from "@/lib/excel-export"
 
 export async function exportAbsensiToExcel(filters: {
   kelas?: string
@@ -20,7 +21,7 @@ export async function exportAbsensiToExcel(filters: {
       throw new Error("Tidak ada data untuk diexport")
     }
 
-    const worksheet = XLSX.utils.json_to_sheet(data)
+    const worksheet = addExcelAutoFilter(XLSX.utils.json_to_sheet(data))
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Absensi")
 
