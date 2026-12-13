@@ -54,6 +54,7 @@ export const ModelName = {
   School: 'School',
   SchoolAdmin: 'SchoolAdmin',
   User: 'User',
+  RoleDefinition: 'RoleDefinition',
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
@@ -136,6 +137,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   role: 'role',
+  role_definition_id: 'role_definition_id',
   status: 'status',
   provider: 'provider',
   providerId: 'providerId',
@@ -145,6 +147,12 @@ export const UserScalarFieldEnum = {
   nip: 'nip',
   nisn: 'nisn',
   avatar: 'avatar',
+  phone: 'phone',
+  address: 'address',
+  birth_date: 'birth_date',
+  gender: 'gender',
+  notification_enabled: 'notification_enabled',
+  session_version: 'session_version',
   login_count: 'login_count',
   last_login: 'last_login',
   created_at: 'created_at',
@@ -152,6 +160,20 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const RoleDefinitionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  base_role: 'base_role',
+  modules: 'modules',
+  is_builtin: 'is_builtin',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type RoleDefinitionScalarFieldEnum = (typeof RoleDefinitionScalarFieldEnum)[keyof typeof RoleDefinitionScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {

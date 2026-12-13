@@ -37,6 +37,7 @@ import { useSettings } from "@/contexts/settings-context"
 import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import type { UserRole } from "@/types/auth"
+import { moduleForPath } from "@/auth/module-policy"
 
 type NavEntry =
   | { type: "item"; label: string; href?: string; detail?: string; icon: React.ComponentType<{ className?: string }>; roles: UserRole[] }
@@ -50,6 +51,7 @@ const navItems: NavEntry[] = [
   
   { type: "label", label: "Data Master" },
   { type: "item", label: "Pengguna", href: "/admin/users", icon: Users, roles: ["super_admin", "admin"] },
+  { type: "item", label: "Role Pengguna", href: "/admin/roles", icon: UserCog, roles: ["super_admin"] },
   { type: "item", label: "Backup Database", href: "/admin/database-backups", icon: Database, roles: ["super_admin"] },
   { type: "item", label: "Jurusan", href: "/admin/jurusan", icon: Layers, roles: ["super_admin", "admin"] },
   { type: "item", label: "Guru", href: "/admin/guru", icon: GraduationCap, roles: ["super_admin", "admin"] },
@@ -147,6 +149,12 @@ function SidebarContent({
 
   const userRole = user?.role ?? "admin"
   const roleLabel = roleLabels[userRole] ?? "Pengguna"
+  const canSee = (entry: Extract<NavEntry, { type: "item" }>) => {
+    if (!hasRole(...entry.roles)) return false
+    if (!entry.href || userRole === "super_admin") return true
+    const requiredModule = moduleForPath(entry.href)
+    return requiredModule === null || (requiredModule !== "sensitive" && (user?.modules ?? []).includes(requiredModule))
+  }
 
   const filteredNav = navItems.reduce<NavEntry[]>((items, entry, index) => {
     if (entry.type === "label") {
@@ -154,7 +162,7 @@ function SidebarContent({
       for (let i = index + 1; i < navItems.length; i += 1) {
         const nextEntry = navItems[i]
         if (nextEntry.type === "label") break
-        if (nextEntry.type === "item" && hasRole(...nextEntry.roles)) {
+        if (nextEntry.type === "item" && canSee(nextEntry)) {
           sectionHasVisibleItem = true
           break
         }
@@ -165,7 +173,7 @@ function SidebarContent({
       return items
     }
 
-    if (entry.type === "item" && hasRole(...entry.roles)) {
+    if (entry.type === "item" && canSee(entry)) {
       items.push(entry)
     }
 

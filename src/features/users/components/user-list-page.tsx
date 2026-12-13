@@ -148,6 +148,7 @@ export function UserListPage() {
             username: formData.username,
             email: formData.email,
             role: formData.role as UserRole,
+            role_definition_id: formData.role_definition_id || undefined,
             nip: formData.nip || null,
             nisn: formData.nisn || null,
             password: formData.password || undefined,
@@ -159,6 +160,7 @@ export function UserListPage() {
             email: formData.email,
             password: formData.password,
             role: formData.role as UserRole,
+            role_definition_id: formData.role_definition_id || undefined,
             nip: formData.nip || null,
             nisn: formData.nisn || null,
           })

@@ -25,6 +25,7 @@ export const createUserSchema = z.object({
     .min(6, "Kata sandi minimal 6 karakter")
     .max(100, "Kata sandi maksimal 100 karakter"),
   role: userRoleSchema,
+  role_definition_id: z.number().int().positive().optional(),
   nip: z
     .string()
     .min(3, "NIP minimal 3 karakter")
@@ -61,6 +62,7 @@ export const updateUserSchema = z.object({
     .nullable()
     .optional(),
   role: userRoleSchema.optional(),
+  role_definition_id: z.number().int().positive().optional(),
   nip: z
     .string()
     .min(3, "NIP minimal 3 karakter")

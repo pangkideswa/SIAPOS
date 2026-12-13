@@ -2,6 +2,8 @@ import "server-only"
 import { auth } from "@/auth"
 import type { Session } from "next-auth"
 import type { UserRole } from "@/types/auth"
+import { prisma } from "@/lib/prisma"
+import { mapRole } from "@/lib/db-mappers"
 
 export interface SessionUser {
   id: number
@@ -9,6 +11,9 @@ export interface SessionUser {
   name: string
   email: string
   image: string | null
+  roleDefinitionId: number
+  roleName: string
+  modules: string[]
 }
 
 export async function getCurrentSession(): Promise<Session | null> {
@@ -20,12 +25,21 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const id = session?.user?.id
   const role = session?.user?.role
   if (!id || !role || role === "school_admin" || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) return null
+  const current = await prisma.user.findUnique({
+    where: { id: Number(id) },
+    select: { id: true, name: true, email: true, image: true, role: true, status: true, session_version: true,
+      role_definition: { select: { id: true, name: true, modules: true, base_role: true } } },
+  })
+  if (!current || current.status === "DIBLOKIR" || current.role !== current.role_definition.base_role || current.session_version !== (session.user.sessionVersion ?? 0)) return null
   return {
-    id: Number(id),
-    role: role as UserRole,
-    name: session.user.name ?? "",
-    email: session.user.email ?? "",
-    image: session.user.image ?? null,
+    id: current.id,
+    role: mapRole(current.role),
+    name: current.name,
+    email: current.email ?? "",
+    image: current.image ?? null,
+    roleDefinitionId: current.role_definition.id,
+    roleName: current.role_definition.name,
+    modules: current.role_definition.modules,
   }
 }
 

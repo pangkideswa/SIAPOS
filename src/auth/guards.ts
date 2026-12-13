@@ -2,6 +2,8 @@ import "server-only"
 import { getCurrentRole, getCurrentUser, type SessionUser } from "@/auth/session"
 import { AppError } from "@/lib/api-utils"
 import type { UserRole } from "@/types/auth"
+import { headers } from "next/headers"
+import { hasModuleAccess } from "@/auth/module-policy"
 
 export async function hasRole(...roles: UserRole[]): Promise<boolean> {
   const role = await getCurrentRole()
@@ -16,6 +18,10 @@ export async function requireRole(
     throw new AppError("Tidak terautentikasi", 401)
   }
   if (!roles.includes(user.role)) {
+    throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
+  }
+  const path = (await headers()).get("x-siapos-path")
+  if (path && !hasModuleAccess(user.role, user.modules, path)) {
     throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
   }
   return user

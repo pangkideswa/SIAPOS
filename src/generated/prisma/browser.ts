@@ -33,6 +33,11 @@ export type SchoolAdmin = Prisma.SchoolAdminModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model RoleDefinition
+ * 
+ */
+export type RoleDefinition = Prisma.RoleDefinitionModel
+/**
  * Model Account
  * 
  */

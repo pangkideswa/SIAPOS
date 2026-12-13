@@ -39,6 +39,12 @@ export function assertValidAvatarPath(path: string, type: 'teachers' | 'students
   return remainingPath.length === 0 || namespace === String(id)
 }
 
+export function assertValidUserAvatarPath(path: string, userId: number): boolean {
+  if (!isSafeStoragePath(path)) return false
+  const [root, owner, filename, ...rest] = path.split("/")
+  return root === "users" && owner === String(userId) && !!filename && rest.length === 0
+}
+
 export function assertValidSettingsPath(path: string): boolean {
   return isSafeStoragePath(path)
 }

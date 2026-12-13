@@ -22,6 +22,10 @@ import {
 import { Loader2 } from "lucide-react"
 import { ADMIN_MANAGEABLE_ROLES, ROLE_LABELS, EMPTY_USER_FORM } from "@/features/users/constants/user.constants"
 import type { User } from "@/types/auth"
+import { useAuth } from "@/contexts/auth-context"
+import { apiFetch } from "@/lib/client-api"
+
+type RoleOption = { id: number; name: string; key: string; base_role: string; is_builtin: boolean }
 
 interface UserFormDialogProps {
   open: boolean
@@ -41,6 +45,13 @@ export function UserFormDialog({
   const [form, setForm] = useState(EMPTY_USER_FORM)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
   const [submitError, setSubmitError] = useState("")
+  const [roleOptions, setRoleOptions] = useState<RoleOption[]>([])
+  const { user: actor } = useAuth()
+
+  useEffect(() => {
+    if (!open || actor?.role !== "super_admin") return
+    void apiFetch<RoleOption[]>("/api/roles").then(setRoleOptions).catch(() => setRoleOptions([]))
+  }, [open, actor?.role])
 
   useEffect(() => {
     if (editingUser) {
@@ -51,6 +62,7 @@ export function UserFormDialog({
         password: "",
         password_confirmation: "",
         role: editingUser.role,
+        role_definition_id: editingUser.role_definition_id,
         nip: editingUser.nip ?? "",
         nisn: editingUser.nisn ?? "",
       })
@@ -104,8 +116,10 @@ export function UserFormDialog({
     }
   }
 
-  const showNip = form.role === "guru" || form.role === "wali"
-  const showNisn = form.role === "siswa"
+  const selected = roleOptions.find(role => role.id === form.role_definition_id)
+  const effectiveRole = selected?.base_role.toLowerCase() ?? form.role
+  const showNip = effectiveRole === "guru" || effectiveRole === "wali"
+  const showNisn = effectiveRole === "siswa"
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -165,18 +179,24 @@ export function UserFormDialog({
             <div className="space-y-2">
               <Label htmlFor="role">Role *</Label>
               <Select
-                value={form.role}
-                onValueChange={(value) => handleChange("role", value ?? "siswa")}
+                value={actor?.role === "super_admin" ? String(form.role_definition_id || "") : form.role}
+                onValueChange={(value) => {
+                  if (actor?.role === "super_admin") {
+                    const option = roleOptions.find(role => String(role.id) === value)
+                    if (option) setForm(prev => ({...prev, role_definition_id: option.id, role: option.base_role.toLowerCase()}))
+                  } else handleChange("role", value ?? "siswa")
+                }}
                 disabled={isLoading}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {ADMIN_MANAGEABLE_ROLES.map((role) => (
+                  {(actor?.role === "super_admin" ? roleOptions : ADMIN_MANAGEABLE_ROLES).map((role) => (
+                    typeof role === "string" ?
                     <SelectItem key={role} value={role}>
                       {ROLE_LABELS[role]}
-                    </SelectItem>
+                    </SelectItem> : <SelectItem key={role.id} value={String(role.id)}>{role.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

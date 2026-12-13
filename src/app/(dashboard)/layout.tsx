@@ -1,11 +1,13 @@
-"use client"
-
 import { Suspense } from "react"
 import { AuthProvider } from "@/contexts/auth-context"
 import { NotifikasiProvider } from "@/features/notifications/contexts/notifikasi-context"
 import { DashboardLayout } from "@/components/layout/dashboard-layout"
 import { Toaster } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+import { getCurrentUser } from "@/auth/session"
+import { hasModuleAccess } from "@/auth/module-policy"
 
 function ContentSkeleton() {
   return (
@@ -27,11 +29,15 @@ function ContentSkeleton() {
   )
 }
 
-export default function DashboardRootLayout({
+export default async function DashboardRootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const user = await getCurrentUser()
+  const path = (await headers()).get("x-siapos-path") ?? ""
+  if (!user) redirect("/masuk")
+  if (!hasModuleAccess(user.role, user.modules, path)) redirect("/forbidden")
   return (
     <AuthProvider>
       <NotifikasiProvider>

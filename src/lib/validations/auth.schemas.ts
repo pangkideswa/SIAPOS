@@ -77,8 +77,15 @@ export const updateProfileSchema = z.object({
     .regex(/^\d{10}$/, "NISN harus 10 digit angka")
     .nullable()
     .optional(),
-})
+  phone: z.string().trim().max(30).nullable().optional(),
+  address: z.string().trim().max(1000).nullable().optional(),
+  birth_date: z.string().date().nullable().optional(),
+  gender: z.enum(["Laki-laki", "Perempuan"]).nullable().optional(),
+  avatar_path: z.string().trim().max(500).nullable().optional(),
+}).strict()
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
+
+export const accountPreferencesSchema = z.object({ notification_enabled: z.boolean() }).strict()
 
 export const changePasswordSchema = z
   .object({

@@ -14,6 +14,7 @@ interface CreateUserData {
   email: string
   password: string
   role: string
+  role_definition_id?: number
   nip?: string | null
   nisn?: string | null
 }

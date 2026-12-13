@@ -11,6 +11,7 @@
 export type * from './models/School'
 export type * from './models/SchoolAdmin'
 export type * from './models/User'
+export type * from './models/RoleDefinition'
 export type * from './models/Account'
 export type * from './models/Session'
 export type * from './models/VerificationToken'

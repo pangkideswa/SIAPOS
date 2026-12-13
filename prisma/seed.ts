@@ -62,6 +62,16 @@ async function main() {
   await prisma.jurusan.deleteMany()
   await prisma.tahunAkademik.deleteMany()
   await prisma.user.deleteMany()
+  await prisma.roleDefinition.deleteMany()
+
+  const allModules = ["dashboard","pengumuman","pengguna","jurusan","guru","siswa","kelas","mata_pelajaran","jadwal_asas","kalender_akademik","jadwal_pelajaran","penugasan_guru","kelas_mengajar","absensi","nilai_akademik","simulasi_tugas","bank_soal","paket_soal","quiz","cbt","hasil_ujian","analitik","tugas","pengumpulan","penilaian","pengaturan"]
+  const roleDefinitions = {
+    super_admin: await prisma.roleDefinition.create({ data: { key: "super_admin", name: "Super Admin", base_role: "SUPER_ADMIN", modules: ["*"], is_builtin: true } }),
+    admin: await prisma.roleDefinition.create({ data: { key: "admin", name: "Admin", base_role: "ADMIN", modules: allModules, is_builtin: true } }),
+    guru: await prisma.roleDefinition.create({ data: { key: "guru", name: "Guru", base_role: "GURU", modules: allModules, is_builtin: true } }),
+    siswa: await prisma.roleDefinition.create({ data: { key: "siswa", name: "Siswa", base_role: "SISWA", modules: allModules, is_builtin: true } }),
+    wali: await prisma.roleDefinition.create({ data: { key: "wali", name: "Wali", base_role: "WALI", modules: ["dashboard"], is_builtin: true } }),
+  }
 
   const adminPassword = await hash("admin123", 10)
   const guruPassword = await hash("Guru123!", 10)
@@ -99,6 +109,7 @@ async function main() {
     update: {
       name: "Super Admin",
       role: "SUPER_ADMIN",
+      role_definition_id: roleDefinitions.super_admin.id,
       status: "AKTIF",
       password: adminPassword,
     },
@@ -107,6 +118,7 @@ async function main() {
       email: "admin@siapos.id",
       password: adminPassword,
       role: "SUPER_ADMIN",
+      role_definition_id: roleDefinitions.super_admin.id,
       status: "AKTIF",
       username: "admin",
       nip: "198501012010011001",
@@ -172,6 +184,7 @@ async function main() {
         email: g.email,
         password: guruPassword,
         role: "GURU",
+        role_definition_id: roleDefinitions.guru.id,
         status: "AKTIF",
         username: g.username,
         nip: g.nip,
@@ -231,6 +244,7 @@ async function main() {
         email: `siswa${i + 1}@siapos.id`,
         password: siswaPassword,
         role: "SISWA",
+        role_definition_id: roleDefinitions.siswa.id,
         status: "AKTIF",
         username: `siswa${i + 1}`,
         nisn: s.nisn,

@@ -6,6 +6,7 @@ import type {
   Notifikasi,
   NotifikasiTipe,
 } from "@/features/notifications/types/notifikasi"
+import { prisma } from "@/lib/prisma"
 
 export interface NotifikasiCreateInput {
   user_id: number
@@ -61,8 +62,10 @@ export const notifikasiService = {
 
   async createForUsers(data: NotifikasiCreateManyInput): Promise<number> {
     if (!data.user_ids.length) return 0
+    const enabled = await prisma.user.findMany({ where: { id: { in: data.user_ids }, notification_enabled: true }, select: { id: true } })
+    const enabledIds = new Set(enabled.map(({ id }) => id))
     const tipeDb = toNotifikasiTipeDb(data.tipe)
-    const records = data.user_ids.map((uid) => ({
+    const records = data.user_ids.filter((uid) => enabledIds.has(uid)).map((uid) => ({
       user_id: uid,
       tipe: tipeDb,
       judul: data.judul,

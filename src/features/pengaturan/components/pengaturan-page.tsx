@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { useTheme } from "next-themes"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -45,6 +45,15 @@ export function PengaturanPage() {
     newPassword: "",
     confirmPassword: "",
   })
+  const [sessions, setSessions] = useState<Array<{ userAgent: string; lastActive: string }>>([])
+
+  useEffect(() => {
+    void Promise.all([
+      apiFetch<{ notification_enabled: boolean }>("/api/auth/profile"),
+      apiFetch<Array<{ userAgent: string; lastActive: string }>>("/api/auth/sessions"),
+    ]).then(([profile, activeSessions]) => { setNotifications(profile.notification_enabled); setSessions(activeSessions) })
+      .catch(() => toast.error("Gagal memuat pengaturan akun"))
+  }, [])
 
 
   async function handleChangePassword() {
@@ -83,10 +92,12 @@ export function PengaturanPage() {
 
   async function handleLogoutAll() {
     setIsSaving(true)
-    await new Promise((r) => setTimeout(r, 500))
-    setIsSaving(false)
-    logout()
-    toast.success("Berhasil logout dari semua perangkat")
+    try {
+      await apiFetch("/api/auth/sessions", { method: "DELETE" })
+      await logout()
+      toast.success("Berhasil logout dari semua perangkat")
+    } catch (error) { toast.error((error as { message?: string }).message ?? "Gagal mencabut sesi") }
+    finally { setIsSaving(false) }
   }
 
   return (
@@ -174,7 +185,12 @@ export function PengaturanPage() {
             </div>
             <Switch
               checked={notifications}
-              onCheckedChange={setNotifications}
+                onCheckedChange={(checked) => {
+                  setNotifications(checked)
+                  void apiFetch("/api/auth/preferences", { method: "PATCH", body: JSON.stringify({ notification_enabled: checked }) })
+                    .then(() => toast.success("Preferensi notifikasi disimpan"))
+                    .catch(() => { setNotifications(!checked); toast.error("Gagal menyimpan preferensi") })
+                }}
             />
           </div>
         </CardContent>
@@ -197,7 +213,7 @@ export function PengaturanPage() {
             </div>
             <div className="flex items-center gap-2">
               <Monitor className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">1 sesi aktif</span>
+              <span className="text-sm text-muted-foreground">{sessions.length} sesi aktif</span>
             </div>
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-border">

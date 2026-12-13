@@ -126,6 +126,8 @@ model User {
   email         String?       @unique
   password      String?
   role          Role          @default(SISWA)
+  role_definition_id Int
+  role_definition RoleDefinition @relation(fields: [role_definition_id], references: [id], onDelete: Restrict)
   status        AccountStatus @default(BELUM_AKTIF)
   provider      String        @default("email")
   providerId    String?
@@ -135,6 +137,12 @@ model User {
   nip           String?       @unique
   nisn          String?       @unique
   avatar        String?
+  phone         String?
+  address       String?
+  birth_date    DateTime?
+  gender        String?
+  notification_enabled Boolean @default(true)
+  session_version Int @default(0)
   login_count   Int           @default(0)
   last_login    DateTime?
   created_at    DateTime      @default(now())
@@ -149,7 +157,23 @@ model User {
   asasAssignments AsasProctor[]
 
   @@index([role])
+  @@index([role_definition_id])
   @@map("users")
+}
+
+model RoleDefinition {
+  id         Int      @id @default(autoincrement())
+  key        String   @unique
+  name       String   @unique
+  base_role  Role
+  modules    String[]
+  is_builtin Boolean  @default(false)
+  users      User[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([base_role])
+  @@map("role_definitions")
 }
 
 model Account {

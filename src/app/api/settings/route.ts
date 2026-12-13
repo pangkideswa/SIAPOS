@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { auth } from "@/auth"
+import { requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { getCachedSettings } from "@/lib/settings"
 import { revalidateTag } from "next/cache"
@@ -43,10 +43,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const session = await auth()
-    if (!session || !["super_admin", "admin"].includes(session.user?.role as string)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    await requireApiUser("super_admin", "admin")
 
     const body = await req.json()
     

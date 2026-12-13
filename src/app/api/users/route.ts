@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const actor = await requireApiUser("super_admin", "admin")
     const body = parseWithSchema(createUserSchema, await request.json())
     if (!canManageUserWithRole(actor.role, body.role)) return forbidden()
-    const user = await userService.create(body)
+    const user = await userService.create(body, actor.role)
     return created(user, "Pengguna berhasil dibuat")
   } catch (error) {
     return apiError(error, 422)

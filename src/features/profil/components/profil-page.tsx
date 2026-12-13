@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -52,6 +52,8 @@ interface ProfileData {
   alamat: string
   tanggalLahir: string
   jenisKelamin: string
+  avatar: string
+  avatarPath: string
 }
 
 export function ProfilPage() {
@@ -66,12 +68,29 @@ export function ProfilPage() {
     alamat: "",
     tanggalLahir: "",
     jenisKelamin: "",
+    avatar: "",
+    avatarPath: "",
   })
+
+  useEffect(() => {
+    void apiFetch<{ name: string; email: string | null; nip_nisn: string | null; phone: string | null; address: string | null; birth_date: string | null; gender: string | null; avatar: string | null }>("/api/auth/profile")
+      .then((data) => setProfileData({ nama: data.name, email: data.email ?? "", nipNisn: data.nip_nisn ?? "", noHp: data.phone ?? "", alamat: data.address ?? "", tanggalLahir: data.birth_date ?? "", jenisKelamin: data.gender ?? "", avatar: data.avatar ?? "", avatarPath: "" }))
+      .catch(() => toast.error("Gagal memuat profil"))
+  }, [])
+
+  async function handleAvatar(file: File) {
+    try {
+      const upload = await apiFetch<{ uploadUrl: string; storagePath: string }>("/api/auth/avatar/upload-url", { method: "POST", body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }) })
+      const response = await fetch(upload.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
+      if (!response.ok) throw new Error("Upload avatar gagal")
+      setProfileData((current) => ({ ...current, avatar: URL.createObjectURL(file), avatarPath: upload.storagePath }))
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Upload avatar gagal") }
+  }
 
   async function handleSave() {
     setIsSaving(true)
     try {
-      const body: Record<string, string> = {
+      const body: Record<string, string | null> = {
         name: profileData.nama,
         email: profileData.email,
       }
@@ -80,6 +99,11 @@ export function ProfilPage() {
       } else if (user?.role === "siswa") {
         body.nisn = profileData.nipNisn
       }
+      body.phone = profileData.noHp
+      body.address = profileData.alamat
+      body.birth_date = profileData.tanggalLahir || null
+      body.gender = profileData.jenisKelamin || null
+      if (profileData.avatarPath) body.avatar_path = profileData.avatarPath
       await apiFetch("/api/auth/profile", {
         method: "PATCH",
         body: JSON.stringify(body),
@@ -114,13 +138,15 @@ export function ProfilPage() {
           <CardContent className="flex flex-col items-center py-8 space-y-4">
             <div className="relative">
               <Avatar className="h-24 w-24">
+                <AvatarImage src={profileData.avatar} alt={profileData.nama} />
                 <AvatarFallback className="bg-primary/10 text-primary font-bold text-2xl">
                   {user?.name ? getInitials(user.name) : "?"}
                 </AvatarFallback>
               </Avatar>
-              <button className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-md hover:bg-primary/90 transition-colors">
+              <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md hover:bg-primary/90 transition-colors">
                 <Camera className="h-4 w-4" />
-              </button>
+                <input className="hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleAvatar(file) }} />
+              </label>
             </div>
             <div className="text-center">
               <h2 className="text-lg font-semibold">{profileData.nama}</h2>
@@ -158,7 +184,7 @@ export function ProfilPage() {
               <div className="space-y-2">
                 <Label className="flex items-center gap-2 text-muted-foreground">
                   <Hash className="h-3.5 w-3.5" />
-                  {user?.role === "guru" ? "NIP" : "NISN/NIS"}
+                  {user?.role === "guru" ? "NIP" : user?.role === "siswa" ? "NISN/NIS" : "Identitas Akun"}
                 </Label>
                 <p className="text-sm font-medium">{profileData.nipNisn || "-"}</p>
               </div>
@@ -223,7 +249,7 @@ export function ProfilPage() {
                   }
                 />
               </div>
-              <div className="space-y-2">
+              {(user?.role === "guru" || user?.role === "siswa") && <div className="space-y-2">
                 <Label htmlFor="edit-nipnisn">
                   {user?.role === "guru" ? "NIP" : "NISN/NIS"}
                 </Label>
@@ -234,7 +260,7 @@ export function ProfilPage() {
                     setProfileData({ ...profileData, nipNisn: e.target.value })
                   }
                 />
-              </div>
+              </div>}
               <div className="space-y-2">
                 <Label htmlFor="edit-nohp">Nomor HP</Label>
                 <Input
