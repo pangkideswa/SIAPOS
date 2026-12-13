@@ -12,7 +12,7 @@ function TabsRoot({
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("flex min-w-0 flex-col gap-4", className)}
       {...props}
     />
   )
@@ -26,7 +26,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex h-9 items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground",
+        "inline-flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-primary/10 bg-primary/5 p-1.5 text-muted-foreground",
         className
       )}
       {...props}
@@ -42,9 +42,9 @@ function TabsTab({
     <TabsPrimitive.Tab
       data-slot="tabs-tab"
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all outline-none",
-        "data-[active]:bg-background data-[active]:text-foreground data-[active]:shadow-xs",
-        "hover:text-foreground",
+        "inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border/70 bg-card px-3 py-1.5 text-sm font-medium transition-colors outline-none md:min-h-9",
+        "data-[active]:border-primary data-[active]:bg-primary data-[active]:text-primary-foreground data-[active]:shadow-sm",
+        "hover:border-primary/40 hover:text-foreground data-[active]:hover:text-primary-foreground",
         "focus-visible:ring-3 focus-visible:ring-ring/50",
         "disabled:pointer-events-none disabled:opacity-50",
         className

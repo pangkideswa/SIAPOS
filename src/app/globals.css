@@ -4,6 +4,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility card-accent {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 0.875rem;
+    width: min(4.5rem, 40%);
+    height: 3px;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 30%, transparent));
+    pointer-events: none;
+    content: "";
+  }
+}
+
 @media (width < 48rem) {
   .mobile-table-cards,
   .mobile-table-cards > tbody,
@@ -34,6 +51,7 @@
   }
 
   .mobile-table-cards > tbody > tr {
+    @apply card-accent;
     margin-bottom: 0.5rem;
     padding: 0.5rem;
     border: 1px solid var(--border);

@@ -152,7 +152,7 @@ export function KelasPengumumanTab({ kelasMengajar }: KelasPengumumanTabProps) {
           {pengumumanAll.map((p) => (
             <div
               key={p.id}
-              className="rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
+              className="card-accent rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">

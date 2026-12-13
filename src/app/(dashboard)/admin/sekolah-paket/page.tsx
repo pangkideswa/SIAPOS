@@ -59,7 +59,7 @@ export default function SchoolPackagesPage() {
         action={<Button onClick={() => { setError(""); setDraft(emptySchool) }}><Plus /> Tambah Sekolah</Button>} />
       <section aria-label="Pilihan paket" className="grid gap-3 md:grid-cols-3">
         {Object.values(schoolPackages).map(({ label, description }) => (
-          <article key={label} className="rounded-lg border bg-card p-4">
+          <article key={label} className="card-accent rounded-lg border bg-card p-4">
             <h2 className="font-semibold">{label}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>
           </article>
@@ -72,7 +72,7 @@ export default function SchoolPackagesPage() {
         {schools.data?.length === 0 && <p className="text-sm text-muted-foreground">Belum ada sekolah terdaftar.</p>}
         <div className="grid gap-3 xl:grid-cols-2">
           {schools.data?.map((school) => (
-            <article key={school.id} className="min-w-0 space-y-3 rounded-lg border bg-card p-4">
+            <article key={school.id} className="card-accent min-w-0 space-y-3 rounded-lg border bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0 break-words font-medium">{school.name}</h3>
                 <Badge variant="secondary">{schoolPackageStatus(school)}</Badge>
