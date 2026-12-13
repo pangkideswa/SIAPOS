@@ -6,16 +6,20 @@
 
 @utility card-accent {
   position: relative;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary) 15%, transparent),
+    color-mix(in oklab, var(--primary) 4%, transparent) 68%,
+    color-mix(in oklab, var(--primary) 8%, transparent)
+  );
 
   &::before {
     position: absolute;
     z-index: 1;
-    inset-block-start: 0;
-    inset-inline-start: 0.875rem;
-    width: min(4.5rem, 40%);
-    height: 3px;
-    border-radius: 0 0 999px 999px;
-    background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 30%, transparent));
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 45%, transparent)) top / 100% 3px no-repeat;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 15%, transparent);
     pointer-events: none;
     content: "";
   }
@@ -56,7 +60,7 @@
     padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--card);
+    background-color: var(--card);
   }
 
   .mobile-table-cards > tbody > tr:last-child {
