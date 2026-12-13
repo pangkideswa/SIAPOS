@@ -8,6 +8,11 @@ import {
   toAssignmentStatus,
   toAssignmentStatusDb,
 } from "@/lib/db-mappers"
+import {
+  attemptNotificationDelivery,
+  isNewPublication,
+  type PublicationMutationResult,
+} from "@/services/publication-notification"
 import type { Tugas, TugasFormData } from "@/features/tugas/types/tugas"
 
 function toTugas(row: Assignment): Tugas {
@@ -52,6 +57,23 @@ function toTugasCreate(data: TugasFormData): Prisma.AssignmentUncheckedCreateInp
   }
 }
 
+async function notifyAssignmentPublished(row: Assignment): Promise<void> {
+  if (!row.teaching_class_id) return
+  const teachingClass = await teachingClassRepository.findById(row.teaching_class_id)
+  if (!teachingClass?.classroom_id) return
+  const students = await studentRepository.findByClassroomId(teachingClass.classroom_id)
+  const userIds = students.map((student) => student.user_id).filter(Boolean) as number[]
+  if (userIds.length === 0) return
+
+  await notifikasiService.createForUsers({
+    user_ids: userIds,
+    tipe: "tugas",
+    judul: "Tugas Baru",
+    pesan: `Tugas baru "${row.judul}" ditambahkan pada mata pelajaran ${row.mata_pelajaran || teachingClass.mata_pelajaran}.`,
+    href: `/siswa/tugas/${row.id}`,
+  })
+}
+
 export const assignmentService = {
   async getAll(): Promise<Tugas[]> {
     const rows = await assignmentRepository.findAll()
@@ -68,46 +90,58 @@ export const assignmentService = {
     return rows.map(toTugas)
   },
 
-  async create(data: TugasFormData): Promise<Tugas> {
+  async create(data: TugasFormData): Promise<PublicationMutationResult<Tugas>> {
     const row = await assignmentRepository.create(toTugasCreate(data))
-    
-    try {
-      if (row.teaching_class_id) {
-        const tc = await teachingClassRepository.findById(row.teaching_class_id)
-        if (tc?.classroom_id) {
-          const students = await studentRepository.findByClassroomId(tc.classroom_id)
-          const userIds = students.map((s) => s.user_id).filter(Boolean) as number[]
-          if (userIds.length > 0) {
-            await notifikasiService.createForUsers({
-              user_ids: userIds,
-              tipe: "tugas",
-              judul: "Tugas Baru",
-              pesan: `Tugas baru "${row.judul}" ditambahkan pada mata pelajaran ${row.mata_pelajaran || tc.mata_pelajaran}.`,
-              href: `/siswa/tugas/${row.id}`
-            })
-          }
-        }
-      }
-    } catch (e) {
-      console.error("Failed to send assignment notification:", e)
-    }
+    const notificationWarning = toAssignmentStatus(row.status) === "Dipublikasikan"
+      ? await attemptNotificationDelivery(
+          () => notifyAssignmentPublished(row),
+          "Failed to send assignment notification:",
+          "Tugas berhasil disimpan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
 
-    return toTugas(row)
+    return { value: toTugas(row), notificationWarning }
   },
 
-  async update(id: number, data: TugasFormData): Promise<Tugas | null> {
+  async update(id: number, data: TugasFormData): Promise<PublicationMutationResult<Tugas> | null> {
+    const previous = await assignmentRepository.findById(id)
+    if (!previous) return null
     const row = await assignmentRepository.update(id, toTugasCreate(data))
-    return row ? toTugas(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toAssignmentStatus(previous.status) === "Dipublikasikan",
+      toAssignmentStatus(row.status) === "Dipublikasikan"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyAssignmentPublished(row),
+          "Failed to send assignment notification:",
+          "Tugas berhasil dipublikasikan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
+    return { value: toTugas(row), notificationWarning }
   },
 
   async setStatus(
     id: number,
     status: Tugas["status"]
-  ): Promise<Tugas | null> {
+  ): Promise<PublicationMutationResult<Tugas> | null> {
+    const previous = await assignmentRepository.findById(id)
+    if (!previous) return null
     const row = await assignmentRepository.update(id, {
       status: toAssignmentStatusDb(status),
     })
-    return row ? toTugas(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toAssignmentStatus(previous.status) === "Dipublikasikan",
+      toAssignmentStatus(row.status) === "Dipublikasikan"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyAssignmentPublished(row),
+          "Failed to send assignment notification:",
+          "Tugas berhasil dipublikasikan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
+    return { value: toTugas(row), notificationWarning }
   },
 
   async remove(id: number): Promise<boolean> {

@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/client-api'
 import type { Pengumuman } from '@/features/pengumuman/types/pengumuman'
+import { toast } from 'sonner'
 
 export type AnnouncementFormData = Omit<
   Pengumuman,
@@ -17,12 +18,18 @@ export const announcementService = {
     return apiFetch<Pengumuman>('/api/announcements', {
       method: 'POST',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   update: async (id: number, data: AnnouncementFormData) => {
     return apiFetch<Pengumuman>(`/api/announcements/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   remove: async (id: number) => {

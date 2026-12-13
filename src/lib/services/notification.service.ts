@@ -18,7 +18,7 @@ export const notificationService = {
     return apiFetch<Notifikasi[]>("/api/notifications")
   },
   create: async (input: PushNotifikasiInput) => {
-    return apiFetch<Notifikasi>("/api/notifications", {
+    return apiFetch<{ sent_count: number }>("/api/notifications", {
       method: "POST",
       body: JSON.stringify(input),
     })

@@ -71,11 +71,16 @@ export async function PUT(
     // -----------------------------------------
 
     try {
-      const assignment = await assignmentService.update(
+      const result = await assignmentService.update(
         Number(id),
         body as unknown as TugasFormData
       )
-      return ok(assignment, "Tugas berhasil diperbarui")
+      if (!result) return notFound("Tugas tidak ditemukan")
+      return ok(
+        result.value,
+        "Tugas berhasil diperbarui",
+        result.notificationWarning
+      )
     } catch (dbError) {
       // Orphan cleanup on DB failure
       if (body.lampiran && Array.isArray(body.lampiran)) {

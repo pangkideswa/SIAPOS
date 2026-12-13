@@ -35,7 +35,6 @@ import { TugasFormDialog } from "@/features/tugas/components/tugas-form-dialog"
 import { TugasDeleteDialog } from "@/features/tugas/components/tugas-delete-dialog"
 import { TugasDetailDialog } from "@/features/kelas-saya/components/tugas-detail-dialog"
 import { STATUS_TUGAS_COLORS } from "@/features/tugas/constants/tugas.constants"
-import { pushNotifikasi } from "@/features/notifications/lib/notifikasi-service"
 import {
   useCreateAssignment,
   useUpdateAssignment,
@@ -113,16 +112,6 @@ export function KelasTugasTab({ kelasMengajar }: KelasTugasTabProps) {
       await createAssignment.mutateAsync(data)
     }
 
-    if (data.status === "Dipublikasikan") {
-      pushNotifikasi({
-        tipe: "tugas",
-        judul: `Tugas Baru: ${data.judul}`,
-        pesan: `Tugas baru dipublikasikan di kelas ${data.mata_pelajaran} — ${data.kelas}. Tenggat: ${formatDeadline(data.tenggat_waktu, data.tenggat_jam)}.`,
-        href: `/siswa/kelas/${kelasMengajar.id}`,
-        target_roles: ["siswa"],
-      })
-    }
-
     setIsLoading(false)
     setFormDialogOpen(false)
     setEditingItem(null)
@@ -159,15 +148,6 @@ export function KelasTugasTab({ kelasMengajar }: KelasTugasTabProps) {
       id: tugas.id,
       data: { ...tugas, status: nextStatus },
     })
-    if (nextStatus === "Dipublikasikan") {
-      pushNotifikasi({
-        tipe: "tugas",
-        judul: `Tugas Baru: ${tugas.judul}`,
-        pesan: `Tugas dipublikasikan di kelas ${tugas.mata_pelajaran} — ${tugas.kelas}. Tenggat: ${formatDeadline(tugas.tenggat_waktu, tugas.tenggat_jam)}.`,
-        href: `/siswa/kelas/${kelasMengajar.id}`,
-        target_roles: ["siswa"],
-      })
-    }
   }
 
   function handleDuplicate(tugas: Tugas) {

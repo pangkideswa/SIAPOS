@@ -8,6 +8,11 @@ import {
   toMaterialStatus,
   toMaterialStatusDb,
 } from "@/lib/db-mappers"
+import {
+  attemptNotificationDelivery,
+  isNewPublication,
+  type PublicationMutationResult,
+} from "@/services/publication-notification"
 import type { Materi, MateriFormData } from "@/features/materi/types/materi"
 
 function toMateri(row: Material): Materi {
@@ -58,6 +63,23 @@ function toMateriCreate(data: MateriFormData): Prisma.MaterialUncheckedCreateInp
   }
 }
 
+async function notifyMaterialPublished(row: Material): Promise<void> {
+  if (!row.teaching_class_id) return
+  const teachingClass = await teachingClassRepository.findById(row.teaching_class_id)
+  if (!teachingClass?.classroom_id) return
+  const students = await studentRepository.findByClassroomId(teachingClass.classroom_id)
+  const userIds = students.map((student) => student.user_id).filter(Boolean) as number[]
+  if (userIds.length === 0) return
+
+  await notifikasiService.createForUsers({
+    user_ids: userIds,
+    tipe: "materi",
+    judul: "Materi Baru",
+    pesan: `Materi baru "${row.judul}" ditambahkan pada mata pelajaran ${row.mata_pelajaran || teachingClass.mata_pelajaran}.`,
+    href: `/siswa/materi/${row.id}`,
+  })
+}
+
 export const materialService = {
   async getAll(): Promise<Materi[]> {
     const rows = await materialRepository.findAll()
@@ -74,43 +96,55 @@ export const materialService = {
     return rows.map(toMateri)
   },
 
-  async create(data: MateriFormData): Promise<Materi> {
+  async create(data: MateriFormData): Promise<PublicationMutationResult<Materi>> {
     const row = await materialRepository.create(toMateriCreate(data))
+    const notificationWarning = toMaterialStatus(row.status) === "Publish"
+      ? await attemptNotificationDelivery(
+          () => notifyMaterialPublished(row),
+          "Failed to send material notification:",
+          "Materi berhasil disimpan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
 
-    try {
-      if (row.teaching_class_id) {
-        const tc = await teachingClassRepository.findById(row.teaching_class_id)
-        if (tc?.classroom_id) {
-          const students = await studentRepository.findByClassroomId(tc.classroom_id)
-          const userIds = students.map((s) => s.user_id).filter(Boolean) as number[]
-          if (userIds.length > 0) {
-            await notifikasiService.createForUsers({
-              user_ids: userIds,
-              tipe: "materi",
-              judul: "Materi Baru",
-              pesan: `Materi baru "${row.judul}" ditambahkan pada mata pelajaran ${row.mata_pelajaran || tc.mata_pelajaran}.`,
-              href: `/siswa/materi/${row.id}`
-            })
-          }
-        }
-      }
-    } catch (e) {
-      console.error("Failed to send material notification:", e)
-    }
-
-    return toMateri(row)
+    return { value: toMateri(row), notificationWarning }
   },
 
-  async update(id: number, data: MateriFormData): Promise<Materi | null> {
+  async update(id: number, data: MateriFormData): Promise<PublicationMutationResult<Materi> | null> {
+    const previous = await materialRepository.findById(id)
+    if (!previous) return null
     const row = await materialRepository.update(id, toMateriCreate(data))
-    return row ? toMateri(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toMaterialStatus(previous.status) === "Publish",
+      toMaterialStatus(row.status) === "Publish"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyMaterialPublished(row),
+          "Failed to send material notification:",
+          "Materi berhasil dipublikasikan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
+    return { value: toMateri(row), notificationWarning }
   },
 
-  async setStatus(id: number, status: Materi["status"]): Promise<Materi | null> {
+  async setStatus(id: number, status: Materi["status"]): Promise<PublicationMutationResult<Materi> | null> {
+    const previous = await materialRepository.findById(id)
+    if (!previous) return null
     const row = await materialRepository.update(id, {
       status: toMaterialStatusDb(status),
     })
-    return row ? toMateri(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toMaterialStatus(previous.status) === "Publish",
+      toMaterialStatus(row.status) === "Publish"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyMaterialPublished(row),
+          "Failed to send material notification:",
+          "Materi berhasil dipublikasikan, tetapi notifikasi siswa gagal dikirim."
+        )
+      : undefined
+    return { value: toMateri(row), notificationWarning }
   },
 
   async remove(id: number): Promise<boolean> {

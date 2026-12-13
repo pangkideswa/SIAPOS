@@ -92,12 +92,12 @@ function mapPrismaError(error: unknown): { message: string; status: number } {
 // Response helpers
 // ============================================================================
 
-export function ok<T>(data: T, message?: string) {
-  return NextResponse.json({ success: true, data, message })
+export function ok<T>(data: T, message?: string, warning?: string) {
+  return NextResponse.json({ success: true, data, message, warning })
 }
 
-export function created<T>(data: T, message?: string) {
-  return NextResponse.json({ success: true, data, message }, { status: 201 })
+export function created<T>(data: T, message?: string, warning?: string) {
+  return NextResponse.json({ success: true, data, message, warning }, { status: 201 })
 }
 
 export function apiError(error: unknown, status = 500) {

@@ -26,7 +26,6 @@ import { MateriDeleteDialog } from "@/features/materi/components/materi-delete-d
 import { MateriJenisBadge } from "@/features/materi/components/materi-jenis-badge"
 import { MateriViewDialog } from "@/features/kelas-saya/components/materi-view-dialog"
 import { STATUS_MATERI_COLORS } from "@/features/materi/constants/materi.constants"
-import { pushNotifikasi } from "@/features/notifications/lib/notifikasi-service"
 import {
   useCreateMaterial,
   useUpdateMaterial,
@@ -117,16 +116,6 @@ export function KelasMateriTab({ kelasMengajar }: KelasMateriTabProps) {
       await createMaterial.mutateAsync(data)
     }
 
-    if (data.status === "Publish") {
-      pushNotifikasi({
-        tipe: "materi",
-        judul: `Materi Baru: ${data.judul}`,
-        pesan: `${data.guru_nama} menambahkan materi baru di kelas ${data.mata_pelajaran} — ${data.kelas}.`,
-        href: `/siswa/kelas/${kelasMengajar.id}`,
-        target_roles: ["siswa"],
-      })
-    }
-
     setIsLoading(false)
     setFormDialogOpen(false)
     setEditingItem(null)
@@ -149,15 +138,6 @@ export function KelasMateriTab({ kelasMengajar }: KelasMateriTabProps) {
       id: materi.id,
       data: { ...materi, status: nextStatus },
     })
-    if (nextStatus === "Publish") {
-      pushNotifikasi({
-        tipe: "materi",
-        judul: `Materi Baru: ${materi.judul}`,
-        pesan: `${materi.guru_nama} memublikasikan materi di kelas ${materi.mata_pelajaran} — ${materi.kelas}.`,
-        href: `/siswa/kelas/${kelasMengajar.id}`,
-        target_roles: ["siswa"],
-      })
-    }
   }
 
   function openCreate() {

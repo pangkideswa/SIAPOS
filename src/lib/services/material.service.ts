@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/client-api'
 import type { Materi } from '@/features/materi/types/materi'
+import { toast } from 'sonner'
 
 export type MaterialFormData = Omit<
   Materi,
@@ -17,12 +18,18 @@ export const materialService = {
     return apiFetch<Materi>('/api/materials', {
       method: 'POST',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   update: async (id: number, data: MaterialFormData) => {
     return apiFetch<Materi>(`/api/materials/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   remove: async (id: number) => {

@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/client-api'
 import type { Tugas } from '@/features/tugas/types/tugas'
+import { toast } from 'sonner'
 
 export type AssignmentFormData = Omit<
   Tugas,
@@ -17,12 +18,18 @@ export const assignmentService = {
     return apiFetch<Tugas>('/api/assignments', {
       method: 'POST',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   update: async (id: number, data: AssignmentFormData) => {
     return apiFetch<Tugas>(`/api/assignments/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
+      onWarning: (message) => {
+        toast.warning(message)
+      },
     })
   },
   remove: async (id: number) => {

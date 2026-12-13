@@ -5,6 +5,7 @@ import {
   type PushNotifikasiInput,
 } from "@/lib/services/notification.service"
 import type { Notifikasi } from "@/features/notifications/types/notifikasi"
+import { toast } from "sonner"
 
 type NotifikasiListener = () => void
 
@@ -28,12 +29,25 @@ export async function getNotifikasi(): Promise<Notifikasi[]> {
   return cache
 }
 
-export function pushNotifikasi(input: PushNotifikasiInput): Promise<Notifikasi> {
-  return notificationService.create(input).then((notification) => {
-    cache = [notification, ...cache]
+export async function pushNotifikasi(input: PushNotifikasiInput): Promise<void> {
+  try {
+    await notificationService.create(input)
+  } catch (error) {
+    const message =
+      typeof error === "object" && error !== null && "message" in error &&
+      typeof error.message === "string"
+        ? error.message
+        : "Gagal mengirim notifikasi"
+    toast.error(message)
+    return
+  }
+
+  try {
+    cache = await notificationService.getAll()
     emit()
-    return notification
-  })
+  } catch {
+    toast.warning("Notifikasi terkirim, tetapi daftar notifikasi belum dapat diperbarui")
+  }
 }
 
 export async function markNotifikasiRead(id: number) {

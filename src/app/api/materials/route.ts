@@ -79,8 +79,12 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const material = await materialService.create(body)
-      return created(material, "Materi berhasil ditambahkan")
+      const result = await materialService.create(body)
+      return created(
+        result.value,
+        "Materi berhasil ditambahkan",
+        result.notificationWarning
+      )
     } catch (dbError) {
       // Orphan cleanup on DB failure
       if (body.thumbnail_url && !body.thumbnail_url.startsWith('http')) {
