@@ -53,7 +53,6 @@ const navItems: NavEntry[] = [
   { type: "label", label: "Data Master" },
   { type: "item", label: "Pengguna", href: "/admin/users", icon: Users, roles: ["super_admin", "admin"] },
   { type: "item", label: "Role Pengguna", href: "/admin/roles", icon: UserCog, roles: ["super_admin"] },
-  { type: "item", label: "Backup Database", href: "/admin/database-backups", icon: Database, roles: ["super_admin"] },
   { type: "item", label: "Jurusan", href: "/admin/jurusan", icon: Layers, roles: ["super_admin", "admin"] },
   { type: "item", label: "Guru", href: "/admin/guru", icon: GraduationCap, roles: ["super_admin", "admin"] },
   { type: "item", label: "Siswa", href: "/admin/siswa", icon: Users, roles: ["super_admin", "admin"] },
@@ -109,6 +108,7 @@ const navItems: NavEntry[] = [
 
   { type: "label", label: "Mendatang" },
   { type: "item", label: "AI Asisten Guru", detail: "CP, ATP, dan administrasi guru", icon: Sparkles, roles: ["super_admin", "admin", "guru"] },
+  { type: "item", label: "Backup Database", detail: "Backup & pemulihan database", icon: Database, roles: ["super_admin"] },
   { type: "item", label: "Sekolah & Paket", href: "/admin/sekolah-paket", icon: School, roles: ["super_admin"] },
 
   // --- SISWA ---
