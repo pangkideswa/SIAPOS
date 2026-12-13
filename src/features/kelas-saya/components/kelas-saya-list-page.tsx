@@ -55,6 +55,7 @@ export function KelasSayaListPage() {
             return (
               <Card
                 key={kelas.id}
+                accent={false}
                 className="group cursor-pointer transition-all hover:shadow-md hover:ring-primary/40"
                 onClick={() => router.push(`/guru/kelas/${kelas.id}`)}
               >
