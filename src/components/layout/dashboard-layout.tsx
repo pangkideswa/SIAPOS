@@ -150,18 +150,23 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           
           <footer className="mt-8 pt-6 border-t border-border/70 shrink-0">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-              <p className="text-center sm:text-left leading-relaxed">
-                &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi | Created by{" "}
-                <Link
-                  href="https://github.com/pangkideswa"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold hover:underline"
-                >
-                  PD-Dev
-                </Link>
-                .
-              </p>
+              <div className="text-center leading-relaxed sm:text-left">
+                <p>
+                  &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi
+                </p>
+                <p>
+                  Created by{" "}
+                  <Link
+                    href="https://github.com/pangkideswa"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold hover:underline"
+                  >
+                    PD-Dev
+                  </Link>
+                  .
+                </p>
+              </div>
 
               <Button
                 type="button"

@@ -312,7 +312,7 @@ export function LoginForm() {
           </a>
           <span className="text-border">•</span>
           <a
-            href="mailto:pangkiajaa@gmail.com?subject=Permohonan%20Pembuatan%20Akun%20SIAPOS"
+            href="mailto:admin.siapos@gmail.com?subject=Permohonan%20Pembuatan%20Akun%20SIAPOS"
             className="inline-flex items-center gap-1 text-primary hover:text-primary/90 hover:underline"
           >
             <Mail className="h-3.5 w-3.5" />

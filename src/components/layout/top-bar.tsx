@@ -1,7 +1,7 @@
 "use client"
 
 import { useAuth } from "@/contexts/auth-context"
-import { useSettings } from "@/contexts/settings-context"
+import Image from "next/image"
 import { NotificationBell } from "@/features/notifications/components/notification-bell"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -32,10 +32,16 @@ class AvatarErrorBoundary extends Component<{children: ReactNode}, {error: unkno
   static getDerivedStateFromError(error: unknown) {
     return { error };
   }
+  componentDidCatch(error: Error) {
+    console.error("Top bar profile menu failed to render", error)
+  }
   render() {
     if (this.state.error) {
-      const err = this.state.error as Error
-      return <div className="p-4 text-red-500 text-xs break-words">{String(err.stack || err)}</div>;
+      return (
+        <div role="alert" className="p-3 text-xs text-muted-foreground">
+          Menu profil sementara tidak tersedia.
+        </div>
+      )
     }
     return this.props.children;
   }
@@ -145,7 +151,6 @@ function getPageTitle(pathname: string): string {
 
 export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
   const { user, logout } = useAuth()
-  const { settings } = useSettings()
   const pathname = usePathname()
   const router = useRouter()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -187,7 +192,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
           </Button>
           
           <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-card border border-primary/20 shadow-sm p-1 overflow-hidden">
-            <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+            <Image src="/favicon.png" alt="Logo SIAPOS" width={32} height={32} className="w-full h-full object-contain" />
           </div>
           
           {/* Mobile Clock */}
