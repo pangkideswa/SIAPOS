@@ -9,6 +9,7 @@ import { z } from "zod"
 import { eligibleFollowupStudents } from "@/services/exam-followup.service"
 import { gradeLevel } from "@/lib/question-grade"
 import { canAddFollowupParticipants } from "@/features/cbt/utils/can-add-followup-participants"
+import type { Prisma } from "@/generated/prisma/client"
 
 const addParticipantsSchema = z.object({
   action: z.literal("add_participants"),
@@ -60,7 +61,10 @@ export async function GET(
     })
 
     // 2. If exam has a class target, fetch all active students in that class
-    let allClassStudents: any[] = []
+    type RosterStudent = Prisma.StudentGetPayload<{
+      select: { id: true; nama_lengkap: true; nisn: true; nis: true; kelas: true }
+    }>
+    let allClassStudents: RosterStudent[] = []
     const targetClass = exam.kelas || exam.teaching_class?.kelas
 
     if (targetClass && exam.susulan_dari_id === null) {
@@ -75,12 +79,26 @@ export async function GET(
     }
 
     // 3. Merge roster: ensure all students in class appear, even if BELUM_MULAI
-    const participantMap = new Map<number, any>()
+    const participantMap = new Map<number, (typeof existingParticipants)[number]>()
     existingParticipants.forEach((p) => {
       participantMap.set(p.student_id, p)
     })
 
-    const mergedList: any[] = []
+    type VirtualParticipant = {
+      id: null
+      exam_id: number
+      student_id: number
+      student: RosterStudent
+      status: "BELUM_MULAI"
+      waktu_mulai: null
+      waktu_selesai: null
+      nilai_akhir: null
+      violation_count: 0
+      answers: never[]
+      created_at: null
+      updated_at: null
+    }
+    const mergedList: Array<(typeof existingParticipants)[number] | VirtualParticipant> = []
 
     // Add all students from class roster
     allClassStudents.forEach((st) => {
@@ -228,8 +246,8 @@ export async function POST(
       }
 
       return ok(
-        { count: activeParticipants.length },
-        `${activeParticipants.length} siswa berhasil diselesaikan secara serentak`
+        { count: completed },
+        `${completed} siswa berhasil diselesaikan secara serentak`
       )
     }
 

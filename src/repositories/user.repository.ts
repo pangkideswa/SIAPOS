@@ -11,11 +11,12 @@ export const userRepository = {
   async findAll(): Promise<User[]> {
     return prisma.user.findMany({
       orderBy: { created_at: "desc" },
+      include: { role_definition: true },
     })
   },
 
   async findById(id: number): Promise<User | null> {
-    return prisma.user.findUnique({ where: { id } })
+    return prisma.user.findUnique({ where: { id }, include: { role_definition: true } })
   },
 
   async findUserIdsByRoles(roles: string[]): Promise<number[]> {
@@ -29,7 +30,7 @@ export const userRepository = {
   },
 
   async findFirst(where: UserWhere): Promise<User | null> {
-    return prisma.user.findFirst({ where })
+    return prisma.user.findFirst({ where, include: { role_definition: true } })
   },
 
   async findByIdentifier(identifier: string): Promise<User | null> {
@@ -42,12 +43,12 @@ export const userRepository = {
           { nisn: identifier },
           { name: { equals: identifier, mode: "insensitive" } },
         ],
-      },
+      }, include: { role_definition: true },
     })
   },
 
   async findMany(args: UserFindManyArgs): Promise<User[]> {
-    return prisma.user.findMany(args)
+    return prisma.user.findMany({ ...args, include: { role_definition: true } })
   },
 
   async count(where: UserWhere): Promise<number> {
@@ -55,11 +56,11 @@ export const userRepository = {
   },
 
   async create(data: UserCreateData): Promise<User> {
-    return prisma.user.create({ data })
+    return prisma.user.create({ data, include: { role_definition: true } })
   },
 
   async update(id: number, data: UserUpdateData): Promise<User | null> {
-    return prisma.user.update({ where: { id }, data })
+    return prisma.user.update({ where: { id }, data, include: { role_definition: true } })
   },
 
   async delete(id: number): Promise<void> {

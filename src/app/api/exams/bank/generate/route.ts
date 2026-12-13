@@ -1,10 +1,11 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { bankSoalService } from "@/services/bank-soal.service"
-import { ok, created, apiError } from "@/lib/api-utils"
+import { created, apiError } from "@/lib/api-utils"
 import { requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { GoogleGenAI, Type } from "@google/genai"
+import { generatedQuestionsSchema, type GeneratedQuestions } from "@/lib/ai-generated-question"
 
 export async function POST(request: NextRequest) {
   try {
@@ -91,7 +92,7 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
                 }
             });
             break;
-        } catch (e: any) {
+        } catch {
             retries--;
             if (retries === 0) throw new Error("Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.");
             await new Promise(res => setTimeout(res, 2000));
@@ -99,16 +100,16 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
     }
 
     const resultText = response?.text || "[]"
-    let generatedQuestions: any[] = []
-    
+    let generatedQuestions: GeneratedQuestions
     try {
-        generatedQuestions = JSON.parse(resultText)
-    } catch (e) {
+        const rawGenerated: unknown = JSON.parse(resultText)
+        const parsed = generatedQuestionsSchema.safeParse(rawGenerated)
+        if (!parsed.success) {
+          return apiError(new Error("Format hasil AI tidak sesuai yang diharapkan"), 500)
+        }
+        generatedQuestions = parsed.data
+    } catch {
         return apiError(new Error("Gagal mem-parsing hasil AI"), 500)
-    }
-
-    if (!Array.isArray(generatedQuestions)) {
-        return apiError(new Error("Format hasil AI tidak sesuai yang diharapkan"), 500)
     }
 
     const generatedIds = []
@@ -120,11 +121,11 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
       let options = undefined;
       if (isPilihanGanda && Array.isArray(q.pilihan_ganda)) {
         let hasCorrect = false
-        options = q.pilihan_ganda.map((opt: any) => {
+        options = q.pilihan_ganda.map((opt) => {
           const isCorrect = opt.is_correct === true || opt.is_correct === "true" || opt.is_correct === 1
           if (isCorrect) hasCorrect = true
           return {
-            teks: opt.teks || "Opsi kosong",
+            teks: String(opt.teks || "Opsi kosong"),
             is_correct: isCorrect,
           }
         })
@@ -132,7 +133,11 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
           options[0].is_correct = true
         }
       } else if (!isPilihanGanda) {
-        const correctText = q.jawaban_benar_esai || q.kunci_jawaban || q.pembahasan || "Kunci Jawaban"
+        const correctText = [
+          q.jawaban_benar_esai,
+          q.kunci_jawaban,
+          q.pembahasan,
+        ].find((value): value is string => typeof value === "string") || "Kunci Jawaban"
         options = [{
           teks: correctText,
           is_correct: true,
@@ -143,11 +148,14 @@ Tingkat kesulitan (kesulitan) dapat bervariasi antara: MUDAH, SEDANG, atau SULIT
         kode_soal: kode,
         mata_pelajaran,
         tingkat: tingkat ? String(tingkat).trim() : null,
-        pertanyaan: q.pertanyaan || "Pertanyaan kosong",
+        pertanyaan: typeof q.pertanyaan === "string" ? q.pertanyaan : "Pertanyaan kosong",
         tipe_soal: qType,
-        kesulitan: ["MUDAH", "SEDANG", "SULIT"].includes(q.kesulitan) ? q.kesulitan : "SEDANG",
+        kesulitan:
+          typeof q.kesulitan === "string" && ["MUDAH", "SEDANG", "SULIT"].includes(q.kesulitan)
+            ? q.kesulitan as "MUDAH" | "SEDANG" | "SULIT"
+            : "SEDANG",
         status: "PUBLISH",
-        pembahasan: q.pembahasan || `Pembahasan dari AI.`,
+        pembahasan: typeof q.pembahasan === "string" ? q.pembahasan : "Pembahasan dari AI.",
         guru_id: guruId,
         options
       })

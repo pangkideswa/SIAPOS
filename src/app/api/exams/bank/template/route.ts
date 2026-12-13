@@ -1,6 +1,7 @@
 import "server-only"
 import { NextResponse } from "next/server"
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from "docx"
+import { requireApiUser } from "@/auth/api-authorization"
 
 function line(text: string, bold = false) {
   return new Paragraph({
@@ -10,6 +11,7 @@ function line(text: string, bold = false) {
 }
 
 export async function GET() {
+  await requireApiUser("super_admin", "admin", "guru")
   const doc = new Document({
     sections: [
       {

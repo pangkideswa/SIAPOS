@@ -1,4 +1,23 @@
+import type { Prisma } from "@/generated/prisma/client"
+
 export type StatusPaketSoal = "Draft" | "Aktif"
+
+export type PaketSoalItem = Prisma.PaketSoalItemGetPayload<{
+  include: {
+    bank_soal: {
+      include: { options: true }
+    }
+  }
+}>
+
+export type PaketSoalDetail = Prisma.PaketSoalGetPayload<{
+  include: {
+    items: {
+      include: { bank_soal: { include: { options: true } } }
+    }
+    guru: { select: { nama_lengkap: true } }
+  }
+}>
 
 export interface PaketSoal {
   id: number
@@ -13,7 +32,8 @@ export interface PaketSoal {
   nilai_maksimal: number
   soal_ids: number[]
   custom_weights?: Record<number, number>
-  items?: any[]
+  items?: PaketSoalItem[]
+  jumlah_soal?: number
   status: StatusPaketSoal
   created_at: string
   updated_at: string

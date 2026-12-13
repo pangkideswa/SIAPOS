@@ -89,6 +89,9 @@ export default NextAuth(authConfig).auth((req) => {
   if (pathname === "/lupa-password") {
     return NextResponse.redirect(new URL("/lupa-kata-sandi", req.url))
   }
+  const requestHeaders = new Headers(req.headers)
+  requestHeaders.set("x-siapos-path", pathname)
+  const next = () => NextResponse.next({ request: { headers: requestHeaders } })
   
   // Rate Limiting harus dijalankan SEBELUM isStaticAsset
   // karena isStaticAsset mengabaikan /api
@@ -103,18 +106,18 @@ export default NextAuth(authConfig).auth((req) => {
   const role = session?.user?.role
   if (role === "school_admin") {
     if (pathname === "/sekolah" || pathname.startsWith("/_next/") ||
-      ["/api/auth/session", "/api/auth/csrf", "/api/auth/signout"].includes(pathname)) return NextResponse.next()
+      ["/api/auth/session", "/api/auth/csrf", "/api/auth/signout"].includes(pathname)) return next()
     if (pathname.startsWith("/api/")) return new NextResponse("Forbidden", { status: 403 })
-    if (isStaticAsset(pathname)) return NextResponse.next()
+    if (isStaticAsset(pathname)) return next()
     return NextResponse.redirect(new URL("/sekolah", req.url))
   }
 
-  if (isStaticAsset(pathname)) return NextResponse.next()
+  if (isStaticAsset(pathname)) return next()
 
   const isAuthPage = AUTH_PAGES.includes(pathname)
 
   if (!session?.user?.id) {
-    if (isAuthPage || ["/lupa-kata-sandi", "/reset-kata-sandi"].includes(pathname) || pathname === "/" || pathname === "/sekolah/masuk") return NextResponse.next()
+    if (isAuthPage || ["/lupa-kata-sandi", "/reset-kata-sandi"].includes(pathname) || pathname === "/" || pathname === "/sekolah/masuk") return next()
     const loginUrl = new URL("/masuk", req.url)
     loginUrl.searchParams.set("redirect", pathname)
     return NextResponse.redirect(loginUrl)
@@ -127,7 +130,7 @@ export default NextAuth(authConfig).auth((req) => {
   }
 
   if (AUTHENTICATED_ONLY.includes(pathname)) {
-    return NextResponse.next()
+    return next()
   }
 
   const rule = ROLE_ROUTES.find(
@@ -137,7 +140,7 @@ export default NextAuth(authConfig).auth((req) => {
     return NextResponse.redirect(new URL("/forbidden", req.url))
   }
 
-  return NextResponse.next()
+  return next()
 })
 
 export const config = {

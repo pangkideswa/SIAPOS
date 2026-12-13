@@ -23,12 +23,8 @@ import {
   Send,
   GraduationCap,
   Pin,
-  Sparkles,
-  ArrowRight,
   Clock,
   CheckCircle2,
-  AlertCircle,
-  FileSpreadsheet,
   Monitor,
 } from "lucide-react"
 import { useTeachingClasses } from "@/hooks/use-teaching-classes"

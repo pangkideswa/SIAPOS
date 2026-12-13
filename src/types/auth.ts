@@ -6,11 +6,13 @@ declare module "next-auth" {
   interface User {
     role?: string
     id?: string
+    sessionVersion?: number
   }
   interface Session {
     user: {
       role?: string
       id?: string
+      sessionVersion?: number
     } & DefaultSession["user"]
   }
 }
@@ -20,6 +22,9 @@ export interface User {
   name: string
   email: string | null
   role: UserRole
+  role_definition_id: number
+  role_name: string
+  modules: string[]
   status: AccountStatus
   provider?: string
   providerId?: string | null
@@ -29,6 +34,12 @@ export interface User {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: string | null
+  gender?: string | null
+  notification_enabled: boolean
+  session_version: number
   login_count: number
   last_login: string | null
   created_at: string

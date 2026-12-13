@@ -35,7 +35,6 @@ export function KalenderAkademikGuruPage() {
   const [semesterFilter, setSemesterFilter] = useState("semua")
   const [tahunAjaranFilter, setTahunAjaranFilter] = useState("semua")
   const [bulanFilter, setBulanFilter] = useState("semua")
-  const [page, setPage] = useState(1)
   const [viewMode, setViewMode] = useState("month")
   const [detailOpen, setDetailOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<KalenderEvent | null>(null)
@@ -96,6 +95,7 @@ export function KalenderAkademikGuruPage() {
       />
 
       <KalenderSummaryCards events={events} />
+      {isLoading && <p role="status">Memuat kalender...</p>}
 
       <Tabs.Root value={viewMode} onValueChange={(v) => setViewMode(v as string)}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

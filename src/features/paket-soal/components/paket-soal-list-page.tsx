@@ -24,11 +24,19 @@ import { PaketSoalDeleteDialog } from "./paket-soal-delete-dialog"
 import { ImportAIDialog } from "@/features/bank-soal/components/import-ai-dialog"
 import { AIPackageGeneratorDialog } from "./ai-package-generator-dialog"
 import { useBulkDraft } from "@/features/cbt/hooks/use-bulk-draft"
+import type { Prisma } from "@/generated/prisma/client"
 import {
   STATUS_PAKET_SOAL_COLORS,
   STATUS_PAKET_SOAL_OPTIONS,
 } from "../constants/paket-soal.constants"
-import type { PaketSoal, PaketSoalFormData } from "../types/paket-soal"
+import type { PaketSoal, PaketSoalDetail, PaketSoalFormData } from "../types/paket-soal"
+
+type PaketSoalListRow = Prisma.PaketSoalGetPayload<{
+  include: {
+    _count: { select: { items: true } }
+    guru: { select: { nama_lengkap: true } }
+  }
+}>
 
 export function PaketSoalListPage() {
   const router = useRouter()
@@ -61,19 +69,21 @@ export function PaketSoalListPage() {
       const json = await res.json()
       if (json.data || json.success) {
         const sourceData = Array.isArray(json.data) ? json.data : (json.data?.data || [])
-        const mapped = sourceData.map((d: any) => ({
+        const mapped = sourceData.map((d: PaketSoalListRow) => ({
           ...d,
           kode_paket: d.kode_paket,
           nama_paket: d.judul,
           tingkat: d.tingkat || "Semua",
           status: d.status === "PUBLISH" ? "Aktif" : "Draft",
           guru_nama: d.guru?.nama_lengkap || "Sistem",
-          soal_ids: new Array(d._count?.items || 0).fill(0), // mock array length for count
+          soal_ids: new Array(d._count.items).fill(0),
           durasi: d.durasi_menit,
+          deskripsi: d.deskripsi ?? "",
         }))
         setData(mapped)
       }
     } catch (error) {
+      console.error("Gagal memuat data paket soal", error)
       toast.error("Gagal memuat data paket soal")
     } finally {
       setIsLoading(false)
@@ -162,19 +172,20 @@ export function PaketSoalListPage() {
               try {
                 const res = await fetch(`/api/exams/packages/${item.id}`)
                 const json = await res.json()
-                const detail = json.data || json
+                const detail = (json.data || json) as PaketSoalDetail
                 const weightsMap: Record<number, number> = {}
-                detail.items?.forEach((it: any) => {
+                detail.items.forEach((it) => {
                   weightsMap[it.bank_soal_id] = it.bobot
                 })
                 setEditingItem({
                   ...item,
                   ...detail,
-                  soal_ids: detail.items?.map((it: any) => it.bank_soal_id) || [],
+                  soal_ids: detail.items.map((it) => it.bank_soal_id),
                   custom_weights: weightsMap,
                   items: detail.items || [],
                 } as unknown as PaketSoal)
-              } catch (e) {
+              } catch (error) {
+                console.error("Gagal memuat detail paket soal untuk diedit", error)
                 setEditingItem(item as unknown as PaketSoal)
               }
               setFormDialogOpen(true)
@@ -205,7 +216,7 @@ export function PaketSoalListPage() {
     try {
       const detailRes = await fetch(`/api/exams/packages/${item.id}`)
       const detailJson = await detailRes.json()
-      const detail = detailJson.data || detailJson
+      const detail = (detailJson.data || detailJson) as PaketSoalDetail
 
       const res = await fetch("/api/exams/packages", {
         method: "POST",
@@ -219,13 +230,11 @@ export function PaketSoalListPage() {
           durasi_menit: detail.durasi_menit ?? item.durasi ?? 60,
           guru_id: detail.guru_id ?? item.guru_id ?? undefined,
           status: "DRAFT",
-          items: Array.isArray(detail.items)
-            ? detail.items.map((it: any, index: number) => ({
+          items: detail.items.map((it, index) => ({
                 bank_soal_id: it.bank_soal_id,
                 bobot: Number(it.bobot) || 1,
                 nomor_urut: it.nomor_urut ?? index + 1,
               }))
-            : [],
         }),
       })
       if (!res.ok) throw new Error()
@@ -275,7 +284,8 @@ export function PaketSoalListPage() {
       await fetchPaketSoal()
       setFormDialogOpen(false)
       setEditingItem(null)
-    } catch (err) {
+    } catch (error) {
+      console.error("Gagal menyimpan paket soal", error)
       toast.error("Gagal menyimpan paket soal")
     } finally {
       setIsLoading(false)
@@ -292,7 +302,8 @@ export function PaketSoalListPage() {
       await fetchPaketSoal()
       setDeleteDialogOpen(false)
       setDeletingItem(null)
-    } catch (err) {
+    } catch (error) {
+      console.error("Gagal menghapus paket soal", error)
       toast.error("Gagal menghapus paket soal")
     } finally {
       setIsLoading(false)

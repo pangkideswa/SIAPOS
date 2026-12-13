@@ -38,12 +38,15 @@ export function toRole(role: UserRole): DbRole {
   }
 }
 
-export function toUser(row: DbUser): User {
+export function toUser(row: DbUser & { role_definition?: { id: number; name: string; modules: string[] } }): User {
   return {
     id: row.id,
     name: row.name,
     email: row.email,
     role: mapRole(row.role),
+    role_definition_id: row.role_definition_id,
+    role_name: row.role_definition?.name ?? mapRole(row.role),
+    modules: row.role_definition?.modules ?? [],
     status: row.status,
     provider: row.provider,
     providerId: row.providerId,
@@ -53,6 +56,12 @@ export function toUser(row: DbUser): User {
     nip: row.nip,
     nisn: row.nisn,
     avatar: row.avatar,
+    phone: row.phone,
+    address: row.address,
+    birth_date: row.birth_date?.toISOString() ?? null,
+    gender: row.gender,
+    notification_enabled: row.notification_enabled,
+    session_version: row.session_version,
     login_count: row.login_count,
     last_login: row.last_login?.toISOString() ?? null,
     created_at: row.created_at.toISOString(),

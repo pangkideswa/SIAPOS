@@ -50,13 +50,17 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireApiUser("super_admin", "admin", "guru")
     const body = parseWithSchema(announcementSchema, await request.json())
-    const announcement = await announcementService.create(
+    const result = await announcementService.create(
       {
         ...(body as unknown as AnnouncementCreateInput),
         penulis: isAdmin(user) ? (body.penulis ?? user.name) : user.name,
       }
     )
-    return created(announcement, "Pengumuman berhasil dibuat")
+    return created(
+      result.value,
+      "Pengumuman berhasil dibuat",
+      result.notificationWarning
+    )
   } catch (error) {
     return apiError(error, 422)
   }

@@ -4,22 +4,27 @@ export interface ApiClientError {
   errors?: Record<string, string[]>
 }
 
+export interface ApiFetchOptions extends RequestInit {
+  onWarning?: (message: string) => void
+}
+
 export async function apiFetch<T = unknown>(
   url: string,
-  options: RequestInit = {}
+  options: ApiFetchOptions = {}
 ): Promise<T> {
+  const { onWarning, ...requestOptions } = options
   const headers: Record<string, string> = {
     Accept: "application/json",
-    ...(options.headers as Record<string, string>),
+    ...(requestOptions.headers as Record<string, string>),
   }
 
-  const isFormData = options.body instanceof FormData
-  if (!isFormData && options.body !== undefined) {
+  const isFormData = requestOptions.body instanceof FormData
+  if (!isFormData && requestOptions.body !== undefined) {
     headers["Content-Type"] = "application/json"
   }
 
   const response = await fetch(url, {
-    ...options,
+    ...requestOptions,
     headers,
   })
 
@@ -35,6 +40,9 @@ export async function apiFetch<T = unknown>(
     }
     throw error
   }
+
+  const warning = (json as { warning?: unknown } | null)?.warning
+  if (typeof warning === "string" && warning) onWarning?.(warning)
 
   return (json as { data?: T })?.data as T
 }

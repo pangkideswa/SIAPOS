@@ -1,9 +1,10 @@
 import "server-only"
 import { NextRequest } from "next/server"
 import { userService } from "@/services/user.service"
-import { ok, created, apiError, parseWithSchema } from "@/lib/api-utils"
+import { ok, created, apiError, forbidden, parseWithSchema } from "@/lib/api-utils"
 import { createUserSchema } from "@/lib/validations/user.schemas"
-import { requireAdmin } from "@/auth/api-authorization"
+import { requireAdmin, requireApiUser } from "@/auth/api-authorization"
+import { canManageUserWithRole } from "@/auth/user-management-policy"
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,9 +28,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    await requireAdmin()
+    const actor = await requireApiUser("super_admin", "admin")
     const body = parseWithSchema(createUserSchema, await request.json())
-    const user = await userService.create(body)
+    if (!canManageUserWithRole(actor.role, body.role)) return forbidden()
+    const user = await userService.create(body, actor.role)
     return created(user, "Pengguna berhasil dibuat")
   } catch (error) {
     return apiError(error, 422)

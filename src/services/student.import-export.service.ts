@@ -7,7 +7,9 @@ import { studentService, type StudentFilters } from "./student.service"
 import type { Prisma } from "@/generated/prisma/client"
 import { AppError } from "@/lib/api-utils"
 
-const importRowSchema = z.object({
+export const MAX_STUDENT_IMPORT_ROWS = 5_000
+
+export const importRowSchema = z.object({
   NIS: z.string().min(1, "NIS wajib diisi"),
   NISN: z.string().min(10, "NISN harus 10 digit").max(10),
   "Nama Lengkap": z.string().min(2, "Nama wajib diisi"),
@@ -151,7 +153,10 @@ export const studentImportExportService = {
   },
 
   async validateImport(buffer: Buffer): Promise<ImportValidationResult> {
-    const wb = XLSX.read(buffer, { type: "buffer" })
+    const wb = XLSX.read(buffer, {
+      type: "buffer",
+      sheetRows: MAX_STUDENT_IMPORT_ROWS + 1,
+    })
     const ws = wb.Sheets["DATA SISWA"]
     
     if (!ws) {
@@ -159,6 +164,9 @@ export const studentImportExportService = {
     }
 
     const rawData = XLSX.utils.sheet_to_json(ws, { defval: "" }) as Record<string, string>[]
+    if (rawData.length > MAX_STUDENT_IMPORT_ROWS) {
+      throw new AppError(`File melebihi batas ${MAX_STUDENT_IMPORT_ROWS} baris`, 400)
+    }
 
     const result: ImportValidationResult = {
       total: rawData.length,

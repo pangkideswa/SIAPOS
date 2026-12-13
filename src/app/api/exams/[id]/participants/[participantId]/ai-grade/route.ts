@@ -4,6 +4,15 @@ import { ok, apiError } from "@/lib/api-utils"
 import { assertExamStaffAccess, requireApiUser } from "@/auth/api-authorization"
 import { prisma } from "@/lib/prisma"
 import { GoogleGenAI, Type } from "@google/genai"
+import { z } from "zod"
+
+const gradingResultsSchema = z.array(z.object({
+  index: z.number().int().nonnegative(),
+  skor: z.number().finite(),
+  alasan: z.string(),
+  feedback: z.string().optional(),
+  penjelasan: z.string().optional(),
+}))
 
 export async function POST(
   request: NextRequest,
@@ -84,7 +93,7 @@ export async function POST(
     }
 
     // Pisahkan soal yang kosong dan soal yang diisi oleh siswa
-    const questionsToEvaluate: any[] = []
+    const questionsToEvaluate = essayQuestions.filter((question) => question.jawaban_esai)
     const results: Array<{
       answer_id?: number
       bank_soal_id: number
@@ -102,8 +111,6 @@ export async function POST(
           bobot: eq.bobot,
           alasan: "Siswa tidak memberikan jawaban pada soal ini.",
         })
-      } else {
-        questionsToEvaluate.push(eq)
       }
     }
 
@@ -144,7 +151,7 @@ Pedoman Penilaian:
         },
       }
 
-      let response: any
+      let response
       let retries = 3
       while (retries > 0) {
         try {
@@ -157,15 +164,20 @@ Pedoman Penilaian:
             },
           })
           break
-        } catch (e: any) {
+        } catch {
           retries--
           if (retries === 0) throw new Error("Layanan AI sedang sibuk. Silakan coba beberapa saat lagi.")
           await new Promise((res) => setTimeout(res, 2000))
         }
       }
 
-      const evaluations = JSON.parse(response?.text || "[]")
-      for (const ev of evaluations) {
+      const rawEvaluations: unknown = JSON.parse(response?.text || "[]")
+      const evaluations = gradingResultsSchema.safeParse(rawEvaluations)
+      if (!evaluations.success) {
+        return apiError(new Error("Format hasil penilaian AI tidak valid."), 502)
+      }
+
+      for (const ev of evaluations.data) {
         const item = questionsToEvaluate[ev.index]
         if (item) {
           // Batasi skor agar tidak melebihi bobot dan tidak negatif

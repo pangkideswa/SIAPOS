@@ -31,8 +31,6 @@ import {
   KATEGORI_PENGUMUMAN_COLORS,
   STATUS_PENGUMUMAN_COLORS,
 } from "../constants/pengumuman.constants"
-import { getPengumumanTargetRoles } from "../lib/pengumuman-helpers"
-import { pushNotifikasi } from "@/features/notifications/lib/notifikasi-service"
 import { PengumumanSummaryCards } from "./pengumuman-summary-cards"
 import { PengumumanFormDialog } from "./pengumuman-form-dialog"
 import { DataTable, type Column } from "@/components/ui/data-table"
@@ -109,7 +107,6 @@ export function PengumumanAdminPage() {
     )
   }, [items, search, kategoriFilter, statusFilter, targetFilter, pinnedFilter])
 
-  const totalPages = Math.ceil(filteredData.length / PER_PAGE)
   const paginatedData = filteredData.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const handleCreate = () => {
@@ -156,15 +153,6 @@ export function PengumumanAdminPage() {
         },
       })
     }
-    if (data.status === "Dipublikasikan") {
-      pushNotifikasi({
-        tipe: "pengumuman",
-        judul: `Pengumuman Baru: ${data.judul}`,
-        pesan: `Pengumuman "${data.judul}" telah dipublikasikan.`,
-        href: "/siswa/pengumuman",
-        target_roles: getPengumumanTargetRoles(data.target),
-      })
-    }
   }
 
   const togglePin = (id: number) => {
@@ -185,15 +173,6 @@ export function PengumumanAdminPage() {
       id,
       data: toFormData({ ...target, status: nextStatus }),
     })
-    if (target && nextStatus === "Dipublikasikan") {
-      pushNotifikasi({
-        tipe: "pengumuman",
-        judul: `Pengumuman Baru: ${target.judul}`,
-        pesan: `Pengumuman "${target.judul}" telah dipublikasikan.`,
-        href: "/siswa/pengumuman",
-        target_roles: getPengumumanTargetRoles(target.target),
-      })
-    }
   }
 
   const openDetail = (id: number) => {

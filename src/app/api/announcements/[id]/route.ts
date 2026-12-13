@@ -71,14 +71,19 @@ export async function PUT(
     const current = await announcementService.getById(Number(id))
     await assertAnnouncementAccess(user, current, true)
     const body = parseWithSchema(announcementSchema, await request.json())
-    const announcement = await announcementService.update(
+    const result = await announcementService.update(
       Number(id),
       {
         ...(body as unknown as AnnouncementCreateInput),
         penulis: isAdmin(user) ? body.penulis || user.name : user.name,
       }
     )
-    return ok(announcement, "Pengumuman berhasil diperbarui")
+    if (!result) return notFound("Pengumuman tidak ditemukan")
+    return ok(
+      result.value,
+      "Pengumuman berhasil diperbarui",
+      result.notificationWarning
+    )
   } catch (error) {
     return apiError(error)
   }

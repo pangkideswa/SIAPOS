@@ -60,10 +60,11 @@ export async function PUT(
     }
 
     try {
-      const material = await materialService.update(
+      const result = await materialService.update(
         materialId,
         body
       )
+      if (!result) return notFound("Materi tidak ditemukan")
       
       // Post-DB Success Cleanup
       if (body.thumbnail_url !== oldMaterial?.thumbnail_url) {
@@ -84,7 +85,11 @@ export async function PUT(
          }
       }
 
-      return ok(material, "Materi berhasil diperbarui")
+      return ok(
+        result.value,
+        "Materi berhasil diperbarui",
+        result.notificationWarning
+      )
     } catch (dbError) {
       // Orphan cleanup on DB failure
       if (body.thumbnail_url && !body.thumbnail_url.startsWith('http') && body.thumbnail_url !== oldMaterial?.thumbnail_url) {

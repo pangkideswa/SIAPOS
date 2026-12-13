@@ -1,7 +1,8 @@
 "use client"
 
 import { QuestionImageLayout } from "@/components/question-image-layout"
-import { useState, useRef } from "react"
+import { useState } from "react"
+import Image from "next/image"
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -13,13 +14,14 @@ import {
 } from "@/components/ui/responsive-dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Printer, FileText, CheckCircle2, Eye, EyeOff, X } from "lucide-react"
+import { Printer, CheckCircle2 } from "lucide-react"
+import type { PaketSoalDetail, PaketSoalItem } from "../types/paket-soal"
 
 interface PaketSoalPrintDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  paket: any
-  items: any[]
+  paket: PaketSoalDetail | null
+  items: PaketSoalItem[]
 }
 
 export function PaketSoalPrintDialog({
@@ -33,8 +35,8 @@ export function PaketSoalPrintDialog({
 
   if (!paket) return null
 
-  const guruNama = paket.guru?.nama_lengkap || paket.guru_nama || "Guru Pengampu"
-  const totalBobot = items.reduce((sum, it) => sum + (Number(it.bobot) || 0), 0)
+  const guruNama = paket.guru?.nama_lengkap || "Guru Pengampu"
+  const totalBobot = items.reduce((sum, item) => sum + (Number(item.bobot) || 0), 0)
 
   function handlePrint() {
     window.print()
@@ -116,9 +118,12 @@ export function PaketSoalPrintDialog({
                 <div className="flex items-center justify-between gap-4">
                   {/* Left Logo */}
                   <div className="shrink-0 flex items-center justify-center">
-                    <img
+                    <Image
                       src="/favicon.png"
                       alt="Logo SIAPOS"
+                      width={80}
+                      height={80}
+                      priority
                       className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-sm print:drop-shadow-none print:w-20 print:h-20"
                     />
                   </div>
@@ -185,31 +190,17 @@ export function PaketSoalPrintDialog({
 
             {/* Questions List */}
             <div className="space-y-6">
-              {items.map((it, idx) => {
-                const soal = it.bank_soal
-                const isPG =
-                  soal?.tipe_soal === "PILIHAN_GANDA" ||
-                  soal?.tipe_soal === "Pilihan Ganda" ||
-                  soal?.tipe_soal === "BENAR_SALAH" ||
-                  soal?.tipe_soal === "Benar / Salah"
+              {items.map((item, idx) => {
+                const soal = item.bank_soal
+                const isPG = soal?.tipe_soal === "PILIHAN_GANDA"
+                const options = soal?.options ?? []
 
-                let options = soal?.options || []
-                if (options.length === 0 && soal?.pilihan) {
-                  try {
-                    const p = typeof soal.pilihan === "string" ? JSON.parse(soal.pilihan) : soal.pilihan
-                    options = Object.entries(p).map(([k, v]) => ({
-                      teks: String(v),
-                      is_correct: k === soal.jawaban_benar || String(v) === soal.jawaban_benar,
-                    }))
-                  } catch (e) {}
-                }
-
-                const correctIndex = options.findIndex((o: any) => o.is_correct)
+                const correctIndex = options.findIndex((option) => option.is_correct)
                 const correctLetter = correctIndex >= 0 ? String.fromCharCode(65 + correctIndex) : ""
                 const correctOpt = correctIndex >= 0 ? options[correctIndex] : null
 
                 return (
-                  <div key={it.id || idx} className="space-y-2 page-break-inside-avoid">
+                  <div key={item.id || idx} className="space-y-2 page-break-inside-avoid">
                     {/* Question text & weight */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2 flex-1">
@@ -224,10 +215,13 @@ export function PaketSoalPrintDialog({
                               <div className="text-sm font-medium whitespace-pre-wrap leading-relaxed">{text}</div>
                             )}
                           >
-                            {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
-                              <img
-                                src={(soal.lampiran as any).url}
+                            {soal?.lampiran && typeof soal.lampiran === "object" && "url" in soal.lampiran && typeof soal.lampiran.url === "string" && (
+                              <Image
+                                src={soal.lampiran.url}
                                 alt={`Gambar soal ${idx + 1}`}
+                                width={600}
+                                height={400}
+                                unoptimized
                                 className="max-h-56 rounded border object-contain"
                               />
                             )}
@@ -236,7 +230,7 @@ export function PaketSoalPrintDialog({
                       </div>
                       {includeKey && (
                         <span className="shrink-0 text-[11px] font-mono font-bold text-muted-foreground px-2 py-0.5 rounded bg-muted/60 border border-border">
-                          [{it.bobot} pt]
+                          [{item.bobot} pt]
                         </span>
                       )}
                     </div>
@@ -245,12 +239,12 @@ export function PaketSoalPrintDialog({
                     {isPG && options.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="pl-8 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                          {options.map((opt: any, optIdx: number) => {
+                          {options.map((option, optIdx: number) => {
                             const letter = String.fromCharCode(65 + optIdx)
-                            const isCorrect = opt.is_correct
+                            const isCorrect = option.is_correct
                             return (
                               <div
-                                key={opt.id || optIdx}
+                                key={option.id || optIdx}
                                 className={`flex items-start gap-2 p-1.5 rounded ${
                                   includeKey && isCorrect
                                     ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold border border-emerald-300"
@@ -258,7 +252,7 @@ export function PaketSoalPrintDialog({
                                 }`}
                               >
                                 <span className="font-bold w-4">{letter}.</span>
-                                <span className="flex-1">{opt.teks}</span>
+                                <span className="flex-1">{option.teks}</span>
                                 {includeKey && isCorrect && (
                                   <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">
                                     ✓ Kunci
@@ -275,7 +269,7 @@ export function PaketSoalPrintDialog({
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 text-xs font-bold border border-emerald-300">
                               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                               <span>
-                                Kunci Jawaban: {correctLetter ? `${correctLetter}. ` : ""}{correctOpt?.teks || soal?.jawaban_benar || "—"}
+                                Kunci Jawaban: {correctLetter ? `${correctLetter}. ` : ""}{correctOpt?.teks || "—"}
                               </span>
                             </div>
                           </div>
@@ -293,7 +287,7 @@ export function PaketSoalPrintDialog({
                               Kunci Jawaban / Rubrik Penilaian:
                             </span>
                             <p className="text-amber-900 dark:text-amber-200 font-medium leading-relaxed">
-                              {correctOpt?.teks || soal?.pembahasan || soal?.jawaban_benar || "Jawaban sesuai penalaran dan pemahaman konsep siswa."}
+                              {correctOpt?.teks || soal?.pembahasan || "Jawaban sesuai penalaran dan pemahaman konsep siswa."}
                             </p>
                           </div>
                         ) : (
@@ -330,7 +324,7 @@ export function PaketSoalPrintDialog({
 
         <ResponsiveDialogFooter className="print:hidden px-4 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            Tips: Gunakan opsi <strong>"Save as PDF"</strong> di dialog print untuk menyimpan file PDF naskah.
+            Tips: Gunakan opsi <strong>&quot;Save as PDF&quot;</strong> di dialog print untuk menyimpan file PDF naskah.
           </p>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button

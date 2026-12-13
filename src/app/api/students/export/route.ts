@@ -1,14 +1,11 @@
 import { NextRequest } from "next/server"
 import { studentImportExportService } from "@/services/student.import-export.service"
-import { unauthorized, apiError } from "@/lib/api-utils"
-import { getCurrentUser } from "@/auth/session"
+import { apiError } from "@/lib/api-utils"
+import { requireAdmin } from "@/auth/api-authorization"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await getCurrentUser()
-    if (!user || (user.role !== "super_admin" && user.role !== "admin")) {
-      return unauthorized("Anda tidak memiliki akses ke fitur ini")
-    }
+    await requireAdmin()
 
     const { searchParams } = new URL(request.url)
     const search = searchParams.get("search") || undefined

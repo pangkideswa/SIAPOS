@@ -6,6 +6,7 @@ import type { User, UserRole } from "@/types/auth"
 import { prisma } from "@/lib/prisma"
 import { AppError } from "@/lib/api-utils"
 import { assertUniqueField } from "@/lib/duplicate-check"
+import { canManageUserWithRole } from "@/auth/user-management-policy"
 
 export interface UserFilters {
   role?: string
@@ -20,6 +21,7 @@ export interface CreateUserInput {
   email: string
   password: string
   role: UserRole
+  role_definition_id?: number
   nip?: string | null
   nisn?: string | null
 }
@@ -30,6 +32,7 @@ export interface UpdateUserInput {
   email?: string
   password?: string | null
   role?: UserRole
+  role_definition_id?: number
   nip?: string | null
   nisn?: string | null
 }
@@ -88,9 +91,15 @@ export const userService = {
     return user ? toUser(user) : null
   },
 
-  async create(data: CreateUserInput): Promise<User> {
+  async create(data: CreateUserInput, actorRole: UserRole): Promise<User> {
     const hashed = await hash(data.password, 10)
-    const roleEnum = toRole(data.role)
+    const selectedRole = await prisma.roleDefinition.findFirst({ where: data.role_definition_id
+      ? { id: data.role_definition_id }
+      : { key: data.role } })
+    if (!selectedRole) throw new AppError("Role pengguna tidak tersedia", 422)
+    if (selectedRole.base_role === "SUPER_ADMIN" && actorRole !== "super_admin") throw new AppError("Anda tidak boleh menetapkan super admin", 403)
+    if (!selectedRole.is_builtin && actorRole !== "super_admin") throw new AppError("Hanya superadmin yang boleh menetapkan role custom", 403)
+    const roleEnum = selectedRole.base_role
     const email = data.email.toLowerCase()
     
     const result = await prisma.$transaction(async (tx) => {
@@ -134,6 +143,7 @@ export const userService = {
           email,
           password: hashed,
           role: roleEnum,
+          role_definition_id: selectedRole.id,
           nip: data.nip ?? null,
           nisn: data.nisn ?? null,
         }
@@ -176,29 +186,46 @@ export const userService = {
     return toUser(result)
   },
 
-  async update(id: number, data: UpdateUserInput): Promise<User | null> {
-    const existing = await prisma.user.findUnique({ where: { id } })
-    if (!existing) return null
-
-    if (data.role && toRole(data.role) !== existing.role) {
-      if (existing.role === "GURU" || existing.role === "SISWA" || toRole(data.role) === "GURU" || toRole(data.role) === "SISWA") {
-        throw new AppError("Perubahan role yang melibatkan Guru atau Siswa tidak diizinkan. Silakan hapus akun dan buat ulang.", 400)
-      }
-    }
-
+  async update(id: number, data: UpdateUserInput, actorRole: UserRole): Promise<User | null> {
     const result = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.update({
-        where: { id },
+      const existing = await tx.user.findUnique({ where: { id } })
+      if (!existing) return null
+      if (!canManageUserWithRole(actorRole, toUser(existing).role)) {
+        throw new AppError("Anda tidak memiliki izin untuk mengelola pengguna ini", 403)
+      }
+      const selectedRole = data.role_definition_id
+        ? await tx.roleDefinition.findUnique({ where: { id: data.role_definition_id } })
+        : data.role ? await tx.roleDefinition.findUnique({ where: { key: data.role } }) : null
+      if (selectedRole && ((!selectedRole.is_builtin && actorRole !== "super_admin") || (selectedRole.base_role === "SUPER_ADMIN" && actorRole !== "super_admin"))) {
+        throw new AppError("Anda tidak memiliki izin untuk memberikan role ini", 403)
+      }
+      const nextRole = selectedRole?.base_role ?? (data.role ? toRole(data.role) : existing.role)
+      if (nextRole !== existing.role) {
+        if (existing.role === "GURU" || existing.role === "SISWA" || nextRole === "GURU" || nextRole === "SISWA") {
+          throw new AppError("Perubahan role yang melibatkan Guru atau Siswa tidak diizinkan. Silakan hapus akun dan buat ulang.", 400)
+        }
+      }
+
+      const { count } = await tx.user.updateMany({
+        where: {
+          id,
+          ...(actorRole === "super_admin" ? {} : { role: { not: "SUPER_ADMIN" } }),
+        },
         data: {
           ...(data.name !== undefined ? { name: data.name } : {}),
           ...(data.username !== undefined ? { username: data.username } : {}),
           ...(data.email !== undefined ? { email: data.email.toLowerCase() } : {}),
-          ...(data.role !== undefined ? { role: toRole(data.role) } : {}),
+          ...(selectedRole ? { role: selectedRole.base_role, role_definition_id: selectedRole.id } : {}),
           ...(data.nip !== undefined ? { nip: data.nip } : {}),
           ...(data.nisn !== undefined ? { nisn: data.nisn } : {}),
           ...(data.password ? { password: await hash(data.password, 10) } : {}),
-        }
+        },
       })
+      if (!count) {
+        throw new AppError("Anda tidak memiliki izin untuk mengelola pengguna ini", 403)
+      }
+      const user = await tx.user.findUnique({ where: { id } })
+      if (!user) return null
 
       if (existing.role === "GURU") {
         await tx.teacher.updateMany({
@@ -221,11 +248,23 @@ export const userService = {
       return user
     })
 
-    return toUser(result)
+    return result ? toUser(result) : null
   },
 
-  async remove(id: number): Promise<boolean> {
-    await userRepository.delete(id)
-    return true
+  async remove(id: number, actorRole: UserRole): Promise<boolean> {
+    const result = await prisma.user.deleteMany({
+      where: {
+        id,
+        ...(actorRole === "super_admin" ? {} : { role: { not: "SUPER_ADMIN" } }),
+      },
+    })
+    if (result.count > 0) return true
+
+    const current = await userRepository.findById(id)
+    if (!current) return false
+    if (!canManageUserWithRole(actorRole, toUser(current).role)) {
+      throw new AppError("Anda tidak memiliki izin untuk mengelola pengguna ini", 403)
+    }
+    return false
   },
 }

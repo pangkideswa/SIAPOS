@@ -3,7 +3,41 @@
 import React, { createContext, useContext, useEffect, useState } from "react"
 import { apiFetch } from "@/lib/client-api"
 import type { SekolahFormData } from "@/features/pengaturan-sekolah/types/pengaturan-sekolah"
-import { DUMMY_SEKOLAH_SETTINGS } from "@/features/pengaturan-sekolah/dummy/pengaturan-sekolah.data"
+
+const EMPTY_SETTINGS: SekolahFormData = {
+  informasi_sekolah: {
+    nama_sekolah: "",
+    npsn: "",
+    nss: "",
+    jenjang: "",
+    status_sekolah: "",
+    akreditasi: "",
+  },
+  kontak: {
+    email: "",
+    no_telepon: "",
+    website: "",
+    alamat_lengkap: "",
+  },
+  logo: {
+    logo_sekolah: "",
+    favicon: "",
+  },
+  tahun_akademik: {
+    tahun_ajaran_aktif: "",
+    semester_aktif: "",
+  },
+  pengaturan_sistem: {
+    nama_aplikasi: "SIAPOS",
+    bahasa: "",
+    zona_waktu: "",
+  },
+  sosial_media: {
+    facebook: "",
+    instagram: "",
+    youtube: "",
+  },
+}
 
 type SettingsContextType = {
   settings: SekolahFormData
@@ -14,9 +48,8 @@ type SettingsContextType = {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined)
 
 export function SettingsProvider({ children, initialSettings }: { children: React.ReactNode, initialSettings?: Partial<SekolahFormData> }) {
-  // Merge initial with dummy default to prevent structural errors
-  const defaultSettings = { ...structuredClone(DUMMY_SEKOLAH_SETTINGS), ...initialSettings }
-  const [settings, setSettings] = useState<SekolahFormData>(defaultSettings as SekolahFormData)
+  const defaultSettings = { ...EMPTY_SETTINGS, ...initialSettings }
+  const [settings, setSettings] = useState<SekolahFormData>(defaultSettings)
   const [isLoading, setIsLoading] = useState(true)
 
   const refreshSettings = async () => {

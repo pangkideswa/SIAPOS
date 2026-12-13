@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Plus, Pencil, Trash2, Eye, Copy, Search, Sparkles, FileText } from "lucide-react"
 import { toast } from "sonner"
+import type { Prisma } from "@/generated/prisma/client"
+import type { BankSoal } from "../types/bank-soal"
 import { BankSoalFormDialog } from "./bank-soal-form-dialog"
 import { BankSoalDeleteDialog } from "./bank-soal-delete-dialog"
 import { AIGeneratorDialog } from "./ai-generator-dialog"
@@ -29,7 +31,14 @@ import {
   KESULITAN_COLORS, TIPE_SOAL_COLORS, STATUS_BANK_SOAL_COLORS,
   KESULITAN_OPTIONS, TIPE_SOAL_OPTIONS, STATUS_BANK_SOAL_OPTIONS,
 } from "../constants/bank-soal.constants"
-import type { BankSoal, BankSoalFormData } from "../types/bank-soal"
+
+type BankSoalListRow = Prisma.BankSoalGetPayload<{
+  include: {
+    options: true
+    guru: { select: { nama_lengkap: true } }
+  }
+}>
+import type { BankSoalFormData } from "../types/bank-soal"
 
 export function BankSoalListPage() {
   const router = useRouter()
@@ -63,29 +72,61 @@ export function BankSoalListPage() {
     setIsLoading(true)
     try {
       const res = await fetch("/api/exams/bank")
-      const json = await res.json()
+      const json = (await res.json()) as {
+        data?: BankSoalListRow[] | { data?: BankSoalListRow[] }
+        success?: boolean
+      }
       if (json.data || json.success) {
         // Map database fields to frontend fields
         const sourceData = Array.isArray(json.data) ? json.data : (json.data?.data || [])
-        const mapped = sourceData.map((d: any) => ({
-          ...d,
-          tipe_soal: d.tipe_soal === "PILIHAN_GANDA"
-            ? "Pilihan Ganda"
-            : d.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Essay",
-          kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
-          status: d.status === "PUBLISH" ? "Aktif" : "Draft",
-          guru_nama: d.guru?.nama_lengkap || "Sistem",
-          pilihan: d.tipe_soal === "PILIHAN_GANDA"
-            ? Object.fromEntries(["A", "B", "C", "D", "E"].map((key, i) => [key, d.options?.[i]?.teks ?? ""]))
-            : null,
-          jawaban_benar: d.tipe_soal === "PILIHAN_GANDA"
-            ? (["A", "B", "C", "D", "E"][d.options?.findIndex((option: { is_correct: boolean }) => option.is_correct)] ?? "")
-            : (d.options?.find((option: { is_correct: boolean }) => option.is_correct)?.teks ?? ""),
-          gambar_url: (d.lampiran as { url?: string } | null)?.url ?? null,
-        }))
+        const mapped: BankSoal[] = sourceData.map((d) => {
+          const letters = ["A", "B", "C", "D", "E"] as const
+          const answerIndex = d.options.findIndex((option) => option.is_correct)
+          const attachment = d.lampiran
+          const imageUrl =
+            typeof attachment === "object" &&
+            attachment !== null &&
+            !Array.isArray(attachment) &&
+            "url" in attachment &&
+            typeof attachment.url === "string"
+              ? attachment.url
+              : null
+          return {
+            id: d.id,
+            kode_soal: d.kode_soal,
+            pertanyaan: d.pertanyaan,
+            tipe_soal: d.tipe_soal === "PILIHAN_GANDA"
+              ? "Pilihan Ganda"
+              : d.tipe_soal === "ISIAN_SINGKAT" ? "Isian Singkat" : "Essay",
+            kesulitan: d.kesulitan === "MUDAH" ? "Mudah" : d.kesulitan === "SEDANG" ? "Sedang" : "Sulit",
+            status: d.status === "PUBLISH" ? "Aktif" : "Draft",
+            guru_nama: d.guru?.nama_lengkap || "Sistem",
+            mata_pelajaran: d.mata_pelajaran,
+            tingkat: d.tingkat,
+            guru_id: d.guru_id,
+            created_at: d.created_at.toISOString(),
+            updated_at: d.updated_at.toISOString(),
+            pilihan: d.tipe_soal === "PILIHAN_GANDA"
+              ? {
+                  A: d.options[0]?.teks ?? "",
+                  B: d.options[1]?.teks ?? "",
+                  C: d.options[2]?.teks ?? "",
+                  D: d.options[3]?.teks ?? "",
+                  E: d.options[4]?.teks ?? "",
+                }
+              : null,
+            jawaban_benar: answerIndex >= 0
+              ? d.tipe_soal === "PILIHAN_GANDA"
+                ? letters[answerIndex] ?? ""
+                : d.options[answerIndex].teks
+              : "",
+            gambar_url: imageUrl,
+          }
+        })
         setData(mapped)
       }
     } catch (error) {
+      console.error("Gagal memuat data bank soal", error)
       toast.error("Gagal memuat data bank soal")
     } finally {
       setIsLoading(false)
@@ -244,6 +285,7 @@ export function BankSoalListPage() {
       setFormDialogOpen(false)
       setEditingItem(null)
     } catch (err) {
+      console.error("Gagal menyimpan soal", err)
       toast.error("Gagal menyimpan soal")
     } finally {
       setIsLoading(false)
@@ -298,6 +340,7 @@ export function BankSoalListPage() {
         toast.error("Gagal menghapus soal")
       }
     } catch (error) {
+      console.error("Gagal menghapus soal", error)
       toast.error("Terjadi kesalahan")
     } finally {
       setIsLoading(false)
@@ -326,6 +369,7 @@ export function BankSoalListPage() {
         toast.error(result.message || "Gagal menghapus soal")
       }
     } catch (error) {
+      console.error("Gagal menghapus soal terpilih", error)
       toast.error("Terjadi kesalahan jaringan")
     } finally {
       setIsLoading(false)

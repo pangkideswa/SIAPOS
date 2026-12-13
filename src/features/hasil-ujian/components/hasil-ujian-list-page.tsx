@@ -194,7 +194,6 @@ export function HasilUjianListPage() {
     return data
   }, [results, search, kelasFilter, mapelFilter, jenisFilter, statusFilter, examFilter, teacherFilter, isAdmin, sortKey, sortDir])
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage

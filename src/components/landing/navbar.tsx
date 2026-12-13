@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Menu, X, LogIn } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
@@ -65,7 +66,7 @@ export function Navbar() {
             {/* Brand Logo & Name */}
             <Link href="/" className="flex items-center gap-3 group">
               <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-card border border-primary/20 shadow-md shadow-primary/15 overflow-hidden p-1.5 transition-transform group-hover:scale-105 active:scale-95">
-                <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+                <Image src="/favicon.png" alt="Logo SIAPOS" width={40} height={40} className="w-full h-full object-contain" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
@@ -182,7 +183,7 @@ export function Navbar() {
                 className="flex items-center gap-1.5 pl-2 pr-2.5 py-1 rounded-full hover:bg-muted/70 active:scale-95 transition-all text-foreground shrink-0 group"
               >
                 <div className="w-6 h-6 rounded-lg bg-card border border-primary/20 overflow-hidden p-0.5 shrink-0 group-hover:scale-105 transition-transform">
-                  <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+                  <Image src="/favicon.png" alt="Logo SIAPOS" width={24} height={24} className="w-full h-full object-contain" />
                 </div>
                 <span className="font-bold text-xs tracking-tight text-foreground hidden sm:inline">
                   SIAPOS

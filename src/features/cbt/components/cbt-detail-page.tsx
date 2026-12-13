@@ -32,7 +32,6 @@ import {
   RefreshCw,
   Download,
   AlertTriangle,
-  CheckCircle2,
   MoreVertical,
   RotateCcw,
   Unlock,
@@ -60,9 +59,128 @@ interface CBTDetailPageProps {
   id: string
 }
 
+interface ParticipantAnswer {
+  id?: number
+  is_correct: boolean | null
+  selected_option_id: number | null
+  nilai?: number | string | null
+}
+
+interface CBTParticipant {
+  id: number | null
+  exam_id?: number
+  student_id: number
+  student?: {
+    id?: number
+    nama_lengkap?: string
+    nisn?: string | null
+    nis?: string | null
+    kelas?: string
+    user?: { name?: string | null }
+  }
+  status: "BELUM_MULAI" | "MENGERJAKAN" | "SELESAI" | "CURANG"
+  waktu_mulai: string | null
+  waktu_selesai: string | null
+  nilai_akhir: number | string | null
+  violation_count: number
+  answers?: ParticipantAnswer[]
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+interface CBTDetailExam {
+  id: number
+  judul: string
+  kelas?: string
+  kkm?: number
+  status: string
+  susulan_dari_id?: number | null
+  is_remedial?: boolean
+  paket_soal_id?: number
+  paket_soal?: {
+    judul?: string
+    mata_pelajaran?: string
+    guru?: { nama_lengkap?: string }
+    _count?: { items?: number }
+  }
+  teaching_class?: {
+    guru_nama?: string
+    teacher?: { nama_lengkap?: string }
+  }
+  token?: string | null
+  token_expires_at?: string | null
+  waktu_mulai?: string
+  waktu_selesai?: string
+  durasi_menit?: number
+  acak_urutan_soal?: boolean
+  acak_urutan_jawaban?: boolean
+  tampilkan_nilai?: boolean
+}
+
+interface CBTDetailData {
+  exam: CBTDetailExam
+  participants: CBTParticipant[]
+  total_soal?: number
+}
+
+interface GradingOption {
+  id: number
+  teks?: string
+  is_correct?: boolean
+}
+
+interface GradingAnswer {
+  id: number
+  selected_option_id: number | null
+  selected_option_teks: string | null
+  jawaban_esai: string | null
+  is_correct: boolean | null
+  nilai: number | null
+}
+
+interface GradingQuestion {
+  number: number
+  bank_soal_id: number
+  pertanyaan: string
+  tipe_soal: "ESAI" | "PILIHAN_GANDA" | "ISIAN_SINGKAT"
+  bobot: number
+  pembahasan: string | null
+  options: GradingOption[]
+  correct_option: GradingOption | null
+  answer: GradingAnswer | null
+}
+
+interface GradingData {
+  participant?: {
+    id: number
+    nama_lengkap?: string
+    nisn?: string | null
+    kelas?: string
+    status?: string
+    violation_count?: number
+    catatan_guru?: string | null
+  }
+  exam?: {
+    kkm?: number
+  }
+  questions: GradingQuestion[]
+}
+
+interface AiGradingResult {
+  answer_id?: number
+  skor: number
+  bobot: number
+  alasan: string
+}
+
+type ParticipantActionPayload =
+  | { action: "force_submit_all" }
+  | { action: "force_submit"; participant_id: number }
+  | { action: "reset"; participant_id: number; type: "unlock" | "restart" }
+
 export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const router = useRouter()
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<CBTDetailData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [autoRefresh, setAutoRefresh] = useState(true)
@@ -76,7 +194,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const [isTokenLoading, setIsTokenLoading] = useState(false)
 
   // Action Dialog States
-  const [selectedParticipant, setSelectedParticipant] = useState<any>(null)
+  const [selectedParticipant, setSelectedParticipant] = useState<CBTParticipant | null>(null)
   const [actionType, setActionType] = useState<"unlock" | "restart" | "force_submit" | "force_submit_all" | null>(null)
   const [isActionLoading, setIsActionLoading] = useState(false)
   const [isAddParticipantsOpen, setIsAddParticipantsOpen] = useState(false)
@@ -86,7 +204,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const [isGradingLoading, setIsGradingLoading] = useState(false)
   const [isAiGrading, setIsAiGrading] = useState(false)
   const [aiFeedbacks, setAiFeedbacks] = useState<Record<number, string>>({})
-  const [gradingData, setGradingData] = useState<any>(null)
+  const [gradingData, setGradingData] = useState<GradingData | null>(null)
   const [essayGrades, setEssayGrades] = useState<Record<number, number>>({})
   const [catatanGuru, setCatatanGuru] = useState("")
   const [isSavingGrade, setIsSavingGrade] = useState(false)
@@ -102,7 +220,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     let pgCount = 0
     let gradedEssayCount = 0
 
-    gradingData.questions.forEach((q: any) => {
+    gradingData.questions.forEach((q) => {
       maxPossible += q.bobot || 0
       if (q.tipe_soal === "ESAI") {
         essayCount++
@@ -154,7 +272,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       } else {
         toast.error(json.error || json.message || "Gagal memuat data peserta")
       }
-    } catch (error) {
+    } catch {
       toast.error("Terjadi kesalahan jaringan")
     } finally {
       setIsLoading(false)
@@ -193,7 +311,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       } else {
         toast.error(json.error || json.message || "Gagal memperbarui token")
       }
-    } catch (error) {
+    } catch {
       toast.error("Terjadi kesalahan jaringan")
     } finally {
       setIsTokenLoading(false)
@@ -227,7 +345,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
         // Initialize essay grades
         const initialGrades: Record<number, number> = {}
-        payload.questions?.forEach((q: any) => {
+        payload.questions?.forEach((q: GradingQuestion) => {
           if (q.answer && q.answer.id) {
             initialGrades[q.answer.id] = q.answer.nilai !== null ? Number(q.answer.nilai) : 0
           }
@@ -237,7 +355,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
         toast.error(json.error || json.message || "Gagal memuat lembar jawaban")
         setIsGradingOpen(false)
       }
-    } catch (e) {
+    } catch {
       toast.error("Gagal memuat lembar jawaban")
       setIsGradingOpen(false)
     } finally {
@@ -265,7 +383,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
         const newFeedbacks: Record<number, string> = {}
         let feedbackSummary = ""
 
-        results.forEach((r: any) => {
+        ;(results as AiGradingResult[]).forEach((r) => {
           if (r.answer_id) {
             newGrades[r.answer_id] = r.skor
             newFeedbacks[r.answer_id] = r.alasan
@@ -282,7 +400,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       } else {
         toast.error(json.error || "Gagal melakukan penilaian AI")
       }
-    } catch (e) {
+    } catch {
       toast.error("Terjadi gangguan koneksi ke layanan AI")
     } finally {
       setIsAiGrading(false)
@@ -317,7 +435,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       } else {
         toast.error(json.error || "Gagal menyimpan penilaian")
       }
-    } catch (e) {
+    } catch {
       toast.error("Terjadi gangguan koneksi")
     } finally {
       setIsSavingGrade(false)
@@ -327,19 +445,26 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   // Execute Proctor Actions
   async function handleExecuteAction() {
     if (!actionType) return
+    const participantId = selectedParticipant?.id
+    if (actionType !== "force_submit_all" && participantId == null) {
+      toast.error("Pilih peserta ujian terlebih dahulu.")
+      return
+    }
     setIsActionLoading(true)
 
     try {
-      let payload: any = {}
+      let payload: ParticipantActionPayload = { action: "force_submit_all" }
 
       if (actionType === "force_submit_all") {
         payload = { action: "force_submit_all" }
-      } else if (actionType === "force_submit") {
-        payload = { action: "force_submit", participant_id: selectedParticipant?.id }
-      } else if (actionType === "unlock") {
-        payload = { action: "reset", participant_id: selectedParticipant?.id, type: "unlock" }
-      } else if (actionType === "restart") {
-        payload = { action: "reset", participant_id: selectedParticipant?.id, type: "restart" }
+      } else if (participantId != null) {
+        if (actionType === "force_submit") {
+          payload = { action: "force_submit", participant_id: participantId }
+        } else if (actionType === "unlock") {
+          payload = { action: "reset", participant_id: participantId, type: "unlock" }
+        } else {
+          payload = { action: "reset", participant_id: participantId, type: "restart" }
+        }
       }
 
       const res = await fetch(`/api/exams/${id}/participants`, {
@@ -358,7 +483,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       } else {
         toast.error(json.error || json.message || "Gagal mengeksekusi aksi")
       }
-    } catch (error) {
+    } catch {
       toast.error("Gagal menghubungi server")
     } finally {
       setIsActionLoading(false)
@@ -374,7 +499,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     const exam = data.exam
     const totalSoal = data.total_soal || exam.paket_soal?._count?.items || 0
     const kkm = exam.kkm ?? 75
-    const rows = filteredParticipants.map((participant: any, index: number) => ({
+    const rows = filteredParticipants.map((participant, index) => ({
       No: index + 1,
       "Nama Siswa": participant.student?.nama_lengkap || participant.student?.user?.name || "-",
       NISN: String(participant.student?.nisn || participant.student?.nis || "-"),
@@ -424,24 +549,24 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
   const { exam, participants, total_soal } = data
 
   const totalSiswa = participants.length
-  const existingStudentIds = participants.map((participant: any) => participant.student_id)
+  const existingStudentIds = participants.map((participant) => participant.student_id)
   const canAddParticipants = Boolean(exam.susulan_dari_id)
-    && canAddFollowupParticipants(exam.status, participants.map((participant: any) => participant.status))
-  const belumMulaiCount = participants.filter((r: any) => r.status === "BELUM_MULAI").length
-  const mengerjakanCount = participants.filter((r: any) => r.status === "MENGERJAKAN").length
-  const selesaiCount = participants.filter((r: any) => r.status === "SELESAI").length
-  const curangCount = participants.filter((r: any) => r.status === "CURANG").length
+    && canAddFollowupParticipants(exam.status, participants.map((participant) => participant.status))
+  const belumMulaiCount = participants.filter((r) => r.status === "BELUM_MULAI").length
+  const mengerjakanCount = participants.filter((r) => r.status === "MENGERJAKAN").length
+  const selesaiCount = participants.filter((r) => r.status === "SELESAI").length
+  const curangCount = participants.filter((r) => r.status === "CURANG").length
 
-  const selesaiWithNilai = participants.filter((r: any) => r.nilai_akhir !== null)
+  const selesaiWithNilai = participants.filter((r) => r.nilai_akhir !== null)
   const rataNilai =
     selesaiWithNilai.length > 0
-      ? selesaiWithNilai.reduce((acc: number, r: any) => acc + (r.nilai_akhir ?? 0), 0) / selesaiWithNilai.length
+      ? selesaiWithNilai.reduce((acc: number, r) => acc + Number(r.nilai_akhir ?? 0), 0) / selesaiWithNilai.length
       : 0
-  const lulusCount = selesaiWithNilai.filter((r: any) => r.nilai_akhir >= (exam.kkm || 75)).length
+  const lulusCount = selesaiWithNilai.filter((r) => Number(r.nilai_akhir) >= (exam.kkm || 75)).length
   const lulusPersen = selesaiWithNilai.length > 0 ? Math.round((lulusCount / selesaiWithNilai.length) * 100) : 0
 
   // Filter participants
-  const filteredParticipants = participants.filter((p: any) => {
+  const filteredParticipants = participants.filter((p) => {
     const studentName = (p.student?.nama_lengkap || p.student?.user?.name || "").toLowerCase()
     const nisn = (p.student?.nisn || p.student?.nis || "").toLowerCase()
     const matchesSearch = !search || studentName.includes(search.toLowerCase()) || nisn.includes(search.toLowerCase())
@@ -449,11 +574,11 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     return matchesSearch && matchesStatus
   })
 
-  const participantColumns: Column<Record<string, unknown>>[] = [
+  const participantColumns: Column<CBTParticipant>[] = [
     {
       key: "siswa_nama",
       header: "Nama Siswa",
-      render: (item: any) => {
+      render: (item) => {
         const studentName = item.student?.nama_lengkap || item.student?.user?.name || "Unknown"
         const nisn = item.student?.nisn || item.student?.nis || "—"
         const initials = String(studentName)
@@ -484,8 +609,8 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "status",
       header: "Status",
-      render: (item: any) => {
-        const statusMap: any = {
+      render: (item) => {
+        const statusMap: Record<string, { label: string; color: string }> = {
           BELUM_MULAI: { label: "Belum Mulai", color: "bg-muted text-muted-foreground" },
           MENGERJAKAN: { label: "Mengerjakan", color: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300" },
           SELESAI: { label: "Selesai", color: "bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300" },
@@ -498,7 +623,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "progres",
       header: "Progres Soal",
-      render: (item: any) => {
+      render: (item) => {
         const answered = item.answers?.length || 0
         const total = total_soal || exam.paket_soal?._count?.items || 0
         const percent = total > 0 ? Math.round((answered / total) * 100) : 0
@@ -517,12 +642,12 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "benar_salah",
       header: "Benar / Salah",
-      render: (item: any) => {
+      render: (item) => {
         if (item.status !== "SELESAI" && item.status !== "CURANG") {
           return <span className="text-xs text-muted-foreground">—</span>
         }
-        const benar = item.answers?.filter((a: any) => a.is_correct).length || 0
-        const salah = item.answers?.filter((a: any) => !a.is_correct && a.selected_option_id).length || 0
+        const benar = item.answers?.filter((a) => a.is_correct).length || 0
+        const salah = item.answers?.filter((a) => !a.is_correct && a.selected_option_id).length || 0
         return (
           <span className="text-xs font-medium">
             <span className="text-green-600 font-bold">{benar}</span> /{" "}
@@ -534,7 +659,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "nilai",
       header: "Nilai",
-      render: (item: any) => {
+      render: (item) => {
         if (item.nilai_akhir === null) return <span className="text-muted-foreground text-xs">—</span>
         const nilai = Math.round(Number(item.nilai_akhir))
         const lulus = nilai >= (exam.kkm || 75)
@@ -550,7 +675,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "pelanggaran",
       header: "Pelanggaran",
-      render: (item: any) => {
+      render: (item) => {
         const count = item.violation_count || 0
         if (count === 0) return <span className="text-xs text-muted-foreground">0</span>
         return (
@@ -564,7 +689,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "waktu",
       header: "Waktu",
-      render: (item: any) => {
+      render: (item) => {
         if (!item.waktu_mulai) return <span className="text-muted-foreground text-xs">—</span>
         const start = new Date(item.waktu_mulai).getTime()
         const end = item.waktu_selesai ? new Date(item.waktu_selesai).getTime() : Date.now()
@@ -575,7 +700,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
     {
       key: "aksi",
       header: "Aksi Pengawas",
-      render: (item: any) => {
+      render: (item) => {
         if (!item.id) {
           return <span className="text-xs text-muted-foreground italic">Belum login</span>
         }
@@ -602,7 +727,10 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 {/* Koreksi & Detail Lembar Jawaban */}
-                <DropdownMenuItem onClick={() => openGrading(item.id)}>
+                <DropdownMenuItem
+                  disabled={item.id === null}
+                  onClick={() => item.id !== null && openGrading(item.id)}
+                >
                   <FileCheck className="mr-2 h-4 w-4 text-primary" />
                   Koreksi & Lembar Jawaban
                 </DropdownMenuItem>
@@ -915,7 +1043,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
             </CardHeader>
             <CardContent>
               <DataTable
-                data={filteredParticipants as unknown as Record<string, unknown>[]}
+                data={filteredParticipants}
                 columns={participantColumns}
                 emptyMessage="Tidak ada data peserta yang cocok dengan filter pencarian"
               />
@@ -998,11 +1126,11 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
         </div>
       </div>
 
-      {isAddParticipantsOpen && canAddParticipants && (
+      {isAddParticipantsOpen && canAddParticipants && exam.susulan_dari_id != null && (
         <CBTAddFollowupParticipantsDialog
           examId={exam.id}
           sourceExamId={exam.susulan_dari_id}
-          remedial={exam.is_remedial}
+          remedial={exam.is_remedial ?? false}
           existingStudentIds={existingStudentIds}
           onClose={() => setIsAddParticipantsOpen(false)}
           onAdded={() => {
@@ -1098,7 +1226,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
               {/* Top Right: Score Overview & AI Button */}
               <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
-                {gradingData?.questions?.some((q: any) => q.tipe_soal === "ESAI") && (
+                {gradingData?.questions?.some((q) => q.tipe_soal === "ESAI") && (
                   <Button
                     type="button"
                     variant="outline"
@@ -1180,10 +1308,9 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                 Belum ada lembar jawaban yang diisi untuk peserta ini.
               </div>
             ) : (
-              gradingData?.questions?.map((q: any) => {
+              gradingData?.questions?.map((q) => {
                 const isEssay = q.tipe_soal === "ESAI"
                 const ans = q.answer
-                const currentScore = ans?.id ? essayGrades[ans.id] ?? ans.nilai ?? 0 : 0
                 const isCorrect = ans?.is_correct
 
                 return (
@@ -1298,7 +1425,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                       <div className="space-y-2 pt-1">
                         {q.options && q.options.length > 0 ? (
                           <div className="grid gap-2">
-                            {q.options.map((opt: any, optIdx: number) => {
+                            {q.options.map((opt, optIdx) => {
                               const optionLetter = String.fromCharCode(65 + optIdx)
                               const isSelected = ans?.selected_option_id === opt.id
                               const isCorrectKey = opt.is_correct || opt.id === q.correct_option?.id

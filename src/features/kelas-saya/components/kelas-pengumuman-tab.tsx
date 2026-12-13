@@ -18,8 +18,6 @@ import {
 } from "lucide-react"
 import { PengumumanFormDialog } from "@/features/pengumuman/components/pengumuman-form-dialog"
 import { STATUS_PENGUMUMAN_COLORS } from "@/features/pengumuman/constants/pengumuman.constants"
-import { getPengumumanTargetRoles } from "@/features/pengumuman/lib/pengumuman-helpers"
-import { pushNotifikasi } from "@/features/notifications/lib/notifikasi-service"
 import {
   useCreateAnnouncement,
   useUpdateAnnouncement,
@@ -83,15 +81,6 @@ export function KelasPengumumanTab({ kelasMengajar }: KelasPengumumanTabProps) {
       })
     } else {
       createAnnouncement.mutate(toFormData(data))
-    }
-    if (data.status === "Dipublikasikan") {
-      pushNotifikasi({
-        tipe: "pengumuman",
-        judul: `Pengumuman Kelas: ${data.judul}`,
-        pesan: `Pengumuman baru di kelas ${kelasMengajar.mata_pelajaran} — ${kelasMengajar.kelas}.`,
-        href: `/siswa/kelas/${kelasMengajar.id}`,
-        target_roles: getPengumumanTargetRoles(data.target),
-      })
     }
     setFormOpen(false)
     setEditingItem(null)

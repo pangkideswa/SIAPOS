@@ -47,6 +47,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           role: user.role,
           image: user.image ?? null,
+          sessionVersion: user.session_version,
         }
       },
     }),
@@ -66,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           })
           user.id = String(dbUser.id)
           user.role = dbUser.role
+          user.sessionVersion = dbUser.session_version
           return true
         } catch {
           return false

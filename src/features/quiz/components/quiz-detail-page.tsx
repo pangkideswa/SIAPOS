@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { DataTable, type Column } from "@/components/ui/data-table"
 import { ArrowLeft, Clock, Users, Calendar } from "lucide-react"
 import { formatDateTimeWIB } from "@/lib/date-utils"
+import type { QuizDetailPayload } from "../types/quiz"
 
 interface QuizDetailPageProps {
   id: string
@@ -16,19 +17,19 @@ interface QuizDetailPageProps {
 
 export function QuizDetailPage({ id }: QuizDetailPageProps) {
   const router = useRouter()
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<QuizDetailPayload | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     async function loadData() {
       try {
         const res = await fetch(`/api/exams/${id}/participants`)
-        const json = await res.json()
+        const json = (await res.json()) as { success?: boolean; data?: QuizDetailPayload }
         if (json.success) {
-          setData(json.data)
+          setData(json.data ?? null)
         }
       } catch (error) {
-        console.error("Gagal memuat detail Quiz")
+        console.error("Gagal memuat detail Quiz", error)
       } finally {
         setIsLoading(false)
       }
@@ -54,17 +55,21 @@ export function QuizDetailPage({ id }: QuizDetailPageProps) {
 
   const { exam, participants } = data
   
-  const selesaiCount = participants.filter((r: any) => r.status === "SELESAI").length
-  const rataNilai = participants.filter((r: any) => r.nilai_akhir !== null).reduce((acc: number, r: any, _: number, arr: any[]) => acc + (r.nilai_akhir ?? 0) / arr.length, 0)
+  const selesaiCount = participants.filter((participant) => participant.status === "SELESAI").length
+  const gradedParticipants = participants.filter((participant) => participant.nilai_akhir !== null)
+  const rataNilai = gradedParticipants.length
+    ? gradedParticipants.reduce((total, participant) => total + (participant.nilai_akhir ?? 0), 0) /
+      gradedParticipants.length
+    : 0
 
-  const participantColumns: Column<Record<string, unknown>>[] = [
+  const participantColumns: Column<QuizDetailPayload["participants"][number]>[] = [
     {
       key: "siswa_nama",
       header: "Nama Siswa",
-      render: (item: any) => {
-        const studentName = item.student?.user?.name || "Unknown"
+      render: (item) => {
+        const studentName = item.student?.user?.name || item.student?.nama_lengkap || "Unknown"
         const studentClass = item.student?.kelas || "—"
-        const initials = String(studentName).split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)
+        const initials = studentName.split(" ").map((name) => name[0]).join("").toUpperCase().slice(0, 2)
         return (
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold text-xs shrink-0">
@@ -81,28 +86,28 @@ export function QuizDetailPage({ id }: QuizDetailPageProps) {
     {
       key: "nilai",
       header: "Nilai",
-      render: (item: any) => item.nilai_akhir !== null ? <span className="font-bold">{Math.round(Number(item.nilai_akhir))}</span> : <span className="text-muted-foreground">—</span>,
+      render: (item) => item.nilai_akhir !== null ? <span className="font-bold">{Math.round(Number(item.nilai_akhir))}</span> : <span className="text-muted-foreground">—</span>,
     },
     {
       key: "benar",
       header: "Benar",
-      render: (item: any) => {
-        const benar = item.answers?.filter((a: any) => a.is_correct).length || 0
+      render: (item) => {
+        const benar = item.answers?.filter((answer) => answer.is_correct).length || 0
         return <span className="text-green-600 font-medium">{benar}</span>
       },
     },
     {
       key: "salah",
       header: "Salah",
-      render: (item: any) => {
-        const salah = item.answers?.filter((a: any) => !a.is_correct && a.selected_option_id).length || 0
+      render: (item) => {
+        const salah = item.answers?.filter((answer) => !answer.is_correct && answer.selected_option_id).length || 0
         return <span className="text-red-600 font-medium">{salah}</span>
       },
     },
     {
       key: "waktu",
       header: "Waktu",
-      render: (item: any) => {
+      render: (item) => {
         if (!item.waktu_mulai) return <span>—</span>
         const start = new Date(item.waktu_mulai).getTime()
         const end = new Date(item.updated_at).getTime()
@@ -113,8 +118,8 @@ export function QuizDetailPage({ id }: QuizDetailPageProps) {
     {
       key: "status",
       header: "Status",
-      render: (item: any) => {
-        const statusMap: any = {
+      render: (item) => {
+        const statusMap: Record<string, { label: string; color: string }> = {
            "BELUM_MULAI": { label: "Belum Mulai", color: "bg-gray-100 text-gray-800" },
            "MENGERJAKAN": { label: "Mengerjakan", color: "bg-blue-100 text-blue-800" },
            "SELESAI": { label: "Selesai", color: "bg-green-100 text-green-800" },
@@ -158,7 +163,7 @@ export function QuizDetailPage({ id }: QuizDetailPageProps) {
             </CardHeader>
             <CardContent>
               <DataTable
-                data={participants as unknown as Record<string, unknown>[]}
+                data={participants}
                 columns={participantColumns}
                 emptyMessage="Tidak ada peserta"
               />

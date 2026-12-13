@@ -86,8 +86,8 @@ export function NilaiAkademikFormDialog({ open, onOpenChange, data, onSave }: Pr
 
       setForm((prev) => ({ ...prev, catatan: json.result }))
       toast.success("Catatan evaluasi berhasil dibuat oleh AI")
-    } catch (error: any) {
-      toast.error(error.message || "Gagal memproses AI")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal memproses AI")
     } finally {
       setIsGenerating(false)
     }

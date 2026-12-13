@@ -129,8 +129,8 @@ ULASAN: [ulasan 2 kalimat yang memotivasi dan spesifik tentang kelebihan dan 1 a
       }
 
       toast.success("AI berhasil memberikan rekomendasi nilai & ulasan!")
-    } catch (e: any) {
-      toast.error(e.message || "Gagal memanggil AI.")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal memanggil AI.")
     } finally {
       setIsAIGrading(false)
     }

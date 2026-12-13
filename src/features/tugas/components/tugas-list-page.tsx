@@ -28,7 +28,6 @@ import { TugasDeleteDialog } from "./tugas-delete-dialog"
 import { AITugasGeneratorDialog } from "./ai-tugas-generator-dialog"
 import { STATUS_TUGAS_COLORS } from "@/features/tugas/constants/tugas.constants"
 import { useClasses } from "@/hooks/use-classes"
-import { useTeachers } from "@/hooks/use-teachers"
 import { useSubjects } from "@/hooks/use-subjects"
 import {
   useAssignments,
@@ -97,7 +96,6 @@ export function TugasListPage() {
     )
   })
 
-  const totalPages = Math.ceil(filteredData.length / perPage)
   const paginatedData = filteredData.slice(
     (page - 1) * perPage,
     page * perPage
@@ -392,7 +390,6 @@ export function TugasListPage() {
       <AITugasGeneratorDialog
         open={aiDialogOpen}
         onOpenChange={setAiDialogOpen}
-        onSuccess={() => {}}
       />
     </div>
   )

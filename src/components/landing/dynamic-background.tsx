@@ -2,6 +2,21 @@
 
 import { motion } from "framer-motion"
 
+const stars: Array<{
+  top: string
+  left?: string
+  right?: string
+  delay: number
+  duration: number
+}> = [
+  { top: "8%", left: "15%", delay: 0, duration: 4.2 },
+  { top: "18%", right: "12%", delay: 1.2, duration: 5.1 },
+  { top: "35%", left: "8%", delay: 2.1, duration: 4.6 },
+  { top: "48%", right: "16%", delay: 0.6, duration: 3.9 },
+  { top: "68%", left: "12%", delay: 1.8, duration: 5.3 },
+  { top: "82%", right: "10%", delay: 2.4, duration: 4.4 },
+]
+
 export function DynamicBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 select-none">
@@ -85,14 +100,7 @@ export function DynamicBackground() {
       </div>
 
       {/* Subtle Floating Sparkle Stars on Desktop */}
-      {[
-        { top: "8%", left: "15%", delay: 0, duration: 4.2 },
-        { top: "18%", right: "12%", delay: 1.2, duration: 5.1 },
-        { top: "35%", left: "8%", delay: 2.1, duration: 4.6 },
-        { top: "48%", right: "16%", delay: 0.6, duration: 3.9 },
-        { top: "68%", left: "12%", delay: 1.8, duration: 5.3 },
-        { top: "82%", right: "10%", delay: 2.4, duration: 4.4 },
-      ].map((star, i) => (
+      {stars.map((star, i) => (
         <motion.div
           key={i}
           animate={{
@@ -106,7 +114,7 @@ export function DynamicBackground() {
             ease: "easeInOut",
             delay: star.delay,
           }}
-          style={{ top: star.top, left: (star as any).left, right: (star as any).right }}
+          style={{ top: star.top, left: star.left, right: star.right }}
           className="absolute w-2 h-2 rounded-full bg-primary/40 blur-[1px] hidden md:block"
         />
       ))}

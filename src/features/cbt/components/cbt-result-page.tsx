@@ -23,9 +23,66 @@ interface CBTResultPageProps {
   id: string
 }
 
+interface ResultOption {
+  id: number
+  teks: string
+  is_correct: boolean
+}
+
+interface ResultBankSoal {
+  id: number
+  pertanyaan: string
+  tipe_soal: "ESAI" | "PILIHAN_GANDA" | "ISIAN_SINGKAT"
+  pembahasan?: string
+  options?: ResultOption[]
+}
+
+interface ResultQuestionItem {
+  bobot: number
+  bank_soal: ResultBankSoal
+}
+
+interface ResultAnswer {
+  id: number
+  bank_soal_id: number
+  selected_option_id: number | null
+  jawaban_esai: string | null
+  is_correct: boolean | null
+  nilai: number | null
+}
+
+interface ResultExam {
+  judul: string
+  kelas?: string
+  kkm?: number
+  durasi_menit?: number
+  can_view_score?: boolean
+  paket_soal?: {
+    mata_pelajaran?: string
+    items?: ResultQuestionItem[]
+  }
+}
+
+interface ResultParticipant {
+  nilai_akhir: number | null
+  catatan_guru: string | null
+  waktu_mulai: string | null
+  waktu_selesai: string | null
+  created_at: string
+  updated_at: string
+  answers: ResultAnswer[]
+}
+
+interface ResultData {
+  exam: ResultExam
+  participant: ResultParticipant
+  has_pending_essay?: boolean
+  pending_essay_count?: number
+}
+
 export function CBTResultPage({ id }: CBTResultPageProps) {
   const router = useRouter()
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<ResultData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -39,7 +96,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
         } else {
           setErrorMessage(json.error || "Gagal memuat hasil ujian")
         }
-      } catch (error) {
+      } catch {
         setErrorMessage("Terjadi kesalahan jaringan saat memuat hasil ujian")
       } finally {
         setIsLoading(false)
@@ -79,7 +136,7 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
 
   const { exam, participant } = data
   const canViewScore = exam.can_view_score !== false
-  const soalList = exam.paket_soal?.items?.map((i: any) => ({
+  const soalList = exam.paket_soal?.items?.map((i) => ({
     ...i.bank_soal,
     bobot: i.bobot,
   })) || []
@@ -91,21 +148,20 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
   let totalSalah = 0
   let totalEsai = 0
 
-  soalList.forEach((soal: any) => {
+  soalList.forEach((soal) => {
     if (soal.tipe_soal === "ESAI") {
       totalEsai++
     } else {
-      const ans = participant.answers.find((a: any) => a.bank_soal_id === soal.id)
+      const ans = participant.answers.find((a) => a.bank_soal_id === soal.id)
       if (ans?.is_correct) totalBenar++
       else totalSalah++
     }
   })
 
-  const hasPendingEssay = data.has_pending_essay ?? (totalEsai > 0 && participant.answers.some((a: any) => {
-    const s = soalList.find((so: any) => so.id === a.bank_soal_id)
+  const hasPendingEssay = data.has_pending_essay ?? (totalEsai > 0 && participant.answers.some((a) => {
+    const s = soalList.find((so) => so.id === a.bank_soal_id)
     return s?.tipe_soal === "ESAI" && (a.nilai === null || a.nilai === undefined)
   }))
-  const pendingEssayCount = data.pending_essay_count ?? totalEsai
 
   const waktuMulai = new Date(participant.waktu_mulai || participant.created_at).getTime()
   const waktuSelesai = participant.waktu_selesai
@@ -244,12 +300,12 @@ export function CBTResultPage({ id }: CBTResultPageProps) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {soalList.map((soal: any, index: number) => {
-                    const answer = participant.answers.find((a: any) => a.bank_soal_id === soal.id)
+                  {soalList.map((soal, index) => {
+                    const answer = participant.answers.find((a) => a.bank_soal_id === soal.id)
                     const isEssay = soal.tipe_soal === "ESAI"
                     const isCorrect = answer?.is_correct
-                    const correctOption = soal.options?.find((o: any) => o.is_correct)
-                    const selectedOption = soal.options?.find((o: any) => o.id === answer?.selected_option_id)
+                    const correctOption = soal.options?.find((o) => o.is_correct)
+                    const selectedOption = soal.options?.find((o) => o.id === answer?.selected_option_id)
 
                     return (
                       <div

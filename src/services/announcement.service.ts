@@ -7,6 +7,11 @@ import {
   toAnnouncementStatus,
   toAnnouncementStatusDb,
 } from "@/lib/db-mappers"
+import {
+  attemptNotificationDelivery,
+  isNewPublication,
+  type PublicationMutationResult,
+} from "@/services/publication-notification"
 import type { Pengumuman, StatusPengumuman } from "@/features/pengumuman/types/pengumuman"
 
 export type AnnouncementCreateInput = Omit<
@@ -56,6 +61,49 @@ function toPengumumanCreate(data: AnnouncementCreateInput): Prisma.AnnouncementU
   }
 }
 
+async function notifyAnnouncementPublished(row: Announcement): Promise<void> {
+  let userIds: number[] = []
+  if (row.target === "Semua Pengguna") {
+    const users = await prisma.user.findMany({ select: { id: true } })
+    userIds = users.map((user) => user.id)
+  } else if (row.target === "Guru") {
+    const users = await prisma.user.findMany({
+      where: { role: "GURU" },
+      select: { id: true },
+    })
+    userIds = users.map((user) => user.id)
+  } else if (row.target === "Siswa" || row.target === "Kelas Tertentu") {
+    if (row.kelas) {
+      const students = await prisma.student.findMany({
+        where: { kelas: row.kelas },
+        select: { user_id: true },
+      })
+      userIds = students.map((student) => student.user_id).filter(Boolean) as number[]
+    } else if (row.target === "Siswa") {
+      const users = await prisma.user.findMany({
+        where: { role: "SISWA" },
+        select: { id: true },
+      })
+      userIds = users.map((user) => user.id)
+    }
+  } else if (row.target === "Wali Murid") {
+    const users = await prisma.user.findMany({
+      where: { role: "WALI" },
+      select: { id: true },
+    })
+    userIds = users.map((user) => user.id)
+  }
+
+  if (userIds.length > 0) {
+    await notifikasiService.createForUsers({
+      user_ids: userIds,
+      tipe: "pengumuman",
+      judul: "Pengumuman Baru",
+      pesan: row.judul,
+    })
+  }
+}
+
 export const announcementService = {
   async getAll(): Promise<Pengumuman[]> {
     const rows = await announcementRepository.findAll()
@@ -67,66 +115,61 @@ export const announcementService = {
     return row ? toPengumuman(row) : null
   },
 
-  async create(data: AnnouncementCreateInput): Promise<Pengumuman> {
+  async create(data: AnnouncementCreateInput): Promise<PublicationMutationResult<Pengumuman>> {
     const row = await announcementRepository.create(toPengumumanCreate(data))
+    const notificationWarning = toAnnouncementStatus(row.status) === "Dipublikasikan"
+      ? await attemptNotificationDelivery(
+          () => notifyAnnouncementPublished(row),
+          "Failed to send announcement notification:",
+          "Pengumuman berhasil disimpan, tetapi notifikasi gagal dikirim."
+        )
+      : undefined
 
-    try {
-      if (row.status === "PUBLISHED") {
-        let userIds: number[] = []
-        if (row.target === "Semua Pengguna") {
-          const users = await prisma.user.findMany({ select: { id: true } })
-          userIds = users.map((u) => u.id)
-        } else if (row.target === "Guru") {
-          const users = await prisma.user.findMany({ where: { role: "GURU" }, select: { id: true } })
-          userIds = users.map((u) => u.id)
-        } else if (row.target === "Siswa") {
-          if (row.kelas) {
-             const students = await prisma.student.findMany({
-               where: { kelas: row.kelas },
-               select: { user_id: true }
-             })
-             userIds = students.map((s) => s.user_id).filter(Boolean) as number[]
-          } else {
-             const users = await prisma.user.findMany({ where: { role: "SISWA" }, select: { id: true } })
-             userIds = users.map((u) => u.id)
-          }
-        } else if (row.target === "Wali Murid") {
-          const users = await prisma.user.findMany({ where: { role: "WALI" }, select: { id: true } })
-          userIds = users.map((u) => u.id)
-        }
-
-        if (userIds.length > 0) {
-          await notifikasiService.createForUsers({
-             user_ids: userIds,
-             tipe: "pengumuman",
-             judul: "Pengumuman Baru",
-             pesan: row.judul,
-          })
-        }
-      }
-    } catch (e) {
-      console.error("Failed to send announcement notification:", e)
-    }
-
-    return toPengumuman(row)
+    return { value: toPengumuman(row), notificationWarning }
   },
 
   async update(
     id: number,
     data: AnnouncementCreateInput
-  ): Promise<Pengumuman | null> {
+  ): Promise<PublicationMutationResult<Pengumuman> | null> {
+    const previous = await announcementRepository.findById(id)
+    if (!previous) return null
     const row = await announcementRepository.update(id, toPengumumanCreate(data))
-    return row ? toPengumuman(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toAnnouncementStatus(previous.status) === "Dipublikasikan",
+      toAnnouncementStatus(row.status) === "Dipublikasikan"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyAnnouncementPublished(row),
+          "Failed to send announcement notification:",
+          "Pengumuman berhasil dipublikasikan, tetapi notifikasi gagal dikirim."
+        )
+      : undefined
+    return { value: toPengumuman(row), notificationWarning }
   },
 
   async setStatus(
     id: number,
     status: StatusPengumuman
-  ): Promise<Pengumuman | null> {
+  ): Promise<PublicationMutationResult<Pengumuman> | null> {
+    const previous = await announcementRepository.findById(id)
+    if (!previous) return null
     const row = await announcementRepository.update(id, {
       status: toAnnouncementStatusDb(status),
     })
-    return row ? toPengumuman(row) : null
+    if (!row) return null
+    const notificationWarning = isNewPublication(
+      toAnnouncementStatus(previous.status) === "Dipublikasikan",
+      toAnnouncementStatus(row.status) === "Dipublikasikan"
+    )
+      ? await attemptNotificationDelivery(
+          () => notifyAnnouncementPublished(row),
+          "Failed to send announcement notification:",
+          "Pengumuman berhasil dipublikasikan, tetapi notifikasi gagal dikirim."
+        )
+      : undefined
+    return { value: toPengumuman(row), notificationWarning }
   },
 
   async togglePinned(id: number): Promise<Pengumuman | null> {

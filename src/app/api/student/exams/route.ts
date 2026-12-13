@@ -26,10 +26,12 @@ export async function GET(request: NextRequest) {
         ...session,
         nilai_akhir: item.tampilkan_nilai && session.status === "SELESAI" ? session.nilai_akhir : null,
       } : null
-      const { participants, token, ...rest } = item
+      const rest = Object.fromEntries(
+        Object.entries(item).filter(([key]) => key !== "participants" && key !== "token")
+      )
       return {
         ...rest,
-        has_token: item.tipe === "CBT" && Boolean(token),
+        has_token: item.tipe === "CBT" && Boolean(item.token),
         participant,
       }
     })

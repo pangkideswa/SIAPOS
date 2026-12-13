@@ -46,6 +46,7 @@ export const authConfig = {
         token.sub = user.id?.toString() ?? token.sub
         const role = normalizeRole((user as { role?: unknown }).role)
         if (role) token.role = role
+        token.sessionVersion = (user as { sessionVersion?: number }).sessionVersion ?? 0
       }
       return token
     },
@@ -53,6 +54,7 @@ export const authConfig = {
       if (session.user) {
         session.user.id = (token.sub as string) ?? session.user.id ?? ""
         session.user.role = (token.role as UserRole) ?? "siswa"
+        session.user.sessionVersion = Number(token.sessionVersion ?? 0)
         session.user.name =
           session.user.name ?? (token.name as string | undefined) ?? ""
         session.user.email =

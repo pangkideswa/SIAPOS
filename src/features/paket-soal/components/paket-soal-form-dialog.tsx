@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
-import { Loader2, Sparkles, SlidersHorizontal, UserCheck, ShieldAlert, BookOpen } from "lucide-react"
+import { Loader2, Sparkles, SlidersHorizontal, ShieldAlert } from "lucide-react"
 import {
   TIPE_SOAL_COLORS, KESULITAN_COLORS,
 } from "@/features/bank-soal/constants/bank-soal.constants"
@@ -24,6 +24,36 @@ import type { BankSoal } from "@/features/bank-soal/types/bank-soal"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import { distributeProportionalWeights } from "@/lib/cbt-scoring"
+type SelectableBankSoal = Pick<
+  BankSoal,
+  | "id"
+  | "kode_soal"
+  | "pertanyaan"
+  | "tipe_soal"
+  | "kesulitan"
+  | "mata_pelajaran"
+  | "tingkat"
+  | "guru_nama"
+  | "guru_id"
+>
+
+interface BankSoalApiRow {
+  id: number
+  kode_soal: string
+  pertanyaan: string
+  tipe_soal: "PILIHAN_GANDA" | "ISIAN_SINGKAT" | "ESAI"
+  kesulitan: "MUDAH" | "SEDANG" | "SULIT"
+  status: "DRAFT" | "PUBLISH"
+  guru_id: number | null
+  mata_pelajaran: string
+  tingkat: string | null
+  guru?: { nama_lengkap: string } | null
+}
+
+interface PaketSoalCurrentUser {
+  role: string
+  teacher_id: number | null
+}
 
 interface PaketSoalFormDialogProps {
   open: boolean
@@ -40,7 +70,7 @@ export function PaketSoalFormDialog({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [selectedSoalIds, setSelectedSoalIds] = useState<number[]>([])
   const [weights, setWeights] = useState<Record<number, number>>({})
-  const [currentUser, setCurrentUser] = useState<any>(null)
+  const [currentUser, setCurrentUser] = useState<PaketSoalCurrentUser | null>(null)
 
   // Filters for question table
   const [soalSearch, setSoalSearch] = useState("")
@@ -49,7 +79,7 @@ export function PaketSoalFormDialog({
   
   const [teachers, setTeachers] = useState<Array<{ id: number, nama_lengkap: string }>>([])
   const [subjects, setSubjects] = useState<Array<{ id: number, name: string }>>([])
-  const [bankSoal, setBankSoal] = useState<Array<BankSoal>>([])
+  const [bankSoal, setBankSoal] = useState<SelectableBankSoal[]>([])
 
   useEffect(() => {
     async function fetchMasterData() {
@@ -81,7 +111,7 @@ export function PaketSoalFormDialog({
           setSubjects(items)
         }
         if (dataBank.data) {
-          const mapped = dataBank.data.map((d: any) => ({
+          const mapped: SelectableBankSoal[] = dataBank.data.map((d: BankSoalApiRow) => ({
             id: d.id,
             kode_soal: d.kode_soal,
             pertanyaan: d.pertanyaan,
@@ -131,7 +161,7 @@ export function PaketSoalFormDialog({
       if (editingItem.custom_weights) {
         Object.assign(initWeights, editingItem.custom_weights)
       } else if (editingItem.items && Array.isArray(editingItem.items)) {
-        editingItem.items.forEach((it: any) => {
+        editingItem.items.forEach((it) => {
           if (it.bank_soal_id) initWeights[it.bank_soal_id] = it.bobot ?? 1
         })
       }
@@ -174,7 +204,7 @@ export function PaketSoalFormDialog({
     })
   }
 
-  function toggleAllSoal(filtered: BankSoal[]) {
+  function toggleAllSoal(filtered: SelectableBankSoal[]) {
     const allSelected = filtered.every((s) => selectedSoalIds.includes(s.id))
     const next = allSelected ? selectedSoalIds.filter((id) => !filtered.some((item) => item.id === id)) : Array.from(new Set([...selectedSoalIds, ...filtered.map((s) => s.id)]))
     setSelectedSoalIds(next)

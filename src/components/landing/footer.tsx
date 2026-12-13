@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUp, Heart, MessageCircle, Mail, Sparkles, ShieldCheck } from "lucide-react"
+import Image from "next/image"
+import { ArrowUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const navLinks = [
@@ -35,7 +36,7 @@ export function Footer() {
           <div className="lg:col-span-5 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-card border border-primary/20 overflow-hidden p-1.5">
-                <img src="/favicon.png" alt="Logo SIAPOS" className="w-full h-full object-contain" />
+                <Image src="/favicon.png" alt="Logo SIAPOS" width={40} height={40} className="w-full h-full object-contain" />
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-2xl tracking-tight text-foreground">

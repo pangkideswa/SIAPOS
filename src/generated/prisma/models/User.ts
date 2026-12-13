@@ -28,11 +28,15 @@ export type AggregateUser = {
 
 export type UserAvgAggregateOutputType = {
   id: number | null
+  role_definition_id: number | null
+  session_version: number | null
   login_count: number | null
 }
 
 export type UserSumAggregateOutputType = {
   id: number | null
+  role_definition_id: number | null
+  session_version: number | null
   login_count: number | null
 }
 
@@ -42,6 +46,7 @@ export type UserMinAggregateOutputType = {
   email: string | null
   password: string | null
   role: $Enums.Role | null
+  role_definition_id: number | null
   status: $Enums.AccountStatus | null
   provider: string | null
   providerId: string | null
@@ -51,6 +56,12 @@ export type UserMinAggregateOutputType = {
   nip: string | null
   nisn: string | null
   avatar: string | null
+  phone: string | null
+  address: string | null
+  birth_date: Date | null
+  gender: string | null
+  notification_enabled: boolean | null
+  session_version: number | null
   login_count: number | null
   last_login: Date | null
   created_at: Date | null
@@ -63,6 +74,7 @@ export type UserMaxAggregateOutputType = {
   email: string | null
   password: string | null
   role: $Enums.Role | null
+  role_definition_id: number | null
   status: $Enums.AccountStatus | null
   provider: string | null
   providerId: string | null
@@ -72,6 +84,12 @@ export type UserMaxAggregateOutputType = {
   nip: string | null
   nisn: string | null
   avatar: string | null
+  phone: string | null
+  address: string | null
+  birth_date: Date | null
+  gender: string | null
+  notification_enabled: boolean | null
+  session_version: number | null
   login_count: number | null
   last_login: Date | null
   created_at: Date | null
@@ -84,6 +102,7 @@ export type UserCountAggregateOutputType = {
   email: number
   password: number
   role: number
+  role_definition_id: number
   status: number
   provider: number
   providerId: number
@@ -93,6 +112,12 @@ export type UserCountAggregateOutputType = {
   nip: number
   nisn: number
   avatar: number
+  phone: number
+  address: number
+  birth_date: number
+  gender: number
+  notification_enabled: number
+  session_version: number
   login_count: number
   last_login: number
   created_at: number
@@ -103,11 +128,15 @@ export type UserCountAggregateOutputType = {
 
 export type UserAvgAggregateInputType = {
   id?: true
+  role_definition_id?: true
+  session_version?: true
   login_count?: true
 }
 
 export type UserSumAggregateInputType = {
   id?: true
+  role_definition_id?: true
+  session_version?: true
   login_count?: true
 }
 
@@ -117,6 +146,7 @@ export type UserMinAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  role_definition_id?: true
   status?: true
   provider?: true
   providerId?: true
@@ -126,6 +156,12 @@ export type UserMinAggregateInputType = {
   nip?: true
   nisn?: true
   avatar?: true
+  phone?: true
+  address?: true
+  birth_date?: true
+  gender?: true
+  notification_enabled?: true
+  session_version?: true
   login_count?: true
   last_login?: true
   created_at?: true
@@ -138,6 +174,7 @@ export type UserMaxAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  role_definition_id?: true
   status?: true
   provider?: true
   providerId?: true
@@ -147,6 +184,12 @@ export type UserMaxAggregateInputType = {
   nip?: true
   nisn?: true
   avatar?: true
+  phone?: true
+  address?: true
+  birth_date?: true
+  gender?: true
+  notification_enabled?: true
+  session_version?: true
   login_count?: true
   last_login?: true
   created_at?: true
@@ -159,6 +202,7 @@ export type UserCountAggregateInputType = {
   email?: true
   password?: true
   role?: true
+  role_definition_id?: true
   status?: true
   provider?: true
   providerId?: true
@@ -168,6 +212,12 @@ export type UserCountAggregateInputType = {
   nip?: true
   nisn?: true
   avatar?: true
+  phone?: true
+  address?: true
+  birth_date?: true
+  gender?: true
+  notification_enabled?: true
+  session_version?: true
   login_count?: true
   last_login?: true
   created_at?: true
@@ -267,6 +317,7 @@ export type UserGroupByOutputType = {
   email: string | null
   password: string | null
   role: $Enums.Role
+  role_definition_id: number
   status: $Enums.AccountStatus
   provider: string
   providerId: string | null
@@ -276,6 +327,12 @@ export type UserGroupByOutputType = {
   nip: string | null
   nisn: string | null
   avatar: string | null
+  phone: string | null
+  address: string | null
+  birth_date: Date | null
+  gender: string | null
+  notification_enabled: boolean
+  session_version: number
   login_count: number
   last_login: Date | null
   created_at: Date
@@ -311,6 +368,7 @@ export type UserWhereInput = {
   email?: Prisma.StringNullableFilter<"User"> | string | null
   password?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  role_definition_id?: Prisma.IntFilter<"User"> | number
   status?: Prisma.EnumAccountStatusFilter<"User"> | $Enums.AccountStatus
   provider?: Prisma.StringFilter<"User"> | string
   providerId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -320,10 +378,17 @@ export type UserWhereInput = {
   nip?: Prisma.StringNullableFilter<"User"> | string | null
   nisn?: Prisma.StringNullableFilter<"User"> | string | null
   avatar?: Prisma.StringNullableFilter<"User"> | string | null
+  phone?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  birth_date?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  gender?: Prisma.StringNullableFilter<"User"> | string | null
+  notification_enabled?: Prisma.BoolFilter<"User"> | boolean
+  session_version?: Prisma.IntFilter<"User"> | number
   login_count?: Prisma.IntFilter<"User"> | number
   last_login?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
+  role_definition?: Prisma.XOR<Prisma.RoleDefinitionScalarRelationFilter, Prisma.RoleDefinitionWhereInput>
   teacher?: Prisma.XOR<Prisma.TeacherNullableScalarRelationFilter, Prisma.TeacherWhereInput> | null
   student?: Prisma.XOR<Prisma.StudentNullableScalarRelationFilter, Prisma.StudentWhereInput> | null
   announcements?: Prisma.AnnouncementListRelationFilter
@@ -339,6 +404,7 @@ export type UserOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   providerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -348,10 +414,17 @@ export type UserOrderByWithRelationInput = {
   nip?: Prisma.SortOrderInput | Prisma.SortOrder
   nisn?: Prisma.SortOrderInput | Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  birth_date?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  notification_enabled?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
   last_login?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  role_definition?: Prisma.RoleDefinitionOrderByWithRelationInput
   teacher?: Prisma.TeacherOrderByWithRelationInput
   student?: Prisma.StudentOrderByWithRelationInput
   announcements?: Prisma.AnnouncementOrderByRelationAggregateInput
@@ -373,16 +446,24 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"User"> | string
   password?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  role_definition_id?: Prisma.IntFilter<"User"> | number
   status?: Prisma.EnumAccountStatusFilter<"User"> | $Enums.AccountStatus
   provider?: Prisma.StringFilter<"User"> | string
   providerId?: Prisma.StringNullableFilter<"User"> | string | null
   image?: Prisma.StringNullableFilter<"User"> | string | null
   emailVerified?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   avatar?: Prisma.StringNullableFilter<"User"> | string | null
+  phone?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  birth_date?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  gender?: Prisma.StringNullableFilter<"User"> | string | null
+  notification_enabled?: Prisma.BoolFilter<"User"> | boolean
+  session_version?: Prisma.IntFilter<"User"> | number
   login_count?: Prisma.IntFilter<"User"> | number
   last_login?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   created_at?: Prisma.DateTimeFilter<"User"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
+  role_definition?: Prisma.XOR<Prisma.RoleDefinitionScalarRelationFilter, Prisma.RoleDefinitionWhereInput>
   teacher?: Prisma.XOR<Prisma.TeacherNullableScalarRelationFilter, Prisma.TeacherWhereInput> | null
   student?: Prisma.XOR<Prisma.StudentNullableScalarRelationFilter, Prisma.StudentWhereInput> | null
   announcements?: Prisma.AnnouncementListRelationFilter
@@ -398,6 +479,7 @@ export type UserOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   providerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -407,6 +489,12 @@ export type UserOrderByWithAggregationInput = {
   nip?: Prisma.SortOrderInput | Prisma.SortOrder
   nisn?: Prisma.SortOrderInput | Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
+  phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  birth_date?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  notification_enabled?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
   last_login?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -427,6 +515,7 @@ export type UserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   password?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
+  role_definition_id?: Prisma.IntWithAggregatesFilter<"User"> | number
   status?: Prisma.EnumAccountStatusWithAggregatesFilter<"User"> | $Enums.AccountStatus
   provider?: Prisma.StringWithAggregatesFilter<"User"> | string
   providerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -436,6 +525,12 @@ export type UserScalarWhereWithAggregatesInput = {
   nip?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   nisn?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatar?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  birth_date?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  gender?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  notification_enabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  session_version?: Prisma.IntWithAggregatesFilter<"User"> | number
   login_count?: Prisma.IntWithAggregatesFilter<"User"> | number
   last_login?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -456,10 +551,17 @@ export type UserCreateInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
@@ -475,6 +577,7 @@ export type UserUncheckedCreateInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -484,6 +587,12 @@ export type UserUncheckedCreateInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -511,10 +620,17 @@ export type UserUpdateInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
@@ -530,6 +646,7 @@ export type UserUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -539,6 +656,12 @@ export type UserUncheckedUpdateInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -558,6 +681,7 @@ export type UserCreateManyInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -567,6 +691,12 @@ export type UserCreateManyInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -587,6 +717,12 @@ export type UserUpdateManyMutationInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -599,6 +735,7 @@ export type UserUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -608,6 +745,12 @@ export type UserUncheckedUpdateManyInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -620,6 +763,7 @@ export type UserCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
@@ -629,6 +773,12 @@ export type UserCountOrderByAggregateInput = {
   nip?: Prisma.SortOrder
   nisn?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  birth_date?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  notification_enabled?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
   last_login?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -637,6 +787,8 @@ export type UserCountOrderByAggregateInput = {
 
 export type UserAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
 }
 
@@ -646,6 +798,7 @@ export type UserMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
@@ -655,6 +808,12 @@ export type UserMaxOrderByAggregateInput = {
   nip?: Prisma.SortOrder
   nisn?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  birth_date?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  notification_enabled?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
   last_login?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -667,6 +826,7 @@ export type UserMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   providerId?: Prisma.SortOrder
@@ -676,6 +836,12 @@ export type UserMinOrderByAggregateInput = {
   nip?: Prisma.SortOrder
   nisn?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
+  phone?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  birth_date?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  notification_enabled?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
   last_login?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -684,7 +850,19 @@ export type UserMinOrderByAggregateInput = {
 
 export type UserSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  role_definition_id?: Prisma.SortOrder
+  session_version?: Prisma.SortOrder
   login_count?: Prisma.SortOrder
+}
+
+export type UserListRelationFilter = {
+  every?: Prisma.UserWhereInput
+  some?: Prisma.UserWhereInput
+  none?: Prisma.UserWhereInput
+}
+
+export type UserOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -709,12 +887,58 @@ export type EnumAccountStatusFieldUpdateOperationsInput = {
   set?: $Enums.AccountStatus
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type UserCreateNestedManyWithoutRole_definitionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput> | Prisma.UserCreateWithoutRole_definitionInput[] | Prisma.UserUncheckedCreateWithoutRole_definitionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRole_definitionInput | Prisma.UserCreateOrConnectWithoutRole_definitionInput[]
+  createMany?: Prisma.UserCreateManyRole_definitionInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutRole_definitionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput> | Prisma.UserCreateWithoutRole_definitionInput[] | Prisma.UserUncheckedCreateWithoutRole_definitionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRole_definitionInput | Prisma.UserCreateOrConnectWithoutRole_definitionInput[]
+  createMany?: Prisma.UserCreateManyRole_definitionInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutRole_definitionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput> | Prisma.UserCreateWithoutRole_definitionInput[] | Prisma.UserUncheckedCreateWithoutRole_definitionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRole_definitionInput | Prisma.UserCreateOrConnectWithoutRole_definitionInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutRole_definitionInput | Prisma.UserUpsertWithWhereUniqueWithoutRole_definitionInput[]
+  createMany?: Prisma.UserCreateManyRole_definitionInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutRole_definitionInput | Prisma.UserUpdateWithWhereUniqueWithoutRole_definitionInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutRole_definitionInput | Prisma.UserUpdateManyWithWhereWithoutRole_definitionInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutRole_definitionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput> | Prisma.UserCreateWithoutRole_definitionInput[] | Prisma.UserUncheckedCreateWithoutRole_definitionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRole_definitionInput | Prisma.UserCreateOrConnectWithoutRole_definitionInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutRole_definitionInput | Prisma.UserUpsertWithWhereUniqueWithoutRole_definitionInput[]
+  createMany?: Prisma.UserCreateManyRole_definitionInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutRole_definitionInput | Prisma.UserUpdateWithWhereUniqueWithoutRole_definitionInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutRole_definitionInput | Prisma.UserUpdateManyWithWhereWithoutRole_definitionInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
 export type UserCreateNestedOneWithoutAccountsInput = {
@@ -823,7 +1047,7 @@ export type UserUpdateOneRequiredWithoutAsasAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAsasAssignmentsInput, Prisma.UserUpdateWithoutAsasAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutAsasAssignmentsInput>
 }
 
-export type UserCreateWithoutAccountsInput = {
+export type UserCreateWithoutRole_definitionInput = {
   name: string
   email?: string | null
   password?: string | null
@@ -837,6 +1061,12 @@ export type UserCreateWithoutAccountsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -844,12 +1074,13 @@ export type UserCreateWithoutAccountsInput = {
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
   asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
 }
 
-export type UserUncheckedCreateWithoutAccountsInput = {
+export type UserUncheckedCreateWithoutRole_definitionInput = {
   id?: number
   name: string
   email?: string | null
@@ -864,6 +1095,137 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
+  login_count?: number
+  last_login?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  teacher?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentUncheckedCreateNestedOneWithoutUserInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  notifikasis?: Prisma.NotifikasiUncheckedCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRole_definitionInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput>
+}
+
+export type UserCreateManyRole_definitionInputEnvelope = {
+  data: Prisma.UserCreateManyRole_definitionInput | Prisma.UserCreateManyRole_definitionInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutRole_definitionInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRole_definitionInput, Prisma.UserUncheckedUpdateWithoutRole_definitionInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRole_definitionInput, Prisma.UserUncheckedCreateWithoutRole_definitionInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutRole_definitionInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRole_definitionInput, Prisma.UserUncheckedUpdateWithoutRole_definitionInput>
+}
+
+export type UserUpdateManyWithWhereWithoutRole_definitionInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutRole_definitionInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.IntFilter<"User"> | number
+  name?: Prisma.StringFilter<"User"> | string
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  password?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  role_definition_id?: Prisma.IntFilter<"User"> | number
+  status?: Prisma.EnumAccountStatusFilter<"User"> | $Enums.AccountStatus
+  provider?: Prisma.StringFilter<"User"> | string
+  providerId?: Prisma.StringNullableFilter<"User"> | string | null
+  image?: Prisma.StringNullableFilter<"User"> | string | null
+  emailVerified?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  username?: Prisma.StringNullableFilter<"User"> | string | null
+  nip?: Prisma.StringNullableFilter<"User"> | string | null
+  nisn?: Prisma.StringNullableFilter<"User"> | string | null
+  avatar?: Prisma.StringNullableFilter<"User"> | string | null
+  phone?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  birth_date?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  gender?: Prisma.StringNullableFilter<"User"> | string | null
+  notification_enabled?: Prisma.BoolFilter<"User"> | boolean
+  session_version?: Prisma.IntFilter<"User"> | number
+  login_count?: Prisma.IntFilter<"User"> | number
+  last_login?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  created_at?: Prisma.DateTimeFilter<"User"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateWithoutAccountsInput = {
+  name: string
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  provider?: string
+  providerId?: string | null
+  image?: string | null
+  emailVerified?: Date | string | null
+  username?: string | null
+  nip?: string | null
+  nisn?: string | null
+  avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
+  login_count?: number
+  last_login?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
+  teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  notifikasis?: Prisma.NotifikasiCreateNestedManyWithoutUserInput
+  asasAssignments?: Prisma.AsasProctorCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAccountsInput = {
+  id?: number
+  name: string
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  role_definition_id: number
+  status?: $Enums.AccountStatus
+  provider?: string
+  providerId?: string | null
+  image?: string | null
+  emailVerified?: Date | string | null
+  username?: string | null
+  nip?: string | null
+  nisn?: string | null
+  avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -906,10 +1268,17 @@ export type UserUpdateWithoutAccountsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
@@ -924,6 +1293,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -933,6 +1303,12 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -959,10 +1335,17 @@ export type UserCreateWithoutSessionsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
@@ -977,6 +1360,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -986,6 +1370,12 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1028,10 +1418,17 @@ export type UserUpdateWithoutSessionsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
@@ -1046,6 +1443,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1055,6 +1453,12 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1081,10 +1485,17 @@ export type UserCreateWithoutTeacherInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -1099,6 +1510,7 @@ export type UserUncheckedCreateWithoutTeacherInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -1108,6 +1520,12 @@ export type UserUncheckedCreateWithoutTeacherInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1150,10 +1568,17 @@ export type UserUpdateWithoutTeacherInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -1168,6 +1593,7 @@ export type UserUncheckedUpdateWithoutTeacherInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1177,6 +1603,12 @@ export type UserUncheckedUpdateWithoutTeacherInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1203,10 +1635,17 @@ export type UserCreateWithoutStudentInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -1221,6 +1660,7 @@ export type UserUncheckedCreateWithoutStudentInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -1230,6 +1670,12 @@ export type UserUncheckedCreateWithoutStudentInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1272,10 +1718,17 @@ export type UserUpdateWithoutStudentInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -1290,6 +1743,7 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1299,6 +1753,12 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1325,10 +1785,17 @@ export type UserCreateWithoutAnnouncementsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -1343,6 +1810,7 @@ export type UserUncheckedCreateWithoutAnnouncementsInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -1352,6 +1820,12 @@ export type UserUncheckedCreateWithoutAnnouncementsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1394,10 +1868,17 @@ export type UserUpdateWithoutAnnouncementsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -1412,6 +1893,7 @@ export type UserUncheckedUpdateWithoutAnnouncementsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1421,6 +1903,12 @@ export type UserUncheckedUpdateWithoutAnnouncementsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1447,10 +1935,17 @@ export type UserCreateWithoutNotifikasisInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
@@ -1465,6 +1960,7 @@ export type UserUncheckedCreateWithoutNotifikasisInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -1474,6 +1970,12 @@ export type UserUncheckedCreateWithoutNotifikasisInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1516,10 +2018,17 @@ export type UserUpdateWithoutNotifikasisInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
@@ -1534,6 +2043,7 @@ export type UserUncheckedUpdateWithoutNotifikasisInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1543,6 +2053,12 @@ export type UserUncheckedUpdateWithoutNotifikasisInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1569,10 +2085,17 @@ export type UserCreateWithoutAsasAssignmentsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  role_definition: Prisma.RoleDefinitionCreateNestedOneWithoutUsersInput
   teacher?: Prisma.TeacherCreateNestedOneWithoutUserInput
   student?: Prisma.StudentCreateNestedOneWithoutUserInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
@@ -1587,6 +2110,7 @@ export type UserUncheckedCreateWithoutAsasAssignmentsInput = {
   email?: string | null
   password?: string | null
   role?: $Enums.Role
+  role_definition_id: number
   status?: $Enums.AccountStatus
   provider?: string
   providerId?: string | null
@@ -1596,6 +2120,12 @@ export type UserUncheckedCreateWithoutAsasAssignmentsInput = {
   nip?: string | null
   nisn?: string | null
   avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
   login_count?: number
   last_login?: Date | string | null
   created_at?: Date | string
@@ -1638,10 +2168,17 @@ export type UserUpdateWithoutAsasAssignmentsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role_definition?: Prisma.RoleDefinitionUpdateOneRequiredWithoutUsersNestedInput
   teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
   student?: Prisma.StudentUpdateOneWithoutUserNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
@@ -1656,6 +2193,7 @@ export type UserUncheckedUpdateWithoutAsasAssignmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role_definition_id?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1665,6 +2203,12 @@ export type UserUncheckedUpdateWithoutAsasAssignmentsInput = {
   nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
   login_count?: Prisma.IntFieldUpdateOperationsInput | number
   last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1675,6 +2219,127 @@ export type UserUncheckedUpdateWithoutAsasAssignmentsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyRole_definitionInput = {
+  id?: number
+  name: string
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  status?: $Enums.AccountStatus
+  provider?: string
+  providerId?: string | null
+  image?: string | null
+  emailVerified?: Date | string | null
+  username?: string | null
+  nip?: string | null
+  nisn?: string | null
+  avatar?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: Date | string | null
+  gender?: string | null
+  notification_enabled?: boolean
+  session_version?: number
+  login_count?: number
+  last_login?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type UserUpdateWithoutRole_definitionInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
+  login_count?: Prisma.IntFieldUpdateOperationsInput | number
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacher?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  notifikasis?: Prisma.NotifikasiUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRole_definitionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
+  login_count?: Prisma.IntFieldUpdateOperationsInput | number
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacher?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUncheckedUpdateOneWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  notifikasis?: Prisma.NotifikasiUncheckedUpdateManyWithoutUserNestedInput
+  asasAssignments?: Prisma.AsasProctorUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutRole_definitionInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nisn?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birth_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notification_enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  session_version?: Prisma.IntFieldUpdateOperationsInput | number
+  login_count?: Prisma.IntFieldUpdateOperationsInput | number
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1750,6 +2415,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   email?: boolean
   password?: boolean
   role?: boolean
+  role_definition_id?: boolean
   status?: boolean
   provider?: boolean
   providerId?: boolean
@@ -1759,10 +2425,17 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   nip?: boolean
   nisn?: boolean
   avatar?: boolean
+  phone?: boolean
+  address?: boolean
+  birth_date?: boolean
+  gender?: boolean
+  notification_enabled?: boolean
+  session_version?: boolean
   login_count?: boolean
   last_login?: boolean
   created_at?: boolean
   updated_at?: boolean
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.User$teacherArgs<ExtArgs>
   student?: boolean | Prisma.User$studentArgs<ExtArgs>
   announcements?: boolean | Prisma.User$announcementsArgs<ExtArgs>
@@ -1779,6 +2452,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   password?: boolean
   role?: boolean
+  role_definition_id?: boolean
   status?: boolean
   provider?: boolean
   providerId?: boolean
@@ -1788,10 +2462,17 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nip?: boolean
   nisn?: boolean
   avatar?: boolean
+  phone?: boolean
+  address?: boolean
+  birth_date?: boolean
+  gender?: boolean
+  notification_enabled?: boolean
+  session_version?: boolean
   login_count?: boolean
   last_login?: boolean
   created_at?: boolean
   updated_at?: boolean
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1800,6 +2481,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   password?: boolean
   role?: boolean
+  role_definition_id?: boolean
   status?: boolean
   provider?: boolean
   providerId?: boolean
@@ -1809,10 +2491,17 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nip?: boolean
   nisn?: boolean
   avatar?: boolean
+  phone?: boolean
+  address?: boolean
+  birth_date?: boolean
+  gender?: boolean
+  notification_enabled?: boolean
+  session_version?: boolean
   login_count?: boolean
   last_login?: boolean
   created_at?: boolean
   updated_at?: boolean
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -1821,6 +2510,7 @@ export type UserSelectScalar = {
   email?: boolean
   password?: boolean
   role?: boolean
+  role_definition_id?: boolean
   status?: boolean
   provider?: boolean
   providerId?: boolean
@@ -1830,14 +2520,21 @@ export type UserSelectScalar = {
   nip?: boolean
   nisn?: boolean
   avatar?: boolean
+  phone?: boolean
+  address?: boolean
+  birth_date?: boolean
+  gender?: boolean
+  notification_enabled?: boolean
+  session_version?: boolean
   login_count?: boolean
   last_login?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "role" | "status" | "provider" | "providerId" | "image" | "emailVerified" | "username" | "nip" | "nisn" | "avatar" | "login_count" | "last_login" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "role" | "role_definition_id" | "status" | "provider" | "providerId" | "image" | "emailVerified" | "username" | "nip" | "nisn" | "avatar" | "phone" | "address" | "birth_date" | "gender" | "notification_enabled" | "session_version" | "login_count" | "last_login" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.User$teacherArgs<ExtArgs>
   student?: boolean | Prisma.User$studentArgs<ExtArgs>
   announcements?: boolean | Prisma.User$announcementsArgs<ExtArgs>
@@ -1847,12 +2544,17 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   asasAssignments?: boolean | Prisma.User$asasAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
+}
+export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  role_definition?: boolean | Prisma.RoleDefinitionDefaultArgs<ExtArgs>
+}
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    role_definition: Prisma.$RoleDefinitionPayload<ExtArgs>
     teacher: Prisma.$TeacherPayload<ExtArgs> | null
     student: Prisma.$StudentPayload<ExtArgs> | null
     announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
@@ -1867,6 +2569,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     email: string | null
     password: string | null
     role: $Enums.Role
+    role_definition_id: number
     status: $Enums.AccountStatus
     provider: string
     providerId: string | null
@@ -1876,6 +2579,12 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     nip: string | null
     nisn: string | null
     avatar: string | null
+    phone: string | null
+    address: string | null
+    birth_date: Date | null
+    gender: string | null
+    notification_enabled: boolean
+    session_version: number
     login_count: number
     last_login: Date | null
     created_at: Date
@@ -2274,6 +2983,7 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  role_definition<T extends Prisma.RoleDefinitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoleDefinitionDefaultArgs<ExtArgs>>): Prisma.Prisma__RoleDefinitionClient<runtime.Types.Result.GetResult<Prisma.$RoleDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   teacher<T extends Prisma.User$teacherArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teacherArgs<ExtArgs>>): Prisma.Prisma__TeacherClient<runtime.Types.Result.GetResult<Prisma.$TeacherPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   student<T extends Prisma.User$studentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$studentArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   announcements<T extends Prisma.User$announcementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2315,6 +3025,7 @@ export interface UserFieldRefs {
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly password: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
+  readonly role_definition_id: Prisma.FieldRef<"User", 'Int'>
   readonly status: Prisma.FieldRef<"User", 'AccountStatus'>
   readonly provider: Prisma.FieldRef<"User", 'String'>
   readonly providerId: Prisma.FieldRef<"User", 'String'>
@@ -2324,6 +3035,12 @@ export interface UserFieldRefs {
   readonly nip: Prisma.FieldRef<"User", 'String'>
   readonly nisn: Prisma.FieldRef<"User", 'String'>
   readonly avatar: Prisma.FieldRef<"User", 'String'>
+  readonly phone: Prisma.FieldRef<"User", 'String'>
+  readonly address: Prisma.FieldRef<"User", 'String'>
+  readonly birth_date: Prisma.FieldRef<"User", 'DateTime'>
+  readonly gender: Prisma.FieldRef<"User", 'String'>
+  readonly notification_enabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly session_version: Prisma.FieldRef<"User", 'Int'>
   readonly login_count: Prisma.FieldRef<"User", 'Int'>
   readonly last_login: Prisma.FieldRef<"User", 'DateTime'>
   readonly created_at: Prisma.FieldRef<"User", 'DateTime'>
@@ -2582,6 +3299,10 @@ export type UserCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.UserCreateManyInput | Prisma.UserCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2652,6 +3373,10 @@ export type UserUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Users to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

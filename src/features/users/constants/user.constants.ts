@@ -38,6 +38,7 @@ export const EMPTY_USER_FORM = {
   password: "",
   password_confirmation: "",
   role: "siswa" as string,
+  role_definition_id: 0,
   nip: "",
   nisn: "",
 }

@@ -26,14 +26,31 @@ interface CBTFormDialogProps {
   isLoading?: boolean
 }
 
+interface PackageOption {
+  id: number
+  judul: string
+  durasi_menit?: number
+  mata_pelajaran: string
+  tingkat?: string | null
+  guru?: { nama_lengkap: string } | null
+  guru_nama?: string
+}
+
+interface TeachingClassOption {
+  id: number
+  mata_pelajaran: string
+  kelas: string
+  guru_nama: string
+}
+
 export function CBTFormDialog({
   open, onOpenChange, editingItem, onSubmit, isLoading = false,
 }: CBTFormDialogProps) {
   const [form, setForm] = useState<CBTExamFormData>(EMPTY_CBT_FORM)
   const [errors, setErrors] = useState<Record<string, string>>({})
   
-  const [paketOptions, setPaketOptions] = useState<any[]>([])
-  const [teachingClassOptions, setTeachingClassOptions] = useState<any[]>([])
+  const [paketOptions, setPaketOptions] = useState<PackageOption[]>([])
+  const [teachingClassOptions, setTeachingClassOptions] = useState<TeachingClassOption[]>([])
 
   useEffect(() => {
     if (open) {
@@ -139,7 +156,7 @@ export function CBTFormDialog({
                 const pId = Number(v)
                 handleChange("paket_soal_id", pId)
                 const selectedPaket = paketOptions.find((p) => p.id === pId)
-                if (selectedPaket?.durasi_menit > 0) {
+                if (selectedPaket?.durasi_menit && selectedPaket.durasi_menit > 0) {
                   handleChange("durasi", selectedPaket.durasi_menit)
                 }
               }}

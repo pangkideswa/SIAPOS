@@ -418,10 +418,6 @@ export type JurusanUpdateOneWithoutStudentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.JurusanUpdateToOneWithWhereWithoutStudentsInput, Prisma.JurusanUpdateWithoutStudentsInput>, Prisma.JurusanUncheckedUpdateWithoutStudentsInput>
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type JurusanCreateWithoutStudentsInput = {
   code: string
   name: string

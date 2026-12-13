@@ -52,10 +52,14 @@ export async function POST(request: NextRequest) {
     }
     
     try {
-      const assignment = await assignmentService.create(
+      const result = await assignmentService.create(
         body as unknown as TugasFormData
       )
-      return created(assignment, "Tugas berhasil ditambahkan")
+      return created(
+        result.value,
+        "Tugas berhasil ditambahkan",
+        result.notificationWarning
+      )
     } catch (dbError) {
       // Orphan cleanup on DB failure
       if (body.lampiran && Array.isArray(body.lampiran)) {

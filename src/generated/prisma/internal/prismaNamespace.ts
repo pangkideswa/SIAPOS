@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.9.1
- * Query Engine version: e922089b7d7502aff4249d5da3420f6fa55fc6ad
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.9.1",
-  engine: "e922089b7d7502aff4249d5da3420f6fa55fc6ad"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -400,6 +400,7 @@ export const ModelName = {
   School: 'School',
   SchoolAdmin: 'SchoolAdmin',
   User: 'User',
+  RoleDefinition: 'RoleDefinition',
   Account: 'Account',
   Session: 'Session',
   VerificationToken: 'VerificationToken',
@@ -447,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "school" | "schoolAdmin" | "user" | "account" | "session" | "verificationToken" | "teacher" | "student" | "jurusan" | "classroom" | "subject" | "teachingClass" | "material" | "materialRead" | "assignment" | "submission" | "attendanceSession" | "attendance" | "announcement" | "schedule" | "tahunAkademik" | "kalenderEvent" | "nilai" | "notifikasi" | "appSetting" | "bankSoal" | "questionOption" | "paketSoal" | "paketSoalItem" | "exam" | "asasSession" | "asasSessionExam" | "asasProctor" | "examParticipant" | "examAnswer"
+    modelProps: "school" | "schoolAdmin" | "user" | "roleDefinition" | "account" | "session" | "verificationToken" | "teacher" | "student" | "jurusan" | "classroom" | "subject" | "teachingClass" | "material" | "materialRead" | "assignment" | "submission" | "attendanceSession" | "attendance" | "announcement" | "schedule" | "tahunAkademik" | "kalenderEvent" | "nilai" | "notifikasi" | "appSetting" | "bankSoal" | "questionOption" | "paketSoal" | "paketSoalItem" | "exam" | "asasSession" | "asasSessionExam" | "asasProctor" | "examParticipant" | "examAnswer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -670,6 +671,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    RoleDefinition: {
+      payload: Prisma.$RoleDefinitionPayload<ExtArgs>
+      fields: Prisma.RoleDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RoleDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RoleDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.RoleDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RoleDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.RoleDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.RoleDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.RoleDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RoleDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.RoleDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        update: {
+          args: Prisma.RoleDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.RoleDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RoleDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoleDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.RoleDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoleDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.RoleDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoleDefinition>
+        }
+        groupBy: {
+          args: Prisma.RoleDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoleDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RoleDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoleDefinitionCountAggregateOutputType> | number
         }
       }
     }
@@ -3112,6 +3187,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   role: 'role',
+  role_definition_id: 'role_definition_id',
   status: 'status',
   provider: 'provider',
   providerId: 'providerId',
@@ -3121,6 +3197,12 @@ export const UserScalarFieldEnum = {
   nip: 'nip',
   nisn: 'nisn',
   avatar: 'avatar',
+  phone: 'phone',
+  address: 'address',
+  birth_date: 'birth_date',
+  gender: 'gender',
+  notification_enabled: 'notification_enabled',
+  session_version: 'session_version',
   login_count: 'login_count',
   last_login: 'last_login',
   created_at: 'created_at',
@@ -3128,6 +3210,20 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const RoleDefinitionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  base_role: 'base_role',
+  modules: 'modules',
+  is_builtin: 'is_builtin',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type RoleDefinitionScalarFieldEnum = (typeof RoleDefinitionScalarFieldEnum)[keyof typeof RoleDefinitionScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {
@@ -3777,6 +3873,13 @@ export type ListEnumAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -3787,13 +3890,6 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -4174,6 +4270,7 @@ export type GlobalOmitConfig = {
   school?: Prisma.SchoolOmit
   schoolAdmin?: Prisma.SchoolAdminOmit
   user?: Prisma.UserOmit
+  roleDefinition?: Prisma.RoleDefinitionOmit
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
   verificationToken?: Prisma.VerificationTokenOmit

@@ -2,6 +2,7 @@
 
 import { QuestionImageLayout } from "@/components/question-image-layout"
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { useRouter, usePathname } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -18,6 +19,7 @@ import {
 } from "@/features/bank-soal/constants/bank-soal.constants"
 import { distributeProportionalWeights } from "@/lib/cbt-scoring"
 import { PaketSoalPrintDialog } from "./paket-soal-print-dialog"
+import type { PaketSoalDetail, PaketSoalItem } from "../types/paket-soal"
 
 interface PaketSoalDetailPageProps {
   id: string
@@ -28,11 +30,11 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
   const pathname = usePathname()
   const basePath = pathname?.startsWith("/guru") ? "/guru" : "/admin"
 
-  const [paket, setPaket] = useState<any>(null)
-  const [items, setItems] = useState<any[]>([])
+  const [paket, setPaket] = useState<PaketSoalDetail | null>(null)
+  const [items, setItems] = useState<PaketSoalItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isSavingWeights, setIsSavingWeights] = useState(false)
-  const [currentUser, setCurrentUser] = useState<any>(null)
+  const [currentUser, setCurrentUser] = useState<{ teacher_id: number | null; role: string } | null>(null)
   const [isPrintOpen, setIsPrintOpen] = useState(false)
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
         ])
 
         if (jsonUser?.data) {
-          setCurrentUser(jsonUser.data)
+          setCurrentUser(jsonUser.data as { teacher_id: number | null; role: string })
         }
 
         if (json.data || json.success) {
@@ -57,7 +59,7 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
           setItems(payload.items || [])
         }
       } catch (error) {
-        console.error("Gagal memuat paket soal")
+        console.error("Gagal memuat paket soal", error)
         toast.error("Gagal memuat detail paket soal")
       } finally {
         setIsLoading(false)
@@ -107,7 +109,15 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
       bank_soal: it.bank_soal,
     }))
     const distributed = distributeProportionalWeights(formatted, 100)
-    setItems(distributed)
+    const weightsByQuestionId = new Map(
+      distributed.map((item) => [item.bank_soal_id, item.bobot])
+    )
+    setItems((currentItems) =>
+      currentItems.map((item) => ({
+        ...item,
+        bobot: weightsByQuestionId.get(item.bank_soal_id) ?? item.bobot,
+      }))
+    )
     toast.success("Bobot soal berhasil dihitung proporsional (Total = 100). Esai memiliki bobot lebih tinggi dari PG.")
   }
 
@@ -136,14 +146,15 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
       } else {
         toast.error(json.message || "Gagal menyimpan bobot soal")
       }
-    } catch (e) {
+    } catch (error) {
+      console.error("Gagal menyimpan bobot paket soal", error)
       toast.error("Terjadi kesalahan jaringan saat menyimpan bobot")
     } finally {
       setIsSavingWeights(false)
     }
   }
 
-  const guruNama = paket.guru?.nama_lengkap || paket.guru_nama || "—"
+  const guruNama = paket.guru?.nama_lengkap || "—"
 
   return (
     <div className="space-y-6 pb-12">
@@ -238,14 +249,22 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
               </div>
             </CardHeader>
             <CardContent className="space-y-3 pt-4">
-              {items.map((item: any, index: number) => {
+              {items.map((item, index) => {
                 const soal = item.bank_soal
                 const isEsai =
-                  soal?.tipe_soal === "ESAI" ||
-                  soal?.tipe_soal === "Essay"
+                  soal?.tipe_soal === "ESAI"
                 const isShortAnswer =
-                  soal?.tipe_soal === "ISIAN_SINGKAT" ||
-                  soal?.tipe_soal === "Isian Singkat"
+                  soal?.tipe_soal === "ISIAN_SINGKAT"
+
+                const attachment = soal?.lampiran
+                const attachmentUrl =
+                  typeof attachment === "object" &&
+                  attachment !== null &&
+                  !Array.isArray(attachment) &&
+                  "url" in attachment &&
+                  typeof attachment.url === "string"
+                    ? attachment.url
+                    : null
 
                 return (
                   <div
@@ -264,10 +283,13 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                             <p className="whitespace-pre-wrap break-words text-sm font-medium text-foreground">{text}</p>
                           )}
                         >
-                          {soal?.lampiran && typeof soal.lampiran === "object" && (soal.lampiran as any).url && (
-                            <img
-                              src={(soal.lampiran as any).url}
+                          {attachmentUrl && (
+                            <Image
+                              src={attachmentUrl}
                               alt="Gambar Soal"
+                              width={600}
+                              height={400}
+                              unoptimized
                               className="max-h-36 rounded border bg-muted/20 object-contain mt-2"
                             />
                           )}
@@ -372,7 +394,7 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                 <Clock className="h-4 w-4 text-muted-foreground" />
                 <div>
                   <p className="text-xs text-muted-foreground">Durasi Pengerjaan</p>
-                  <p className="text-sm font-medium">{paket.durasi_menit ?? 60} Menit</p>
+                  <p className="text-sm font-medium">{paket.durasi_menit} Menit</p>
                 </div>
               </div>
               <div>
@@ -380,16 +402,14 @@ export function PaketSoalDetailPage({ id }: PaketSoalDetailPageProps) {
                 <Badge
                   className={`font-semibold text-xs border ${
                     STATUS_PAKET_SOAL_COLORS[paket.status] ||
-                    (paket.status === "PUBLISH" || paket.status === "Aktif"
+                    (paket.status === "PUBLISH"
                       ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300"
                       : "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300")
                   }`}
                 >
                   {paket.status === "PUBLISH"
                     ? "Aktif / Terbit"
-                    : paket.status === "DRAFT"
-                    ? "Draft"
-                    : paket.status}
+                    : "Draft"}
                 </Badge>
               </div>
               <div>

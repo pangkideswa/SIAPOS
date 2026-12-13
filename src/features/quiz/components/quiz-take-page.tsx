@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import {
@@ -33,7 +33,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
-import type { QuizAnswer } from "../types/quiz"
+import type {
+  QuizAnswer,
+  QuizExamData,
+  QuizExamParticipant,
+  QuizQuestion,
+  QuizStartPayload,
+} from "../types/quiz"
 import { detectSplitScreen, isFullscreenSupported } from "@/lib/anti-cheat"
 
 interface QuizTakePageProps {
@@ -43,10 +49,10 @@ interface QuizTakePageProps {
 export function QuizTakePage({ id }: QuizTakePageProps) {
   const router = useRouter()
   
-  const [quiz, setQuiz] = useState<any>(null)
-  const [participant, setParticipant] = useState<any>(null)
+  const [quiz, setQuiz] = useState<QuizExamData | null>(null)
+  const [participant, setParticipant] = useState<QuizExamParticipant | null>(null)
   const [totalSoal, setTotalSoal] = useState(0)
-  const [soalList, setSoalList] = useState<any[]>([])
+  const [soalList, setSoalList] = useState<QuizQuestion[]>([])
   
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<QuizAnswer[]>([])
@@ -84,7 +90,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         }
       }
       toast.info("Status kuis masih dibekukan. Silakan hubungi guru pengajar.")
-    } catch (e) {
+    } catch {
       toast.error("Gagal memeriksa status kunci kuis")
     } finally {
       setIsCheckingUnlock(false)
@@ -156,9 +162,17 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     async function loadQuiz() {
       try {
         const res = await fetch(`/api/exams/${id}/start`, { method: 'POST' })
-        const json = await res.json()
+        const json = (await res.json()) as {
+          success?: boolean
+          data?: QuizStartPayload
+          error?: string
+        }
         if (json.data || json.success) {
-          const payload = json.data || json;
+          const payload = json.data
+          if (!payload) {
+            toast.error("Data kuis tidak tersedia")
+            return
+          }
           const loadedExam = payload.exam
           setQuiz(loadedExam)
           setParticipant(payload.participant)
@@ -172,11 +186,11 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
             return
           }
 
-          let items: any[] = []
+          let items: QuizQuestion[] = []
           if (Array.isArray(loadedExam?.soal_items) && loadedExam.soal_items.length > 0) {
             items = loadedExam.soal_items
           } else if (loadedExam?.paket_soal?.items) {
-            items = loadedExam.paket_soal.items.map((i: any) => i.bank_soal || i)
+            items = loadedExam.paket_soal.items.map((item) => item.bank_soal || item)
           }
 
           if (loadedExam?.acak_urutan_soal && !loadedExam?.soal_items) {
@@ -188,9 +202,9 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
           
           // Load previous answers
           if (payload.participant?.answers) {
-             const prevAnswers = payload.participant.answers.map((a: any) => ({
-                soal_id: a.bank_soal_id,
-                jawaban: a.selected_option_id ? String(a.selected_option_id) : (a.jawaban_esai || ""),
+             const prevAnswers = payload.participant.answers.map((answer) => ({
+                soal_id: answer.bank_soal_id,
+                jawaban: answer.selected_option_id ? String(answer.selected_option_id) : (answer.jawaban_esai || ""),
                 ditandai: false
              }))
              setAnswers(prevAnswers)
@@ -203,7 +217,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         } else {
           toast.error(json.error || "Gagal memuat quiz")
         }
-      } catch (error) {
+      } catch {
         toast.error("Terjadi kesalahan jaringan")
       } finally {
         setIsLoading(false)
@@ -329,6 +343,37 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     }
   }, [isStarted, isFinished, isCurang, participant, violationCount])
 
+  const handleFinish = useCallback(async () => {
+    if (!participant) return
+    setShowFinishDialog(false)
+    setIsLoading(true)
+    try {
+      const payload = {
+        participant_id: participant.id,
+        action: "submit",
+      }
+      const res = await fetch("/api/exams/submit", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+      const json = (await res.json()) as {
+        data?: QuizExamParticipant
+        error?: string
+      }
+      if (res.ok && json.data?.status === "SELESAI") {
+        setParticipant(json.data)
+        setIsFinished(true)
+        if (document.fullscreenElement) document.exitFullscreen().catch(console.error)
+      } else {
+        toast.error(json.error || "Pengumpulan belum terkonfirmasi. Coba lagi.")
+      }
+    } catch {
+      toast.error("Gagal mengirim jawaban akhir")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [participant])
+
   useEffect(() => {
     if (!isStarted || isFinished) return
     if (timeLeft <= 0) {
@@ -346,7 +391,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
       })
     }, 1000)
     return () => clearInterval(timer)
-  }, [timeLeft, isStarted, isFinished])
+  }, [timeLeft, isStarted, isFinished, handleFinish])
 
   const startExam = async () => {
     const splitCheck = detectSplitScreen()
@@ -362,13 +407,16 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ start: true }),
       })
-      const result = await response.json()
+      const result = (await response.json()) as {
+        data?: QuizStartPayload
+        error?: string
+      }
       if (!response.ok || !result.data?.participant) {
         toast.error(result.error || "Kuis gagal dimulai")
         return
       }
       setParticipant(result.data.participant)
-      setSoalList(result.data.exam.soal_items)
+      setSoalList(result.data.exam.soal_items ?? [])
       setTimeLeft(result.data.remaining_seconds)
     } catch {
       toast.error("Koneksi terputus saat memulai kuis")
@@ -381,10 +429,18 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
   }
 
   const currentSoal = soalList[currentIndex]
+  const attachment = currentSoal?.lampiran
+  const attachmentUrl =
+    typeof attachment === "object" &&
+    attachment !== null &&
+    "url" in attachment &&
+    typeof attachment.url === "string"
+      ? attachment.url
+      : null
   const progress = soalList.length > 0 ? ((currentIndex + 1) / soalList.length) * 100 : 0
 
   const answeredCount = answers.filter(a => a.jawaban !== "").length
-  const bookmarkedIds = answers.filter((a) => (a as any).ditandai).map((a) => a.soal_id)
+  const bookmarkedIds = answers.filter((answer) => answer.ditandai).map((answer) => answer.soal_id)
 
   const handleAnswer = useCallback(async (jawaban: string) => {
     if (!currentSoal || !participant) return
@@ -395,7 +451,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
       if (existing) {
         return prev.map((a) => a.soal_id === currentSoal.id ? { ...a, jawaban } : a)
       }
-      return [...prev, { soal_id: currentSoal.id, jawaban, ditandai: false } as any]
+      return [...prev, { soal_id: currentSoal.id, jawaban, ditandai: false }]
     })
 
     // Auto save to backend
@@ -423,37 +479,10 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
     setAnswers((prev) => {
       const existing = prev.find((a) => a.soal_id === currentSoal.id)
       if (existing) {
-        return prev.map((a) => a.soal_id === currentSoal.id ? { ...a, ditandai: !(a as any).ditandai } : a)
+        return prev.map((answer) => answer.soal_id === currentSoal.id ? { ...answer, ditandai: !answer.ditandai } : answer)
       }
-      return [...prev, { soal_id: currentSoal.id, jawaban: "", ditandai: true } as any]
+      return [...prev, { soal_id: currentSoal.id, jawaban: "", ditandai: true }]
     })
-  }
-
-  async function handleFinish() {
-    setShowFinishDialog(false)
-    setIsLoading(true)
-    try {
-      const payload = {
-         participant_id: participant.id,
-         action: "submit"
-      }
-      const res = await fetch("/api/exams/submit", {
-         method: "POST",
-         body: JSON.stringify(payload)
-      })
-      const json = await res.json()
-      if (res.ok && json.data?.status === "SELESAI") {
-        setParticipant(json.data)
-        setIsFinished(true)
-        if (document.fullscreenElement) document.exitFullscreen().catch(console.error)
-      } else {
-        toast.error(json.error || "Pengumpulan belum terkonfirmasi. Coba lagi.")
-      }
-    } catch (e) {
-      toast.error("Gagal mengirim jawaban akhir")
-    } finally {
-      setIsLoading(false)
-    }
   }
 
   function formatTime(seconds: number) {
@@ -463,7 +492,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
   }
 
   function getSoalStatus(soalId: number) {
-    const answer = answers.find((a) => a.soal_id === soalId) as any
+    const answer = answers.find((item) => item.soal_id === soalId)
     if (!answer) return "belum"
     if (answer.ditandai) return "ditandai"
     if (answer.jawaban && answer.jawaban !== "") return "dijawab"
@@ -756,11 +785,14 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
                   </Button>
                 </div>
 
-                {currentSoal.lampiran && typeof currentSoal.lampiran === "object" && (currentSoal.lampiran as any).url && (
+                {attachmentUrl && (
                   <div className="rounded-lg overflow-hidden border bg-muted/20 p-2 flex justify-center">
-                    <img
-                      src={(currentSoal.lampiran as any).url}
+                    <Image
+                      src={attachmentUrl}
                       alt="Gambar Soal"
+                      width={1000}
+                      height={700}
+                      unoptimized
                       className="max-h-72 object-contain rounded"
                     />
                   </div>
@@ -770,7 +802,7 @@ export function QuizTakePage({ id }: QuizTakePageProps) {
 
                 {currentSoal.tipe_soal === "PILIHAN_GANDA" && currentSoal.options && (
                   <div className="space-y-3">
-                    {currentSoal.options.map((opt: any, i: number) => {
+                    {currentSoal.options.map((opt, i) => {
                       const letter = String.fromCharCode(65 + i)
                       const isSelected = answers.find((a) => a.soal_id === currentSoal.id)?.jawaban === String(opt.id)
                       return (

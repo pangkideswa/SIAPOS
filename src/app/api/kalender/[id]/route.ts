@@ -10,7 +10,7 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    const user = await requireApiUser("super_admin", "admin")
+    await requireApiUser("super_admin", "admin")
     const body = await request.json()
     const eventId = Number(id)
     
@@ -44,7 +44,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const user = await requireApiUser("super_admin", "admin")
+    await requireApiUser("super_admin", "admin")
     const eventId = Number(id)
     
     await prisma.kalenderEvent.delete({
