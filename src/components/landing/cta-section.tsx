@@ -39,7 +39,7 @@ export function CtaSection() {
             </a>
 
             <a
-              href="mailto:pangkiajaa@gmail.com?subject=Konsultasi%20SIAPOS&body=Halo%20Admin%20SIAPOS,%20saya%20ingin%20berkonsultasi%20seputar%20implementasi%20SIAPOS."
+              href="mailto:admin.siapos@gmail.com?subject=Konsultasi%20SIAPOS&body=Halo%20Admin%20SIAPOS,%20saya%20ingin%20berkonsultasi%20seputar%20implementasi%20SIAPOS."
               className="w-full sm:w-auto"
             >
               <Button

@@ -98,16 +98,21 @@ export function AuthVisualShowcase() {
 
       {/* BOTTOM FOOTNOTE */}
       <div className="relative z-10 pt-4 border-t border-white/15 text-xs text-white/80 text-center sm:text-left">
-        &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi | Created by{" "}
-        <Link
-          href="https://github.com/pangkideswa"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-white hover:underline"
-        >
-          PD-Dev
-        </Link>
-        .
+        <p>
+          &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi
+        </p>
+        <p className="mt-1">
+          Created by{" "}
+          <Link
+            href="https://github.com/pangkideswa"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-white hover:underline"
+          >
+            PD-Dev
+          </Link>
+          .
+        </p>
       </div>
     </div>
   )
