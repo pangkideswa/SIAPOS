@@ -49,6 +49,7 @@ export async function requestPasswordReset(email: string, apiKey: string) {
   if (!issued) return
 
   link.hash = `token=${id}.${secret}`
+  const logo = new URL("/icon-192.png", link.origin)
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -58,6 +59,19 @@ export async function requestPasswordReset(email: string, apiKey: string) {
         to: [issued.email],
         subject: "Atur ulang kata sandi SIAPOS",
         text: `Buka tautan ini untuk membuat kata sandi baru SIAPOS. Tautan berlaku 30 menit dan hanya bisa digunakan sekali.\n\n${link}\n\nJika kamu tidak meminta reset, abaikan email ini.`,
+        html: `<html lang="id">
+<body style="margin:0;padding:24px;background:#f1f5f9;color:#0f172a;font:16px Arial,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:auto;background:#ffffff;border-radius:16px">
+    <tr><td style="padding:28px">
+      <img src="${logo}" width="48" height="48" alt="Logo SIAPOS" style="display:block;border:0">
+      <h1 style="font-size:24px;margin:20px 0 12px">Atur ulang kata sandi SIAPOS</h1>
+      <p style="line-height:1.5">Gunakan tombol berikut untuk membuat kata sandi baru. Tautan berlaku 30 menit dan hanya bisa digunakan sekali.</p>
+      <p style="margin:24px 0"><a href="${link}" style="display:inline-block;padding:12px 20px;background:#1d4ed8;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:bold">Atur Ulang Kata Sandi</a></p>
+      <p style="font-size:14px;line-height:1.5">Jika kamu tidak meminta reset, abaikan email ini.</p>
+    </td></tr>
+  </table>
+</body>
+</html>`,
       }),
       signal: AbortSignal.timeout(8_000),
     })
