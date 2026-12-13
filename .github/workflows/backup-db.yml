@@ -1,0 +1,72 @@
+name: Database Backup
+
+on:
+  schedule:
+    # Setiap hari 19:00 UTC (02:00 WIB)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate secrets
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DIRECT_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DB_URL:-}" ]; then
+            echo "::error::Secret SUPABASE_DIRECT_URL belum diisi (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if [ -z "${PASSPHRASE:-}" ]; then
+            echo "::error::Secret BACKUP_ENCRYPTION_PASSPHRASE belum diisi."
+            exit 1
+          fi
+
+      - name: Dump database (schema public)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DIRECT_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          docker run --rm -e DB_URL -v "$PWD/artifacts:/out" --entrypoint sh postgres:17 -c \
+            'pg_dump --dbname="$DB_URL" --schema=public --format=custom --no-owner --no-privileges --file=/out/backup.dump'
+          mv artifacts/backup.dump "artifacts/siapos-$STAMP.dump"
+          ls -lh artifacts
+
+      - name: Encrypt archive
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -in "artifacts/siapos-$STAMP.dump" \
+            -out "artifacts/siapos-$STAMP.dump.enc" \
+            -pass env:PASSPHRASE
+          rm -f "artifacts/siapos-$STAMP.dump"
+          ls -lh artifacts
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: siapos-db-backup
+          path: artifacts/*.enc
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          echo "### Backup database selesai" >> "$GITHUB_STEP_SUMMARY"
+          echo "File: \`siapos-$STAMP.dump.enc\` (retensi 90 hari)" >> "$GITHUB_STEP_SUMMARY"
