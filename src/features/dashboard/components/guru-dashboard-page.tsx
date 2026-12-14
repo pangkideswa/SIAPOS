@@ -109,7 +109,7 @@ export function GuruDashboardPage() {
   const { data: schedules } = useSchedules({ hari: todayHari })
   const { data: announcementsData } = useAnnouncements()
 
-  const kelasMengajar = kelasMengajarData ?? []
+  const kelasMengajar = (kelasMengajarData ?? []).filter((kelas) => kelas.status === "Aktif")
   const materiByGuru = (materiData ?? []).filter((m) => m.status === "Publish")
   const tugasByGuru = tugasData ?? []
   const tugasAktif = tugasByGuru.filter((t) => t.status === "Dipublikasikan")

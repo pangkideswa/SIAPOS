@@ -3,7 +3,7 @@ import { getCurrentRole, getCurrentUser, type SessionUser } from "@/auth/session
 import { AppError } from "@/lib/api-utils"
 import type { UserRole } from "@/types/auth"
 import { headers } from "next/headers"
-import { hasModuleAccess } from "@/auth/module-policy"
+import { hasModuleAccess, hasScopedClassroomReadAccess } from "@/auth/module-policy"
 
 export async function hasRole(...roles: UserRole[]): Promise<boolean> {
   const role = await getCurrentRole()
@@ -31,8 +31,10 @@ async function requireRoleWithAccess(
   if (!roles.includes(user.role)) {
     throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
   }
-  const path = (await headers()).get("x-siapos-path")
-  if (path && !hasModuleAccess(user.role, user.modules, path) && !allow?.(user, path)) {
+  const requestHeaders = await headers()
+  const path = requestHeaders.get("x-siapos-path")
+  if (path && !hasModuleAccess(user.role, user.modules, path) && !allow?.(user, path) &&
+      !hasScopedClassroomReadAccess(user.role, user.modules, path, requestHeaders.get("x-siapos-method"))) {
     throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
   }
   return user

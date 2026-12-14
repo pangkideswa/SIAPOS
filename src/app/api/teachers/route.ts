@@ -18,11 +18,11 @@ export async function GET(request: NextRequest) {
       "per_page",
     ].some((key) => searchParams.has(key))
 
+    const teacherId = isAdmin(user) ? undefined : (await getTeacherProfile(user))?.id ?? null
     if (!hasFilters) {
-      const teachers = await teacherService.getAll()
-      if (isAdmin(user)) return ok(teachers)
-      const teacher = await getTeacherProfile(user)
-      return ok(teacher ? teachers.filter((item) => item.id === teacher.id) : [])
+      if (teacherId === undefined) return ok(await teacherService.getAll())
+      const teacher = teacherId === null ? null : await teacherService.getById(teacherId)
+      return ok(teacher ? [teacher] : [])
     }
 
     const teachers = await teacherService.getAllPaginated({
@@ -36,11 +36,7 @@ export async function GET(request: NextRequest) {
       per_page: searchParams.get("per_page")
         ? Number(searchParams.get("per_page"))
         : undefined,
-    })
-    if (!isAdmin(user)) {
-      const teacher = await getTeacherProfile(user)
-      return ok({ ...teachers, data: teacher ? teachers.data.filter((item) => item.id === teacher.id) : [] })
-    }
+    }, teacherId)
     return ok(teachers)
   } catch (error) {
     return apiError(error)

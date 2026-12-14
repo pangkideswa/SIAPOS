@@ -91,6 +91,7 @@ export default NextAuth(authConfig).auth((req) => {
   }
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set("x-siapos-path", pathname)
+  requestHeaders.set("x-siapos-method", req.method)
   const next = () => NextResponse.next({ request: { headers: requestHeaders } })
   
   // Rate Limiting harus dijalankan SEBELUM isStaticAsset

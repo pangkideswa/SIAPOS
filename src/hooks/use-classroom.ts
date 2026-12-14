@@ -125,9 +125,7 @@ export function useClassroom() {
         if (!user) return undefined
         return teachers.find((g) => g.user_id === user.id)
           ?? teachers.find((g) => user.nip && g.nip === user.nip)
-          ?? teachers.find(
-            (g) => g.nama_lengkap.toLowerCase() === user.name.toLowerCase()
-          )
+          ?? teachers.find((g) => user.email && g.email.toLowerCase() === user.email.toLowerCase())
       }
 
       const getKelasSayaByGuru = (guruNama: string): KelasMengajar[] =>
@@ -141,7 +139,8 @@ export function useClassroom() {
         return teachingClasses.filter(
           (km) =>
             km.status === "Aktif" &&
-            (km.teacher_id === guru.id || km.guru_nama === guru.nama_lengkap)
+            (km.teacher_id === guru.id ||
+              (km.teacher_id == null && km.guru_nama.toLowerCase() === guru.nama_lengkap.toLowerCase()))
         )
       }
 

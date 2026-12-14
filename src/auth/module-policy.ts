@@ -81,6 +81,15 @@ export function hasModuleAccess(role: UserRole, modules: readonly string[], path
   return requiredModule === null || modules.includes(requiredModule)
 }
 
+export function hasScopedClassroomReadAccess(
+  role: UserRole, modules: readonly string[], path: string, method: string | null
+): boolean {
+  if (role !== "guru" || method !== "GET") return false
+  if (path === "/api/teaching-classes" && modules.includes("dashboard")) return true
+  return modules.includes("kelas") &&
+    /^\/api\/(teachers|teaching-classes)(\/\d+)?$/.test(path)
+}
+
 export function isAllowedModule(value: string): value is AppModule {
   return (APP_MODULES as readonly string[]).includes(value)
 }
