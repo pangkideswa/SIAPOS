@@ -96,3 +96,27 @@ export async function getWebViewLink(fileId: string): Promise<string> {
     throw new Error("Failed to get file link")
   }
 }
+
+export async function downloadSubmissionFromDrive(
+  fileId: string, studentId: number, assignmentId: number, maxBytes: number
+): Promise<Buffer | null> {
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
+  if (!folderId) return null
+
+  const { drive } = getDriveAuth()
+  const { data: file } = await drive.files.get({
+    fileId,
+    fields: "name,parents,size,trashed",
+  }, { timeout: 15_000 })
+  const prefix = `submission_${studentId}_${assignmentId}_`
+  const size = Number(file.size)
+  if (file.trashed || !file.parents?.includes(folderId) || !file.name?.startsWith(prefix) ||
+      !Number.isSafeInteger(size) || size <= 0 || size > maxBytes) return null
+
+  const response = await drive.files.get({ fileId, alt: "media" }, {
+    responseType: "arraybuffer",
+    timeout: 15_000,
+  })
+  const bytes = Buffer.from(response.data as ArrayBuffer)
+  return bytes.length <= maxBytes ? bytes : null
+}

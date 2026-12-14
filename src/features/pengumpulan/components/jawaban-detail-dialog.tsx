@@ -55,6 +55,7 @@ export function JawabanDetailDialog({
   const [feedback, setFeedback] = useState("")
   const [isSaving, setIsSaving] = useState(false)
   const [isAIGrading, setIsAIGrading] = useState(false)
+  const [manualReview, setManualReview] = useState<{ submissionId: number; message: string } | null>(null)
   const gradeMutation = useGradeSubmission()
 
   function handleOpen(isOpen: boolean) {
@@ -68,7 +69,7 @@ export function JawabanDetailDialog({
   async function handleSaveNilai() {
     if (!submission) return
     const parsed = Number(nilai)
-    if (isNaN(parsed) || parsed < 0 || parsed > nilaiMaksimal) {
+    if (!nilai.trim() || !Number.isInteger(parsed) || parsed < 0 || parsed > nilaiMaksimal) {
       toast.error("Nilai tidak valid", {
         description: `Nilai harus antara 0 dan ${nilaiMaksimal}.`,
       })
@@ -91,44 +92,23 @@ export function JawabanDetailDialog({
   }
 
   async function handleAIGrading() {
+    if (!submission) return
+    const submissionId = submission.id
     setIsAIGrading(true)
     try {
-      const prompt = `Berikan simulasi koreksi tugas untuk siswa. Anggap siswa mengerjakan dengan cukup baik.
-Format jawaban persis seperti ini (harus 2 baris):
-NILAI: [angka acak antara 75-${nilaiMaksimal}]
-ULASAN: [ulasan 2 kalimat yang memotivasi dan spesifik tentang kelebihan dan 1 area perbaikan]`
-
-      const response = await fetch("/api/ai/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      })
-
+      const response = await fetch(`/api/submissions/${submissionId}/ai-grade`, { method: "POST" })
       const json = await response.json()
-      if (!response.ok) throw new Error(json.details || json.error || "Gagal menghubungi AI")
+      if (!response.ok) throw new Error(json.message || "Gagal menghubungi AI")
 
-      // Parsing hasil balasan AI
-      // Contoh:
-      // NILAI: 85
-      // ULASAN: Tugas dikerjakan dengan sangat baik...
-      const text = json.result || ""
-      
-      const nilaiMatch = text.match(/NILAI:\s*(\d+)/i)
-      const ulasanMatch = text.match(/ULASAN:\s*([\s\S]+)/i)
-
-      if (nilaiMatch && nilaiMatch[1]) {
-        let n = parseInt(nilaiMatch[1], 10)
-        if (n > nilaiMaksimal) n = nilaiMaksimal
-        setNilai(String(n))
-      }
-      
-      if (ulasanMatch && ulasanMatch[1]) {
-        setFeedback(ulasanMatch[1].trim())
-      } else {
-        setFeedback(text) // fallback kalau format tidak cocok
+      if (json.data.status === "manual") {
+        setManualReview({ submissionId, message: json.data.message })
+        return
       }
 
-      toast.success("AI berhasil memberikan rekomendasi nilai & ulasan!")
+      setManualReview(null)
+      setNilai(String(json.data.score))
+      setFeedback(json.data.feedback)
+      toast.success("Rekomendasi AI siap ditinjau sebelum nilai disimpan.")
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal memanggil AI.")
     } finally {
@@ -259,6 +239,9 @@ ULASAN: [ulasan 2 kalimat yang memotivasi dan spesifik tentang kelebihan dan 1 a
               )}
             </div>
           </div>
+          {manualReview?.submissionId === submission.id && (
+            <p role="status" className="text-sm text-muted-foreground">{manualReview.message}</p>
+          )}
         </ResponsiveDialogBody>
 
         <ResponsiveDialogFooter>
