@@ -26,6 +26,7 @@ type Directory = {
 type Row = {
   studentId: number; nama: string; kelas: string; participantId: number | null
   status: string; violations: number; answered: number
+  canUnlock: boolean
   resetStartedAt: string | null
 }
 type Exam = {
@@ -39,7 +40,6 @@ type SessionToken = { code: string; expiresAt: string }
 type Monitor = {
   monitor: Exam[]; serverTime: string; canManageToken: boolean; canReleaseToken: boolean
   sessionToken: SessionToken | null
-  canUseMonitorActions: boolean
 }
 type Draft = {
   action: "slot" | "link"
@@ -576,7 +576,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                       ? <Badge variant="destructive">{row.violations}</Badge>
                       : <span className="text-muted-foreground">0</span>}</td>
                     <td className="asas-participant-actions px-3 py-2">
-                      {current.canUseMonitorActions && row.exam.active && row.participantId !== null && (row.status === "CURANG" || row.resetStartedAt) && (
+                      {row.exam.active && row.participantId !== null && (row.canUnlock || row.resetStartedAt) && (
                         <DropdownMenu>
                           <DropdownMenuTrigger
                             aria-label={`Aksi untuk ${row.nama}`}
@@ -586,7 +586,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                             <MoreVertical className="size-4" aria-hidden="true" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
-                            {row.status === "CURANG" && (
+                            {row.canUnlock && (
                               <DropdownMenuItem onClick={() => void unlock(row.participantId!)}>Buka Kunci</DropdownMenuItem>
                             )}
                             {row.resetStartedAt && sessionId !== null && (

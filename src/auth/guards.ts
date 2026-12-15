@@ -14,7 +14,7 @@ export function requireRole(...roles: UserRole[]): Promise<SessionUser> {
   return requireRoleWithAccess(roles)
 }
 
-export function requireAsasMonitorRead(): Promise<SessionUser> {
+export function requireAsasMonitorAccess(): Promise<SessionUser> {
   return requireRoleWithAccess(["admin", "super_admin", "guru"], (user, path) =>
     path === "/api/asas-monitor" && user.role === "guru" && user.modules.includes("cbt")
   )
