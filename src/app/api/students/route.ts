@@ -3,7 +3,7 @@ import { NextRequest } from "next/server"
 import { studentService } from "@/services/student.service"
 import { ok, created, apiError, parseWithSchema } from "@/lib/api-utils"
 import { studentSchema } from "@/lib/validations/student.schemas"
-import { allowedClassNamesFor, getStudentProfile, isAdmin, requireAdmin, requireApiUser } from "@/auth/api-authorization"
+import { allowedClassNamesFor, allowedClassroomIdsFor, getStudentProfile, isAdmin, requireAdmin, requireApiUser } from "@/auth/api-authorization"
 import type { SiswaFormData } from "@/features/siswa/types/siswa"
 
 export async function GET(request: NextRequest) {
@@ -26,8 +26,20 @@ export async function GET(request: NextRequest) {
       if (user.role === "siswa") {
         return ok(student ? students.filter((item) => item.id === student.id) : [])
       }
-      const allowedClasses = await allowedClassNamesFor(user)
-      return ok(students.filter((item) => allowedClasses.has(item.kelas)))
+      const [allowedClasses, allowedClassroomIds] = await Promise.all([
+        allowedClassNamesFor(user),
+        allowedClassroomIdsFor(user),
+      ])
+      const normalizedAllowedClasses = new Set(
+        [...allowedClasses].map((name) => name.trim().toLowerCase())
+      )
+      return ok(
+        students.filter(
+          (item) =>
+            (item.classroom_id != null && allowedClassroomIds.has(item.classroom_id)) ||
+            normalizedAllowedClasses.has(item.kelas.trim().toLowerCase())
+        )
+      )
     }
 
     const jurusanId = searchParams.get("jurusan_id")

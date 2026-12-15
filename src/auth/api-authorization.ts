@@ -401,13 +401,51 @@ export async function allowedClassNamesFor(user: ApiUser): Promise<Set<string>> 
       : { teacher_id: teacherId }
     const rows = await prisma.teachingClass.findMany({
       where,
-      select: { kelas: true },
+      select: { kelas: true, classroom: { select: { name: true } } },
     })
-    return new Set(rows.map((row) => row.kelas).filter((kelas): kelas is string => !!kelas))
+    const names = new Set<string>()
+    for (const row of rows) {
+      if (row.kelas) names.add(row.kelas)
+      if (row.classroom?.name) names.add(row.classroom.name)
+    }
+    return names
   }
   if (user.role === "siswa") {
     const student = await getStudentProfile(user)
     return new Set(student?.kelas ? [student.kelas] : [])
+  }
+  return new Set()
+}
+
+export async function allowedClassroomIdsFor(user: ApiUser): Promise<Set<number>> {
+  if (isAdmin(user)) {
+    const rows = await prisma.classroom.findMany({ select: { id: true } })
+    return new Set(rows.map((row) => row.id))
+  }
+  if (user.role === "guru") {
+    const teacherId = await requireTeacherId(user)
+    const teacher = await getTeacherProfile(user)
+    const where = teacher?.nama_lengkap
+      ? {
+          OR: [
+            { teacher_id: teacherId },
+            { teacher_id: null, guru_nama: teacher.nama_lengkap },
+          ],
+        }
+      : { teacher_id: teacherId }
+    const rows = await prisma.teachingClass.findMany({
+      where,
+      select: { classroom_id: true },
+    })
+    return new Set(
+      rows
+        .map((row) => row.classroom_id)
+        .filter((id): id is number => id != null)
+    )
+  }
+  if (user.role === "siswa") {
+    const student = await getStudentProfile(user)
+    return new Set(student?.classroom_id != null ? [student.classroom_id] : [])
   }
   return new Set()
 }

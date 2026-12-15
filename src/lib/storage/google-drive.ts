@@ -1,7 +1,23 @@
 import { google } from "googleapis"
+import { AppError } from "@/lib/api-utils"
 
-// Setup Google Drive Auth with OAuth2 (Refresh Token)
 const getDriveAuth = () => {
+  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL
+  const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n")
+
+  if (clientEmail && privateKey) {
+    const jwtClient = new google.auth.JWT({
+      email: clientEmail,
+      key: privateKey,
+      scopes: ["https://www.googleapis.com/auth/drive"],
+    })
+
+    return {
+      drive: google.drive({ version: "v3", auth: jwtClient }),
+      auth: jwtClient,
+    }
+  }
+
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.GDRIVE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET || process.env.GDRIVE_CLIENT_SECRET
   const refreshToken = process.env.GOOGLE_REFRESH_TOKEN || process.env.GDRIVE_REFRESH_TOKEN
@@ -22,7 +38,7 @@ const getDriveAuth = () => {
 
   return {
     drive: google.drive({ version: "v3", auth: oauth2Client }),
-    oauth2Client
+    auth: oauth2Client,
   }
 }
 
@@ -32,7 +48,7 @@ export async function createResumableUpload(
   size: number,
   origin: string | null
 ): Promise<{ uploadUrl: string }> {
-  const { oauth2Client } = getDriveAuth()
+  const { auth } = getDriveAuth()
   const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
 
   if (!folderId) {
@@ -44,7 +60,7 @@ export async function createResumableUpload(
     parents: [folderId],
   })
 
-  const tokenInfo = await oauth2Client.getAccessToken()
+  const tokenInfo = await auth.getAccessToken()
   const token = tokenInfo.token
 
   if (!token) {
@@ -92,7 +108,19 @@ export async function getWebViewLink(fileId: string): Promise<string> {
     })
     return file.data.webViewLink || ""
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
     console.error("Error getting file link from Google Drive:", error)
-    throw new Error("Failed to get file link")
+    throw new AppError(`Gagal mengambil tautan file dari Google Drive: ${message}`, 502)
   }
+}
+
+export async function downloadDriveFile(fileId: string): Promise<Buffer> {
+  const { drive } = getDriveAuth()
+
+  const response = await drive.files.get(
+    { fileId, alt: "media" },
+    { responseType: "arraybuffer" }
+  )
+
+  return Buffer.from(response.data as unknown as ArrayBuffer)
 }

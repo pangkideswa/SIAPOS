@@ -264,7 +264,7 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <button className="focus:outline-none rounded-full transition-transform active:scale-95">
+              <button className="outline-none rounded-full transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 <Avatar className="h-8 w-8 ring-2 ring-primary/20 hover:ring-primary/40 transition-colors cursor-pointer">
                   <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
                     {user?.name ? getInitials(user.name) : "?"}

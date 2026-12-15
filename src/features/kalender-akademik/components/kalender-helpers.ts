@@ -1,5 +1,11 @@
-export function formatDateID(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00")
+export function formatDateID(dateStr: string | null | undefined): string {
+  if (!dateStr) return "-"
+  const trimmed = dateStr.trim()
+  if (!trimmed) return "-"
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? new Date(`${trimmed}T00:00:00`)
+    : new Date(trimmed)
+  if (Number.isNaN(d.getTime())) return "-"
   return d.toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "short",

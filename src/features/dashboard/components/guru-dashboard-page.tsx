@@ -58,7 +58,10 @@ function formatRelativeTime(timestamp: string): string {
 }
 
 function formatDateShort(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("id-ID", {
+  if (!dateStr) return "-"
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return "-"
+  return d.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -316,12 +319,12 @@ export function GuruDashboardPage() {
       {/* 3. ROW 2: JADWAL MENGAJAR HARI INI & AKTIVITAS PENGUMPULAN SISWA */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Jadwal Mengajar Hari Ini */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                  <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
                     <Calendar className="h-4 w-4" />
                   </div>
                   <span>Jadwal Mengajar Hari Ini</span>
@@ -331,14 +334,14 @@ export function GuruDashboardPage() {
                 </CardDescription>
               </div>
               <Link href="/guru/jadwal-pelajaran">
-                <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 h-8 rounded-xl gap-1">
+                <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                   Semua
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             {jadwalHariIni.length > 0 ? (
               <div className="space-y-2.5">
                 {jadwalHariIni.map((jadwal) => (
@@ -380,12 +383,12 @@ export function GuruDashboardPage() {
         </Card>
 
         {/* Aktivitas Pengumpulan Tugas Siswa */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-orange/10 text-orange">
+                  <div className="p-2 rounded-xl bg-orange/10 text-orange border border-orange/20">
                     <Send className="h-4 w-4" />
                   </div>
                   <span>Aktivitas Pengumpulan</span>
@@ -394,12 +397,12 @@ export function GuruDashboardPage() {
                   Pengumpulan tugas siswa terbaru
                 </CardDescription>
               </div>
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-xs font-bold rounded-full">
+              <Badge className="bg-primary/10 text-primary border border-primary/25 text-xs font-bold rounded-full">
                 {pengumpulanTerbaru.length} Terbaru
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             {pengumpulanTerbaru.length > 0 ? (
               <div className="space-y-2.5">
                 {pengumpulanTerbaru.map((p) => (
@@ -439,21 +442,21 @@ export function GuruDashboardPage() {
       </div>
 
       {/* 4. ROW 3: TUGAS MENUNGGU PENILAIAN */}
-      <Card className="rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-        <CardHeader className="pb-4 border-b border-border/60">
+      <Card className="rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+        <CardHeader className="py-4 border-b border-border bg-muted/20">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
+              <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20">
                   <Award className="h-4 w-4" />
                 </div>
                 <span>Tugas Menunggu Penilaian</span>
               </CardTitle>
               <CardDescription className="text-xs font-medium mt-0.5">
-                Daftar tugas dengan berkas siswa yang belum dinilai
+                Berkas siswa yang belum dinilai
               </CardDescription>
             </div>
-            <Badge className="bg-rose-500/10 text-rose-600 border-rose-500/20 text-xs font-bold rounded-full">
+            <Badge className="bg-rose-500/10 text-rose-600 border border-rose-500/25 text-xs font-bold rounded-full px-3 py-1">
               {belumDinilai.length} Berkas Menunggu
             </Badge>
           </div>
@@ -462,7 +465,7 @@ export function GuruDashboardPage() {
           <div className="overflow-x-auto">
             <table role="table" className="mobile-table-cards w-full text-xs sm:text-sm md:min-w-[560px]">
               <thead>
-                <tr className="bg-muted/40 border-b border-border/60">
+                <tr className="bg-muted/50 border-b border-border">
                   <th className="text-left px-5 py-3 font-bold text-muted-foreground">
                     Judul Tugas
                   </th>
@@ -480,11 +483,11 @@ export function GuruDashboardPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border">
                 {tugasUntukDinilai.map((tugas) => (
                   <tr
                     key={tugas.id}
-                    className="hover:bg-muted/30 transition-colors"
+                    className="hover:bg-muted/35 transition-colors"
                   >
                     <td className="px-5 py-3.5">
                       <p className="font-bold text-foreground">{tugas.judul}</p>
@@ -493,15 +496,15 @@ export function GuruDashboardPage() {
                       </p>
                     </td>
                     <td className="px-4 py-3.5 hidden sm:table-cell">
-                      <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-xs font-bold">
                         {tugas.kelas}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5" data-label="Pengumpulan">
                       <span className="font-bold text-foreground">
                         {tugas.jumlah_pengumpulan}
                       </span>
-                      <span className="text-xs text-rose-600 font-medium ml-1.5">
+                      <span className="text-xs text-rose-600 font-semibold ml-1.5">
                         ({tugas.belum_dinilai} belum dinilai)
                       </span>
                     </td>
@@ -512,7 +515,7 @@ export function GuruDashboardPage() {
                       <Link href={`/guru/pengumpulan/${tugas.id}`}>
                         <Button
                           size="sm"
-                          className="bg-primary hover:bg-primary/90 text-white font-bold h-8 px-3.5 rounded-xl gap-1 active:scale-95 transition-all"
+                          className="bg-primary hover:bg-primary/90 text-white font-bold h-8 px-3.5 rounded-xl gap-1 shadow-xs active:scale-95 transition-all"
                         >
                           <span>Nilai</span>
                           <ChevronRight className="h-3.5 w-3.5" />
@@ -541,53 +544,54 @@ export function GuruDashboardPage() {
       {/* 5. ROW 4: KELAS AKTIF & PENGUMUMAN SEKOLAH */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Kelas Aktif Mengajar */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
                     <GraduationCap className="h-4 w-4" />
                   </div>
                   <span>Kelas Aktif Mengajar</span>
                 </CardTitle>
                 <CardDescription className="text-xs font-medium mt-0.5">
-                  Daftar kelas pengampu tahun ajaran ini
+                  Tahun ajaran berjalan
                 </CardDescription>
               </div>
               <Link href="/guru/kelas">
-                <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 h-8 rounded-xl gap-1">
+                <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                   Lihat semua
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             {kelasMengajar.length > 0 ? (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {kelasMengajar.map((kelas) => (
-                  <div
+                  <Link
                     key={kelas.id}
-                    className="flex items-center gap-3.5 p-3 sm:p-3.5 rounded-2xl border border-border/80 bg-card hover:bg-muted/40 transition-colors"
+                    href={`/guru/kelas/${kelas.id}`}
+                    className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-border bg-background/60 hover:bg-primary/[0.03] hover:border-primary/40 transition-all group"
                   >
-                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary shrink-0 border border-primary/20">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary shrink-0 border border-primary/25">
                       <GraduationCap className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-foreground truncate">{kelas.kelas}</p>
+                      <p className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">{kelas.kelas}</p>
                       <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">
                         {kelas.mata_pelajaran}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-muted border border-border text-foreground shrink-0">
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-muted border border-border text-foreground shrink-0">
                       {kelas.semester}
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-border/80 bg-muted/20">
+              <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-border bg-muted/20">
                 <GraduationCap className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
                 <p className="text-xs sm:text-sm font-semibold text-foreground">
                   Tidak ada kelas mengajar aktif
@@ -598,42 +602,42 @@ export function GuruDashboardPage() {
         </Card>
 
         {/* Pengumuman Terbaru Sekolah */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/60">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
+                <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20">
                     <Megaphone className="h-4 w-4" />
                   </div>
                   <span>Pengumuman Sekolah</span>
                 </CardTitle>
                 <CardDescription className="text-xs font-medium mt-0.5">
-                  Informasi resmi khusus dewan guru
+                  Informasi resmi dewan guru
                 </CardDescription>
               </div>
               <Link href="/guru/pengumuman">
-                <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 h-8 rounded-xl gap-1">
+                <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                   Lihat semua
-                  <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>
           </CardHeader>
-          <CardContent className="pt-3">
-            <div className="divide-y divide-border/60">
+          <CardContent className="px-5 py-2">
+            <div className="divide-y divide-border">
               {announcements.map((announcement) => (
                 <button
                   key={announcement.id}
                   type="button"
                   onClick={() => router.push(`/guru/pengumuman/${announcement.id}`)}
-                  className="w-full text-left group py-3.5 hover:bg-muted/40 px-3 -mx-3 rounded-2xl transition-all"
+                  className="w-full text-left group py-3.5 first:pt-3 last:pb-1 hover:bg-muted/40 px-3 -mx-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         {announcement.pinned && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/25">
                             <Pin className="h-3 w-3" />
                             Disematkan
                           </span>
@@ -657,10 +661,10 @@ export function GuruDashboardPage() {
                         <span>&bull;</span>
                         <span>{announcement.penulis}</span>
                         <span>&bull;</span>
-                        <span>{formatDateID(announcement.tanggal_publish)}</span>
+                        <span>{formatDateID(announcement.tanggal_publish || announcement.created_at)}</span>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-1 transition-all shrink-0 mt-1" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-colors shrink-0 mt-1" />
                   </div>
                 </button>
               ))}

@@ -131,6 +131,20 @@ export async function uploadFile(
 }
 
 /**
+ * Downloads a file from Supabase Storage as a Buffer.
+ */
+export async function downloadFile(bucket: BucketName, filePath: string): Promise<Buffer> {
+  const supabase = getSupabaseAdmin()
+  const { data, error } = await supabase.storage.from(bucket).download(filePath)
+
+  if (error) {
+    throw new Error(`Failed to download file from bucket ${bucket}: ${error.message}`)
+  }
+
+  return Buffer.from(await data.arrayBuffer())
+}
+
+/**
  * Deletes a file from Supabase Storage.
  */
 export async function deleteFile(bucket: BucketName, filePath: string): Promise<void> {

@@ -108,27 +108,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {/* Subtle Tech Dot Matrix */}
         <div className="absolute inset-0 bg-[radial-gradient(#80808012_1px,transparent_1px)] [background-size:24px_24px]" />
 
-        {/* Soft Dynamic Ambient Glowing Aurora Blobs */}
-        <motion.div
-          animate={{
-            scale: [1, 1.25, 1],
-            opacity: [0.12, 0.22, 0.12],
-            x: [0, 30, 0],
-            y: [0, -20, 0],
-          }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[15%] -left-[10%] w-[500px] h-[500px] rounded-full bg-primary/20 blur-[130px]"
-        />
-        <motion.div
-          animate={{
-            scale: [1.2, 1, 1.2],
-            opacity: [0.08, 0.16, 0.08],
-            x: [0, -30, 0],
-            y: [0, 20, 0],
-          }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute -bottom-[15%] -right-[10%] w-[500px] h-[500px] rounded-full bg-orange/15 blur-[140px]"
-        />
+        {/* Soft ambient color washes (static depth, no loop) */}
+        <div className="absolute -top-[15%] -left-[10%] w-[500px] h-[500px] rounded-full bg-primary/20 blur-[130px]" />
+        <div className="absolute -bottom-[15%] -right-[10%] w-[500px] h-[500px] rounded-full bg-orange/15 blur-[140px]" />
       </div>
 
       <Sidebar open={sidebarOpen} onOpenChange={setSidebarOpen} />

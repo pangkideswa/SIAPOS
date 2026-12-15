@@ -91,44 +91,40 @@ export function JawabanDetailDialog({
   }
 
   async function handleAIGrading() {
+    if (!submission) return
     setIsAIGrading(true)
     try {
-      const prompt = `Berikan simulasi koreksi tugas untuk siswa. Anggap siswa mengerjakan dengan cukup baik.
-Format jawaban persis seperti ini (harus 2 baris):
-NILAI: [angka acak antara 75-${nilaiMaksimal}]
-ULASAN: [ulasan 2 kalimat yang memotivasi dan spesifik tentang kelebihan dan 1 area perbaikan]`
-
-      const response = await fetch("/api/ai/generate", {
+      const response = await fetch(`/api/submissions/${submission.id}/ai-grade`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
       })
 
       const json = await response.json()
-      if (!response.ok) throw new Error(json.details || json.error || "Gagal menghubungi AI")
-
-      // Parsing hasil balasan AI
-      // Contoh:
-      // NILAI: 85
-      // ULASAN: Tugas dikerjakan dengan sangat baik...
-      const text = json.result || ""
-      
-      const nilaiMatch = text.match(/NILAI:\s*(\d+)/i)
-      const ulasanMatch = text.match(/ULASAN:\s*([\s\S]+)/i)
-
-      if (nilaiMatch && nilaiMatch[1]) {
-        let n = parseInt(nilaiMatch[1], 10)
-        if (n > nilaiMaksimal) n = nilaiMaksimal
-        setNilai(String(n))
-      }
-      
-      if (ulasanMatch && ulasanMatch[1]) {
-        setFeedback(ulasanMatch[1].trim())
-      } else {
-        setFeedback(text) // fallback kalau format tidak cocok
+      if (!response.ok) {
+        throw new Error(json.message || json.error || "Gagal menghubungi AI")
       }
 
-      toast.success("AI berhasil memberikan rekomendasi nilai & ulasan!")
+      const result = json.data as {
+        nilai: number
+        feedback: string
+        sumber?: {
+          catatan?: boolean
+          file?: string | null
+          file_nama?: string | null
+        }
+      }
+
+      setNilai(String(result.nilai))
+      setFeedback(result.feedback)
+
+      const sumberParts: string[] = []
+      if (result.sumber?.catatan) sumberParts.push("catatan siswa")
+      if (result.sumber?.file) sumberParts.push(`file ${result.sumber.file}`)
+
+      toast.success("AI berhasil menilai isi jawaban", {
+        description: sumberParts.length
+          ? `Dinilai dari ${sumberParts.join(" + ")}. Periksa lalu simpan.`
+          : "Periksa hasilnya lalu simpan.",
+      })
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal memanggil AI.")
     } finally {

@@ -76,7 +76,7 @@ function DeadlineBadge({ days }: { days: number }) {
     )
   if (days === 0)
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold shrink-0 bg-orange/15 text-orange border-orange/30 animate-pulse">
+      <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold shrink-0 bg-orange/15 text-orange border-orange/30">
         <span>Hari ini</span>
       </span>
     )
@@ -240,11 +240,11 @@ export function SiswaDashboardPage() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
-              Halo, {siswaName}
+              Ringkasan Belajar
             </h1>
 
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Portal akademik <strong>SIAPOS</strong>. Hari ini{" "}
+              Portal akademik <strong>SIAPOS</strong> untuk {siswaName}. Hari ini{" "}
               <span className="text-foreground font-semibold">{getTodayIndonesian()}</span>.
             </p>
           </div>
@@ -253,9 +253,9 @@ export function SiswaDashboardPage() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
             <Link href="/siswa/cbt" className="w-full sm:w-auto">
               <Button
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-all group"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-colors group"
               >
-                <ShieldCheck className="h-4 w-4 text-emerald-300 transition-transform group-hover:scale-105" />
+                <ShieldCheck className="h-4 w-4 text-emerald-300 " />
                 <span>Ruang Ujian CBT</span>
               </Button>
             </Link>
@@ -263,7 +263,7 @@ export function SiswaDashboardPage() {
             <Link href="/siswa/jadwal-pelajaran" className="w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-all"
+                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-colors"
               >
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span>Jadwal KBM</span>
@@ -287,7 +287,7 @@ export function SiswaDashboardPage() {
               className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl group"
             >
               <Card className={cn(
-                "h-full rounded-3xl bg-card/90 border border-border/80 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 overflow-hidden relative",
+                "h-full rounded-3xl bg-card/90 border border-border/80 transition-[box-shadow,border-color] duration-200 hover:shadow-md overflow-hidden relative",
                 stat.borderHover
               )}>
                 <CardContent className="p-4 sm:p-5 flex flex-col justify-between h-full">
@@ -296,7 +296,7 @@ export function SiswaDashboardPage() {
                       {stat.title}
                     </span>
                     <div className={cn(
-                      "p-2.5 rounded-2xl transition-transform group-hover:scale-105",
+                      "p-2.5 rounded-2xl ",
                       stat.bg,
                       stat.color
                     )}>
@@ -305,7 +305,7 @@ export function SiswaDashboardPage() {
                   </div>
 
                   <div>
-                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight group-hover:text-primary transition-colors">
+                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight tabular-nums group-hover:text-primary transition-colors">
                       {stat.value}
                     </div>
                     <p className="text-[11px] text-muted-foreground font-medium mt-1 truncate">
@@ -322,12 +322,12 @@ export function SiswaDashboardPage() {
       {/* 3. ROW 2: JADWAL HARI INI & TUGAS DEADLINE TERDEKAT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Jadwal Pelajaran Hari Ini (Left Column) */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                  <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
                     <Clock className="h-4 w-4" />
                   </div>
                   <span>Jadwal Hari Ini</span>
@@ -337,14 +337,14 @@ export function SiswaDashboardPage() {
                 </CardDescription>
               </div>
               <Link href="/siswa/jadwal-pelajaran">
-                <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 h-8 rounded-xl gap-1">
+                <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                   Semua
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             {jadwalHariIni.length > 0 ? (
               <div className="space-y-2.5">
                 {jadwalHariIni.map((jadwal) => (
@@ -386,12 +386,12 @@ export function SiswaDashboardPage() {
         </Card>
 
         {/* Tugas dengan Deadline Terdekat (Right Column) */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-orange/10 text-orange">
+                  <div className="p-2 rounded-xl bg-orange/10 text-orange border border-orange/20">
                     <ClipboardList className="h-4 w-4" />
                   </div>
                   <span>Tugas Deadline Terdekat</span>
@@ -400,19 +400,19 @@ export function SiswaDashboardPage() {
                   Tugas aktif kelas {siswaKelas || "Anda"}
                 </CardDescription>
               </div>
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-xs font-bold rounded-full">
+              <Badge className="bg-primary/10 text-primary border border-primary/25 text-xs font-bold rounded-full">
                 {tugasAktif.length} Aktif
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             {tugasTerdekat.length > 0 ? (
               <div className="space-y-2.5">
                 {tugasTerdekat.map((tugas) => (
                   <Link
                     key={tugas.id}
                     href={`/siswa/tugas`}
-                    className="flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl border border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 transition-all duration-200 group"
+                    className="flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl border border-border/80 bg-card hover:bg-muted/40 hover:border-primary/40 transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors">
@@ -433,7 +433,7 @@ export function SiswaDashboardPage() {
               <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-border/80 bg-muted/20">
                 <CheckCircle2 className="h-8 w-8 text-emerald-500/60 mx-auto mb-2" />
                 <p className="text-xs sm:text-sm font-semibold text-foreground">
-                  Semua tugas terselesaikan!
+                  Semua tugas terselesaikan
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Tidak ada tanggungan tugas mendesak untuk kelas Anda saat ini.
@@ -447,10 +447,10 @@ export function SiswaDashboardPage() {
       {/* 4. ROW 3: PROGRES BELAJAR & MATERI TERBARU */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Progres Belajar Bar & Metrics (Left Column) */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
             <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600">
+              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                 <TrendingUp className="h-4 w-4" />
               </div>
               <span>Progres Belajar Semester</span>
@@ -459,13 +459,13 @@ export function SiswaDashboardPage() {
               Tingkat penyelesaian tugas & asesmen mandiri
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-0 space-y-5">
+          <CardContent className="p-4 sm:p-5 space-y-5">
             <div>
               <div className="flex items-center justify-between text-xs sm:text-sm mb-2">
                 <span className="text-muted-foreground font-medium">
                   {tugasSelesai.length} dari {tugasByKelas.length} tugas diselesaikan
                 </span>
-                <span className="font-extrabold text-primary text-base">
+                <span className="font-extrabold text-primary text-base tabular-nums">
                   {progres}%
                 </span>
               </div>
@@ -481,13 +481,13 @@ export function SiswaDashboardPage() {
 
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
               <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                <p className="text-xl sm:text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+                <p className="text-xl sm:text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {tugasSelesai.length}
                 </p>
                 <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">Selesai</p>
               </div>
               <div className="p-3.5 rounded-2xl bg-orange/10 border border-orange/20">
-                <p className="text-xl sm:text-2xl font-semibold text-orange">
+                <p className="text-xl sm:text-2xl font-semibold tabular-nums text-orange">
                   {belumDinilai.length}
                 </p>
                 <p className="text-[11px] font-bold text-orange mt-0.5">
@@ -495,7 +495,7 @@ export function SiswaDashboardPage() {
                 </p>
               </div>
               <div className="p-3.5 rounded-2xl bg-muted/60 border border-border/80">
-                <p className="text-xl sm:text-2xl font-semibold text-foreground">
+                <p className="text-xl sm:text-2xl font-semibold tabular-nums text-foreground">
                   {Math.max(0, tugasByKelas.length - tugasSelesai.length)}
                 </p>
                 <p className="text-[11px] font-bold text-muted-foreground mt-0.5">
@@ -507,12 +507,12 @@ export function SiswaDashboardPage() {
         </Card>
 
         {/* Materi Terbaru (Right Column) */}
-        <Card className="lg:col-span-6 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-6 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600">
+                  <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 border border-purple-500/20">
                     <BookOpen className="h-4 w-4" />
                   </div>
                   <span>Materi Pembelajaran Terbaru</span>
@@ -521,12 +521,12 @@ export function SiswaDashboardPage() {
                   Materi digital untuk kelas Anda
                 </CardDescription>
               </div>
-              <Badge variant="secondary" className="text-xs font-bold rounded-full">
+              <Badge variant="secondary" className="text-xs font-bold rounded-full border border-border">
                 {materiByKelas.length} Materi
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
+          <CardContent className="p-4 sm:p-5">
             <div className="space-y-2.5">
               {materiTerbaru.map((materi) => (
                 <div
@@ -568,12 +568,12 @@ export function SiswaDashboardPage() {
       </div>
 
       {/* 5. ROW 4: PENGUMUMAN TERBARU SEKOLAH */}
-      <Card className="rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-        <CardHeader className="pb-3 border-b border-border/60">
-          <div className="flex items-center justify-between">
+      <Card className="rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+        <CardHeader className="py-4 border-b border-border bg-muted/20">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
+                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20">
                   <Megaphone className="h-4 w-4" />
                 </div>
                 <span>Papan Pengumuman Sekolah</span>
@@ -583,15 +583,15 @@ export function SiswaDashboardPage() {
               </CardDescription>
             </div>
             <Link href="/siswa/pengumuman">
-              <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 rounded-xl gap-1">
+              <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                 Lihat semua
-                <ChevronRight className="h-4 w-4 ml-1" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
         </CardHeader>
-        <CardContent className="pt-3">
-          <div className="divide-y divide-border/60">
+        <CardContent className="px-5 py-2">
+          <div className="divide-y divide-border">
             {announcements.map((announcement) => (
               <button
                 key={announcement.id}
@@ -599,7 +599,7 @@ export function SiswaDashboardPage() {
                 onClick={() =>
                   router.push(`/siswa/pengumuman/${announcement.id}`)
                 }
-                className="w-full text-left group py-3.5 hover:bg-muted/40 px-3 -mx-3 rounded-2xl transition-all"
+                className="w-full text-left group py-3.5 hover:bg-muted/40 px-3 -mx-3 rounded-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-1 min-w-0">
@@ -629,10 +629,10 @@ export function SiswaDashboardPage() {
                       <span>&bull;</span>
                       <span>{announcement.penulis}</span>
                       <span>&bull;</span>
-                      <span>{formatDateID(announcement.tanggal_publish)}</span>
+                      <span>{formatDateID(announcement.tanggal_publish || announcement.created_at)}</span>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-1 transition-all shrink-0 mt-1" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-foreground transition-colors shrink-0 mt-1" />
                 </div>
               </button>
             ))}

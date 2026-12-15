@@ -31,7 +31,7 @@ const HARI_URUTAN = [
 
 export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
   const classroom = useClassroom()
-  const siswa = classroom.getAnggotaKelas(kelasMengajar.kelas)
+  const siswa = classroom.getAnggotaKelas(kelasMengajar.kelas, kelasMengajar.classroom_id)
   const materi = classroom.getKelasMateri(kelasMengajar.id)
   const tugas = classroom.getKelasTugas(kelasMengajar.id)
   const jadwal = classroom.getKelasJadwal(kelasMengajar.kelas)
@@ -106,15 +106,15 @@ export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-border/70 pb-3">
             <CardTitle className="flex items-center gap-2">
               <GraduationCap className="h-4 w-4 text-primary" />
               Informasi Kelas
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              <div>
+          <CardContent className="pt-1">
+            <div className="grid grid-cols-2 gap-x-4 text-sm">
+              <div className="border-b border-border/60 py-2.5">
                 <p className="text-xs text-muted-foreground">
                   Mata Pelajaran
                 </p>
@@ -122,25 +122,25 @@ export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
                   {kelasMengajar.mata_pelajaran}
                 </p>
               </div>
-              <div>
+              <div className="border-b border-border/60 py-2.5">
                 <p className="text-xs text-muted-foreground">Kelas</p>
                 <p className="font-medium mt-0.5">{kelasMengajar.kelas}</p>
               </div>
-              <div>
+              <div className="border-b border-border/60 py-2.5">
                 <p className="text-xs text-muted-foreground">Guru Pengampu</p>
                 <p className="font-medium mt-0.5">{kelasMengajar.guru_nama}</p>
               </div>
-              <div>
+              <div className="border-b border-border/60 py-2.5">
                 <p className="text-xs text-muted-foreground">Jumlah Siswa</p>
                 <p className="font-medium mt-0.5">{siswa.length} siswa</p>
               </div>
-              <div>
+              <div className="pt-2.5">
                 <p className="text-xs text-muted-foreground">Semester</p>
                 <p className="font-medium mt-0.5">
                   {kelasMengajar.semester}
                 </p>
               </div>
-              <div>
+              <div className="pt-2.5">
                 <p className="text-xs text-muted-foreground">
                   Tahun Ajaran
                 </p>
@@ -153,7 +153,7 @@ export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-border/70 pb-3">
             <CardTitle className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-primary" />
               Jadwal {kelasMengajar.kelas}
@@ -194,7 +194,7 @@ export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader>
+          <CardHeader className="border-b border-border/70 pb-3">
             <CardTitle className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-green-600" />
               Aktivitas Terbaru
@@ -206,9 +206,9 @@ export function KelasOverviewTab({ kelasMengajar }: KelasOverviewTabProps) {
                 Belum ada aktivitas
               </p>
             ) : (
-              <div className="space-y-1">
+              <div className="divide-y divide-border/60">
                 {aktivitas.slice(0, 6).map((a) => (
-                  <div key={a.id} className="flex items-start gap-3 py-2">
+                  <div key={a.id} className="flex items-start gap-3 py-2.5 first:pt-1 last:pb-1">
                     <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted shrink-0">
                       {a.tipe === "materi" && (
                         <BookOpen className="h-3.5 w-3.5 text-primary" />

@@ -5,7 +5,7 @@ import { hasModuleAccess, isAllowedModule, moduleForPath } from "./module-policy
 test("nested pages and APIs map to their owning module", () => {
   assert.equal(moduleForPath("/guru/cbt/monitor-asas"), "cbt")
   assert.equal(moduleForPath("/api/exams/42/participants"), "cbt")
-  assert.equal(moduleForPath("/api/students/42"), "siswa")
+  assert.equal(moduleForPath("/api/students/42"), "kelas")
 })
 
 test("custom grants cannot open sensitive platform routes", () => {

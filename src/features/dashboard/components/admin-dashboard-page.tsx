@@ -81,7 +81,10 @@ function formatRelativeTime(timestamp: string): string {
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("id-ID", {
+  if (!dateStr) return "-"
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return "-"
+  return d.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -252,7 +255,7 @@ export function AdminDashboardPage() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
-              Halo, {user?.name ?? "Administrator"}
+              Ringkasan Sekolah
             </h1>
 
             <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
@@ -264,9 +267,9 @@ export function AdminDashboardPage() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
             <Link href="/guru/cbt" className="w-full sm:w-auto">
               <Button
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-all group"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold h-11 px-5 rounded-2xl shadow-sm gap-2 active:scale-[0.98] transition-colors group"
               >
-                <Monitor className="h-4 w-4 transition-transform group-hover:scale-105" />
+                <Monitor className="h-4 w-4 " />
                 <span>Ruang Ujian CBT</span>
               </Button>
             </Link>
@@ -274,7 +277,7 @@ export function AdminDashboardPage() {
             <Link href="/admin/users" className="w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-all"
+                className="w-full sm:w-auto bg-card/80 border-border font-semibold h-11 px-4 rounded-2xl gap-2 hover:bg-muted active:scale-[0.98] transition-colors"
               >
                 <Users className="h-4 w-4 text-muted-foreground" />
                 <span>Kelola Pengguna</span>
@@ -300,7 +303,7 @@ export function AdminDashboardPage() {
               className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-3xl group"
             >
               <Card className={cn(
-                "h-full rounded-3xl bg-card/90 border border-border/80 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 overflow-hidden relative",
+                "h-full rounded-3xl bg-card/90 border border-border/80 transition-[box-shadow,border-color] duration-200 hover:shadow-md overflow-hidden relative",
                 stat.borderHover
               )}>
                 <CardContent className="p-4 flex flex-col justify-between h-full">
@@ -309,7 +312,7 @@ export function AdminDashboardPage() {
                       {stat.title}
                     </span>
                     <div className={cn(
-                      "p-2 rounded-xl transition-transform group-hover:scale-105",
+                      "p-2 rounded-xl ",
                       stat.bg,
                       stat.color
                     )}>
@@ -318,7 +321,7 @@ export function AdminDashboardPage() {
                   </div>
 
                   <div>
-                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight group-hover:text-primary transition-colors">
+                    <div className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight tabular-nums group-hover:text-primary transition-colors">
                       {stat.value}
                     </div>
                     <p className="text-[11px] text-muted-foreground font-medium mt-1 truncate">
@@ -335,12 +338,12 @@ export function AdminDashboardPage() {
       {/* 3. ROW 2: AKTIVITAS TERBARU & STATUS AKADEMIK */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Aktivitas Terbaru (2/3 width) */}
-        <Card className="lg:col-span-8 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/60">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-8 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-primary/10 text-primary">
+                  <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
                     <Bell className="h-4 w-4" />
                   </div>
                   <span>Aktivitas Pengguna Real-Time</span>
@@ -349,13 +352,13 @@ export function AdminDashboardPage() {
                   Log aksi guru dan siswa di platform SIAPOS
                 </CardDescription>
               </div>
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-xs font-bold rounded-full">
+              <Badge className="bg-primary/10 text-primary border border-primary/25 text-xs font-bold rounded-full">
                 {activities.length} Aktivitas
               </Badge>
             </div>
           </CardHeader>
-          <CardContent className="pt-2">
-            <div className="divide-y divide-border/60">
+          <CardContent className="px-5 py-2">
+            <div className="divide-y divide-border">
               {activities.slice(0, 5).map((activity) => (
                 <div key={activity.id} className="flex items-start gap-3 py-3.5 hover:bg-muted/40 px-3 -mx-3 rounded-2xl transition-colors">
                   <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-card border border-border/80 shadow-xs shrink-0 mt-0.5">
@@ -386,7 +389,7 @@ export function AdminDashboardPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsActivityOpen(true)}
-                    className="rounded-xl border-border/80 text-xs font-bold h-9 px-4 gap-1.5 hover:bg-muted active:scale-95 transition-all"
+                    className="rounded-xl border-border/80 text-xs font-bold h-9 px-4 gap-1.5 hover:bg-muted active:scale-95 transition-colors"
                   >
                     <span>Lihat Semua Aktivitas ({activities.length})</span>
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -432,10 +435,10 @@ export function AdminDashboardPage() {
         </ResponsiveDialog>
 
         {/* Status Akademik Sekolah (1/3 width) */}
-        <Card className="lg:col-span-4 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/60">
+        <Card className="lg:col-span-4 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
             <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600">
+              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 border border-purple-500/20">
                 <School className="h-4 w-4" />
               </div>
               <span>Status Akademik</span>
@@ -444,7 +447,7 @@ export function AdminDashboardPage() {
               Konfigurasi tahun ajaran aktif
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4 space-y-3">
+          <CardContent className="p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between p-3.5 rounded-2xl bg-muted/40 border border-border/60">
               <div className="space-y-0.5">
                 <p className="text-[11px] text-muted-foreground font-medium">
@@ -489,12 +492,12 @@ export function AdminDashboardPage() {
       {/* 4. ROW 3: PENGUMUMAN SEKOLAH & AKSES CEPAT MASTER DATA */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Pengumuman Sekolah (2/3 width) */}
-        <Card className="lg:col-span-8 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/60">
-            <div className="flex items-center justify-between">
+        <Card className="lg:col-span-8 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600">
+                  <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 border border-rose-500/20">
                     <Megaphone className="h-4 w-4" />
                   </div>
                   <span>Pengumuman Sekolah</span>
@@ -504,15 +507,15 @@ export function AdminDashboardPage() {
                 </CardDescription>
               </div>
               <Link href="/admin/pengumuman">
-                <Button variant="ghost" size="sm" className="text-xs font-bold text-primary hover:text-primary/90 h-8 rounded-xl gap-1">
+                <Button variant="outline" size="sm" className="text-xs font-bold text-primary border-primary/25 hover:border-primary/50 hover:bg-primary/5 h-8 rounded-xl gap-1">
                   Kelola Pengumuman
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </div>
           </CardHeader>
-          <CardContent className="pt-2">
-            <div className="divide-y divide-border/60">
+          <CardContent className="px-5 py-2">
+            <div className="divide-y divide-border">
               {announcements.slice(0, 5).map((announcement) => (
                 <div key={announcement.id} className="flex items-start gap-3 py-3.5 hover:bg-muted/40 px-3 -mx-3 rounded-2xl transition-colors">
                   <div
@@ -536,7 +539,7 @@ export function AdminDashboardPage() {
                       {announcement.ringkasan}
                     </p>
                     <p className="text-[11px] text-muted-foreground/80 font-medium">
-                      {announcement.penulis} &bull; {formatDate(announcement.tanggal_publish)}
+                      {announcement.penulis} &bull; {formatDate(announcement.tanggal_publish || announcement.created_at)}
                     </p>
                   </div>
                 </div>
@@ -552,10 +555,10 @@ export function AdminDashboardPage() {
         </Card>
 
         {/* Quick Action Navigation (1/3 width) */}
-        <Card className="lg:col-span-4 rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-md shadow-black/5 overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/60">
+        <Card className="lg:col-span-4 rounded-3xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 overflow-hidden">
+          <CardHeader className="py-4 border-b border-border bg-muted/20">
             <CardTitle className="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-orange/10 text-orange">
+              <div className="p-2 rounded-xl bg-orange/10 text-orange border border-orange/20">
                 <ClipboardList className="h-4 w-4" />
               </div>
               <span>Akses Cepat Master Data</span>
@@ -564,15 +567,15 @@ export function AdminDashboardPage() {
               Pintasan langsung ke modul penting
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-3 space-y-2">
+          <CardContent className="p-4 sm:p-5 space-y-2">
             {quickActions.map((action) => (
-              <Link key={action.label} href={action.href} className="block group">
+              <Link key={action.label} href={action.href} className="block group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 <div className="flex items-center justify-between p-3 rounded-2xl border border-border bg-card hover:bg-muted/40 hover:border-primary/40 active:scale-[0.98] transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={cn("p-2 rounded-xl border", action.color)}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={cn("p-2 rounded-xl border shrink-0", action.color)}>
                       <action.icon className="h-4 w-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                         {action.label}
                       </p>

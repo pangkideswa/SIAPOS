@@ -50,10 +50,10 @@ const pageRoutes: Array<[string, AppModule]> = [
 
 const apiRoutes: Array<[string, AppModule]> = [
   ["/api/users", "pengguna"], ["/api/roles", "pengguna"], ["/api/jurusan", "jurusan"],
-  ["/api/teachers", "guru"], ["/api/teacher-subjects", "guru"], ["/api/students", "siswa"],
+  ["/api/teachers", "kelas"], ["/api/teacher-subjects", "guru"], ["/api/students", "kelas"],
   ["/api/classes", "kelas"], ["/api/subjects", "mata_pelajaran"],
   ["/api/asas-monitor", "jadwal_asas"], ["/api/kalender", "kalender_akademik"],
-  ["/api/schedules", "jadwal_pelajaran"], ["/api/teaching-classes", "kelas_mengajar"],
+  ["/api/schedules", "jadwal_pelajaran"], ["/api/teaching-classes", "kelas"],
   ["/api/attendance", "absensi"], ["/api/nilai", "nilai_akademik"],
   ["/api/materials", "kelas"], ["/api/assignments", "tugas"], ["/api/submissions", "pengumpulan"],
   ["/api/penilaian", "penilaian"], ["/api/exams/bank", "bank_soal"],

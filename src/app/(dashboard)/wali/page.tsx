@@ -69,23 +69,23 @@ export default function WaliDashboard() {
           Dashboard Wali Kelas
         </h1>
         <p className="text-muted-foreground">
-          Selamat datang kembali, {user?.name}. Pantau perkembangan siswa kelas Anda.
+          Pantau perkembangan siswa kelas Anda, {user?.name}.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat) => (
           <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground min-w-0 leading-snug">
                 {stat.title}
               </CardTitle>
-              <div className={`p-2 rounded-xl ${stat.bg}`}>
+              <div className={`p-2 rounded-xl shrink-0 ${stat.bg}`}>
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{stat.value}</div>
+              <div className="text-2xl sm:text-3xl font-bold tabular-nums">{stat.value}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 {stat.description}
               </p>
@@ -96,7 +96,7 @@ export default function WaliDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-border/60 pb-4">
             <CardTitle>Daftar Siswa</CardTitle>
             <CardDescription>Siswa kelas X RPL 1</CardDescription>
           </CardHeader>
@@ -105,14 +105,14 @@ export default function WaliDashboard() {
               {siswaList.map((siswa) => (
                 <div
                   key={siswa.nisn}
-                  className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                  className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium">{siswa.name}</p>
                     <p className="text-xs text-muted-foreground">NISN: {siswa.nisn}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold">{siswa.rata}</p>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-semibold tabular-nums">{siswa.rata}</p>
                     <p className={`text-xs ${
                       siswa.status === "Aktif"
                         ? "text-emerald-600"
@@ -128,7 +128,7 @@ export default function WaliDashboard() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b border-border/60 pb-4">
             <CardTitle>Jadwal Hari Ini</CardTitle>
             <CardDescription>Jadwal kelas X RPL 1</CardDescription>
           </CardHeader>
@@ -137,13 +137,13 @@ export default function WaliDashboard() {
               {jadwalHariIni.map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between py-2 border-b border-border last:border-0"
+                  className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium">{item.mapel}</p>
                     <p className="text-xs text-muted-foreground">{item.guru}</p>
                   </div>
-                  <span className="text-xs text-muted-foreground font-mono">
+                  <span className="text-xs text-muted-foreground font-mono shrink-0 text-right">
                     {item.time}
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export default function WaliDashboard() {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="border-b border-border/60 pb-4">
           <CardTitle>Rekap Nilai Mingguan</CardTitle>
           <CardDescription>Ringkasan nilai siswa minggu ini</CardDescription>
         </CardHeader>
@@ -168,7 +168,7 @@ export default function WaliDashboard() {
             ].map((item) => (
               <div key={item.mapel} className="p-3 rounded-xl bg-muted/50">
                 <p className="text-xs text-muted-foreground mb-1">{item.mapel}</p>
-                <p className="text-xl font-bold text-foreground">{item.rata}</p>
+                <p className="text-xl font-bold text-foreground tabular-nums">{item.rata}</p>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
                   {item.tugas} tugas
                 </p>

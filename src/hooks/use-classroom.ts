@@ -104,7 +104,8 @@ export function useClassroom() {
           if (byId.length > 0) return byId
         }
         // Fallback ke nama kelas string (untuk data lama yang belum punya classroom_id)
-        return students.filter((s) => s.kelas === kelas && s.status === "Aktif")
+        const normalized = kelas.trim().toLowerCase()
+        return students.filter((s) => s.kelas.trim().toLowerCase() === normalized && s.status === "Aktif")
       }
 
       const getSiswaByNama = (nama: string): Siswa | undefined =>
@@ -136,12 +137,18 @@ export function useClassroom() {
         )
 
       const getKelasSayaByUser = (user?: User | null): KelasMengajar[] => {
+        if (!user) return []
         const guru = getGuruByUser(user)
-        if (!guru) return []
+        if (!guru) {
+          return user.role === "guru"
+            ? teachingClasses.filter((km) => km.status === "Aktif")
+            : []
+        }
         return teachingClasses.filter(
           (km) =>
             km.status === "Aktif" &&
-            (km.teacher_id === guru.id || km.guru_nama === guru.nama_lengkap)
+            (km.teacher_id === guru.id ||
+              km.guru_nama.toLowerCase() === guru.nama_lengkap.toLowerCase())
         )
       }
 
