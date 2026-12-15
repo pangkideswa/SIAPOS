@@ -39,6 +39,7 @@ type SessionToken = { code: string; expiresAt: string }
 type Monitor = {
   monitor: Exam[]; serverTime: string; canManageToken: boolean; canReleaseToken: boolean
   sessionToken: SessionToken | null
+  canUseMonitorActions: boolean
 }
 type Draft = {
   action: "slot" | "link"
@@ -575,7 +576,7 @@ export function AsasMonitorPage({ mode = "monitor" }: { mode?: "monitor" | "sche
                       ? <Badge variant="destructive">{row.violations}</Badge>
                       : <span className="text-muted-foreground">0</span>}</td>
                     <td className="asas-participant-actions px-3 py-2">
-                      {row.exam.active && row.participantId !== null && (row.status === "CURANG" || row.resetStartedAt) && (
+                      {current.canUseMonitorActions && row.exam.active && row.participantId !== null && (row.status === "CURANG" || row.resetStartedAt) && (
                         <DropdownMenu>
                           <DropdownMenuTrigger
                             aria-label={`Aksi untuk ${row.nama}`}

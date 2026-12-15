@@ -3,6 +3,8 @@ import { NextRequest } from "next/server"
 import { z } from "zod"
 import { AppError, apiError, ok, parseWithSchema } from "@/lib/api-utils"
 import { isAdmin, requireAdmin, requireApiUser } from "@/auth/api-authorization"
+import { requireAsasMonitorRead } from "@/auth/guards"
+import { hasModuleAccess } from "@/auth/module-policy"
 import { examDeadline } from "@/lib/exam-datetime"
 import { canMonitorAsasClass } from "@/lib/asas-monitor-access"
 import { prisma } from "@/lib/prisma"
@@ -59,7 +61,8 @@ async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireApiUser("admin", "super_admin", "guru")
+    const user = await requireAsasMonitorRead()
+    const canUseMonitorActions = hasModuleAccess(user.role, user.modules, "/api/asas-monitor")
     const { admin, ownExamIds } = await monitorAccess(user)
     const sessionId = request.nextUrl.searchParams.get("session")
     const monitorOnly = !!sessionId || (!admin && request.nextUrl.searchParams.get("monitor") === "1")
@@ -108,7 +111,7 @@ export async function GET(request: NextRequest) {
       },
       select: { exam_id: true },
     })
-    if (links.length) await finishExpiredCbts()
+    if (canUseMonitorActions && links.length) await finishExpiredCbts()
     const [exams, students] = await Promise.all([
       prisma.exam.findMany({
         where: { id: { in: links.map(({ exam_id }) => exam_id) } },
@@ -132,7 +135,7 @@ export async function GET(request: NextRequest) {
     ])
     const now = new Date()
     const sessionActive = now >= session.waktu_mulai && now < session.waktu_selesai
-    const canManageToken = admin || !!assignment
+    const canManageToken = canUseMonitorActions && (admin || !!assignment)
     const canReleaseToken = sessionActive && canManageToken
     const tokenExams = canReleaseToken ? await prisma.exam.findMany({
       where: { tipe: "CBT", asasSessions: { some: { session_id: session.id } } },
@@ -151,7 +154,7 @@ export async function GET(request: NextRequest) {
           studentId: student.id, nama: student.nama_lengkap, kelas,
           participantId: record?.id ?? null,
           status: record?.status ?? "BELUM_MULAI",
-          resetStartedAt: canMonitorAsasClass(admin, assignment?.kelas ?? null, kelas)
+          resetStartedAt: canUseMonitorActions && canMonitorAsasClass(admin, assignment?.kelas ?? null, kelas)
             && (record?.status === "MENGERJAKAN" || record?.status === "CURANG" || record?.status === "SELESAI")
             ? record.waktu_mulai : null,
           violations: record?.violation_count ?? 0, answered: record?._count.answers ?? 0,
@@ -166,12 +169,12 @@ export async function GET(request: NextRequest) {
         kelas: exam.kelas || exam.teaching_class?.kelas || "Semua kelas",
         canManageExam: managesExam,
         status: exam.status, active,
-        extendDeadline: active && (admin || assignment?.kelas.length === 0) && deadline < +session.waktu_selesai
+        extendDeadline: canUseMonitorActions && active && (admin || assignment?.kelas.length === 0) && deadline < +session.waktu_selesai
           ? new Date(deadline).toISOString() : null,
         questionCount: exam.paket_soal._count.items, rows,
       }]
     })
-    return ok({ monitor, serverTime: now.toISOString(), canManageToken, canReleaseToken, sessionToken: activeSessionToken(tokenExams, now) })
+    return ok({ monitor, serverTime: now.toISOString(), canUseMonitorActions, canManageToken, canReleaseToken, sessionToken: activeSessionToken(tokenExams, now) })
   } catch (error) {
     return apiError(error)
   }

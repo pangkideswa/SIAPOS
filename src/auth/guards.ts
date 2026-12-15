@@ -10,8 +10,19 @@ export async function hasRole(...roles: UserRole[]): Promise<boolean> {
   return role !== null && roles.includes(role)
 }
 
-export async function requireRole(
-  ...roles: UserRole[]
+export function requireRole(...roles: UserRole[]): Promise<SessionUser> {
+  return requireRoleWithAccess(roles)
+}
+
+export function requireAsasMonitorRead(): Promise<SessionUser> {
+  return requireRoleWithAccess(["admin", "super_admin", "guru"], (user, path) =>
+    path === "/api/asas-monitor" && user.role === "guru" && user.modules.includes("cbt")
+  )
+}
+
+async function requireRoleWithAccess(
+  roles: UserRole[],
+  allow?: (user: SessionUser, path: string) => boolean,
 ): Promise<SessionUser> {
   const user = await getCurrentUser()
   if (!user) {
@@ -21,7 +32,7 @@ export async function requireRole(
     throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
   }
   const path = (await headers()).get("x-siapos-path")
-  if (path && !hasModuleAccess(user.role, user.modules, path)) {
+  if (path && !hasModuleAccess(user.role, user.modules, path) && !allow?.(user, path)) {
     throw new AppError("Anda tidak memiliki akses ke sumber daya ini", 403)
   }
   return user
