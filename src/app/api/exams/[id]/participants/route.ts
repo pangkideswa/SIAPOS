@@ -155,6 +155,32 @@ export async function POST(
     const body = await request.json()
     const { action, participant_id, type } = body
 
+    if (action === "remove_participant") {
+      const { participant_id: participantId } = parseWithSchema(z.object({
+        participant_id: z.number().int().positive().max(2_147_483_647),
+      }), body)
+
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "exams" WHERE id = ${examId} FOR UPDATE`
+        const removed = await tx.examParticipant.deleteMany({
+          where: {
+            id: participantId,
+            exam_id: examId,
+            exam: { tipe: "CBT", susulan_dari_id: { not: null }, status: { in: ["DRAFT", "PUBLISH"] } },
+            status: "BELUM_MULAI",
+            waktu_mulai: null,
+            waktu_selesai: null,
+            nilai_akhir: null,
+            answers: { none: {} },
+          },
+        })
+        if (!removed.count) {
+          throw new AppError("Peserta tidak dapat dihapus. Muat ulang daftar dan periksa status ujian serta peserta.", 409)
+        }
+      })
+      return ok(null, "Peserta berhasil dihapus dari ujian.")
+    }
+
     if (action === "add_participants") {
       const { student_ids } = parseWithSchema(addParticipantsSchema, body)
       const ids = [...new Set(student_ids)]

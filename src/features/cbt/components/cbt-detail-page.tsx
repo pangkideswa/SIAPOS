@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useMemo } from "react"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { useRouter } from "next/navigation"
 import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -174,6 +175,7 @@ interface AiGradingResult {
 }
 
 type ParticipantActionPayload =
+  | { action: "remove_participant"; participant_id: number }
   | { action: "force_submit_all" }
   | { action: "force_submit"; participant_id: number }
   | { action: "reset"; participant_id: number; type: "unlock" | "restart" }
@@ -195,7 +197,7 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
 
   // Action Dialog States
   const [selectedParticipant, setSelectedParticipant] = useState<CBTParticipant | null>(null)
-  const [actionType, setActionType] = useState<"unlock" | "restart" | "force_submit" | "force_submit_all" | null>(null)
+  const [actionType, setActionType] = useState<"unlock" | "restart" | "force_submit" | "force_submit_all" | "remove" | null>(null)
   const [isActionLoading, setIsActionLoading] = useState(false)
   const [isAddParticipantsOpen, setIsAddParticipantsOpen] = useState(false)
 
@@ -458,7 +460,9 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       if (actionType === "force_submit_all") {
         payload = { action: "force_submit_all" }
       } else if (participantId != null) {
-        if (actionType === "force_submit") {
+        if (actionType === "remove") {
+          payload = { action: "remove_participant", participant_id: participantId }
+        } else if (actionType === "force_submit") {
           payload = { action: "force_submit", participant_id: participantId }
         } else if (actionType === "unlock") {
           payload = { action: "reset", participant_id: participantId, type: "unlock" }
@@ -726,6 +730,19 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
                 <MoreVertical className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
+                {exam.susulan_dari_id != null &&
+                  (exam.status === "DRAFT" || exam.status === "PUBLISH") &&
+                  item.status === "BELUM_MULAI" && !item.waktu_mulai && (
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={() => {
+                        setSelectedParticipant(item)
+                        setActionType("remove")
+                      }}
+                    >
+                      Hapus peserta
+                    </DropdownMenuItem>
+                  )}
                 {/* Koreksi & Detail Lembar Jawaban */}
                 <DropdownMenuItem
                   disabled={item.id === null}
@@ -1141,7 +1158,17 @@ export function CBTDetailPage({ id }: CBTDetailPageProps) {
       )}
 
       {/* Confirmation Dialogs for Proctor Actions */}
-      <Dialog open={actionType !== null} onOpenChange={(open) => !open && setActionType(null)}>
+      <ConfirmDialog
+        open={actionType === "remove"}
+        onOpenChange={(open) => {
+          if (!open && !isActionLoading) setActionType(null)
+        }}
+        title="Hapus peserta?"
+        description={`${selectedParticipant?.student?.nama_lengkap ?? "Siswa ini"} akan dikeluarkan dari daftar peserta ujian ini.`}
+        onConfirm={handleExecuteAction}
+        isLoading={isActionLoading}
+      />
+      <Dialog open={actionType !== null && actionType !== "remove"} onOpenChange={(open) => !open && setActionType(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex items-center gap-3">

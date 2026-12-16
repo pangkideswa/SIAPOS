@@ -15,6 +15,9 @@ test("custom grants cannot open sensitive platform routes", () => {
 })
 
 test("direct page and API access require the same module", () => {
+  assert.equal(hasModuleAccess("guru", ["dashboard"], "/guru/kalender-akademik"), false)
+  assert.equal(hasModuleAccess("siswa", ["kalender_akademik"], "/siswa/kalender-akademik"), true)
+  assert.equal(hasModuleAccess("guru", ["dashboard"], "/guru/simulasi-tugas"), false)
   assert.equal(hasModuleAccess("guru", ["dashboard"], "/guru/tugas/1"), false)
   assert.equal(hasModuleAccess("guru", ["dashboard"], "/api/assignments/1"), false)
   assert.equal(hasModuleAccess("guru", ["dashboard", "tugas"], "/api/assignments/1"), true)

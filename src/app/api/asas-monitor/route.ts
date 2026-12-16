@@ -107,7 +107,15 @@ export async function GET(request: NextRequest) {
       where: {
         session_id: session.id,
         ...(!admin && !assignment ? { exam_id: { in: [...ownExamIds] } } : {}),
-        exam: { tipe: "CBT", ...(!admin ? { status: { not: "DRAFT" } } : {}) },
+        exam: {
+          tipe: "CBT",
+          ...(!admin ? {
+            OR: [
+              { status: { not: "DRAFT" } },
+              ...(assignment ? [{ status: "DRAFT" as const, susulan_dari_id: { not: null } }] : []),
+            ],
+          } : {}),
+        },
       },
       select: { exam_id: true },
     })

@@ -61,9 +61,9 @@ export function KelasSayaListPage() {
                 <CardContent className="p-0">
                   <div
                     aria-hidden="true"
-                    className="mx-5 mt-4 h-1 rounded-full bg-gradient-to-r from-primary via-primary to-orange-500"
+                    className="h-2 bg-gradient-to-r from-primary to-orange-500"
                   />
-                  <div className="space-y-4 p-5 pt-4">
+                  <div className="space-y-4 p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">

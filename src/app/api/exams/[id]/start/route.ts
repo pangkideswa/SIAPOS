@@ -136,11 +136,19 @@ export async function POST(
           return apiError(new Error("Token ujian tidak sesuai."), 400)
         }
         if (!exam.paket_soal?.items.length) return apiError(new Error("Paket ujian belum berisi soal."), 409)
-        if (!participant) await examService.enrollStudent(examId, student.id)
+        if (!participant) {
+          if (exam.susulan_dari_id !== null) {
+            return apiError(new Error("Anda tidak terdaftar sebagai peserta CBT susulan ini."), 403)
+          }
+          await examService.enrollStudent(examId, student.id)
+        }
         participant = await examService.getParticipant(examId, student.id)
         if (!participant) return apiError(new Error("Gagal mendaftarkan peserta."), 500)
         await examService.startExam(participant.id)
         participant = await examService.getParticipant(examId, student.id)
+        if (!participant && exam.susulan_dari_id !== null) {
+          return apiError(new Error("Anda tidak terdaftar sebagai peserta CBT susulan ini."), 403)
+        }
       }
     }
 
