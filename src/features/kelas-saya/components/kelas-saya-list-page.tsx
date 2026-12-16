@@ -6,12 +6,7 @@ import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  BookOpen,
-  Users,
-  GraduationCap,
-  Calendar,
-} from "lucide-react"
+import { BookOpen, Users, GraduationCap, Calendar } from "lucide-react"
 import { useClassroom } from "@/hooks/use-classroom"
 
 export function KelasSayaListPage() {
@@ -42,7 +37,7 @@ export function KelasSayaListPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {kelasList.map((kelas) => {
             const jumlahSiswa = classroom.getAnggotaKelas(kelas.kelas, kelas.classroom_id).length
             const jumlahMateri = classroom.getKelasMateri(kelas.id).length
@@ -55,19 +50,18 @@ export function KelasSayaListPage() {
               <Card
                 key={kelas.id}
                 accent={false}
-                className="group cursor-pointer rounded-2xl py-0 gap-0 border border-primary/20 dark:border-border bg-card shadow-sm shadow-primary/5 transition-all hover:shadow-md hover:border-primary/50 overflow-hidden"
+                className="group cursor-pointer gap-0 overflow-hidden rounded-xl border bg-card py-0 shadow-sm transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md"
                 onClick={() => router.push(`/guru/kelas/${kelas.id}`)}
               >
                 <CardContent className="p-0">
-                  <div className="h-2 w-full bg-gradient-to-r from-primary to-orange-500" />
-                  <div className="p-5 pb-4">
+                  <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
                           <GraduationCap className="h-6 w-6 text-primary" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-foreground group-hover:text-primary transition-colors leading-tight truncate">
+                          <h3 className="truncate font-semibold leading-tight text-foreground transition-colors group-hover:text-primary">
                             {kelas.mata_pelajaran}
                           </h3>
                           <p className="text-xs text-muted-foreground mt-0.5 truncate">
@@ -84,14 +78,14 @@ export function KelasSayaListPage() {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3.5 border-t border-border bg-muted/15 space-y-2.5">
+                  <div className="space-y-3 border-t border-border bg-muted/15 px-5 py-4">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
                       <Calendar className="h-3.5 w-3.5 text-primary/70 shrink-0" />
                       <span>{jadwalStr}</span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 text-xs text-muted-foreground font-medium flex-wrap">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
                         <span className="inline-flex items-center gap-1 text-foreground font-semibold">
                           <Users className="h-3.5 w-3.5 text-primary" />
                           {jumlahSiswa} siswa
@@ -107,7 +101,7 @@ export function KelasSayaListPage() {
                     </div>
                   </div>
 
-                  <div className="px-5 py-3.5 border-t border-border bg-muted/30">
+                  <div className="border-t border-border bg-muted/30 px-5 py-3">
                     <Button
                       variant="outline"
                       className="w-full border-border bg-background font-semibold group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors"

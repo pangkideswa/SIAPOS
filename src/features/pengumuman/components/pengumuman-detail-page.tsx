@@ -35,7 +35,7 @@ import {
   KATEGORI_PENGUMUMAN_COLORS,
   STATUS_PENGUMUMAN_COLORS,
 } from "../constants/pengumuman.constants"
-import { formatDateID } from "@/features/kalender-akademik/components/kalender-helpers"
+import { formatDateID } from "@/lib/date-utils"
 
 function formatDateTime(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("id-ID", {

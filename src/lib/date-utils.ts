@@ -17,6 +17,26 @@ const DAYS_LONG = [
   "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
 ]
 
+/** Parse API and date-only values consistently and reject placeholder strings. */
+export function parseDateInput(
+  dateInput: string | number | Date | null | undefined
+): Date | null {
+  if (dateInput === null || dateInput === undefined || dateInput === "") return null
+  if (dateInput instanceof Date) {
+    return Number.isNaN(dateInput.getTime()) ? null : dateInput
+  }
+  const value = typeof dateInput === "string" ? dateInput.trim() : dateInput
+  if (value === "" || (typeof value === "string" && /^(invalid date|null|undefined)$/i.test(value))) {
+    return null
+  }
+  const normalized =
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? `${value}T00:00:00`
+      : value
+  const date = new Date(normalized)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 export interface FormatDateTimeWIBOptions {
   includeSeconds?: boolean
   monthFormat?: "short" | "long"
@@ -34,9 +54,8 @@ export function formatDateTimeWIB(
   dateInput: string | number | Date | null | undefined,
   options?: FormatDateTimeWIBOptions
 ): string {
-  if (!dateInput) return "—"
-  const date = typeof dateInput === "object" ? dateInput : new Date(dateInput)
-  if (isNaN(date.getTime())) return "—"
+  const date = parseDateInput(dateInput)
+  if (!date) return "—"
 
   const d = date.getDate()
   const m = options?.monthFormat === "long" ? MONTHS_LONG[date.getMonth()] : MONTHS_SHORT[date.getMonth()]
@@ -67,9 +86,8 @@ export function formatTimeWIB(
   dateInput: string | number | Date | null | undefined,
   includeSeconds = false
 ): string {
-  if (!dateInput) return "—"
-  const date = typeof dateInput === "object" ? dateInput : new Date(dateInput)
-  if (isNaN(date.getTime())) return "—"
+  const date = parseDateInput(dateInput)
+  if (!date) return "—"
 
   const hours = date.getHours().toString().padStart(2, "0")
   const minutes = date.getMinutes().toString().padStart(2, "0")
@@ -90,9 +108,8 @@ export function to24HourTime(
   dateInput: string | number | Date | null | undefined,
   includeSeconds = true
 ): string {
-  if (!dateInput) return "00:00:00"
-  const date = typeof dateInput === "object" ? dateInput : new Date(dateInput)
-  if (isNaN(date.getTime())) return "00:00:00"
+  const date = parseDateInput(dateInput)
+  if (!date) return "00:00:00"
 
   const hours = date.getHours().toString().padStart(2, "0")
   const minutes = date.getMinutes().toString().padStart(2, "0")
@@ -113,9 +130,8 @@ export function formatDateID(
   dateInput: string | number | Date | null | undefined,
   monthFormat: "short" | "long" = "long"
 ): string {
-  if (!dateInput) return "—"
-  const date = typeof dateInput === "object" ? dateInput : new Date(dateInput)
-  if (isNaN(date.getTime())) return "—"
+  const date = parseDateInput(dateInput)
+  if (!date) return "—"
 
   const d = date.getDate()
   const m = monthFormat === "short" ? MONTHS_SHORT[date.getMonth()] : MONTHS_LONG[date.getMonth()]

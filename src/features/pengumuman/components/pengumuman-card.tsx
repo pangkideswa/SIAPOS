@@ -8,7 +8,7 @@ import {
   KATEGORI_PENGUMUMAN_COLORS,
   TARGET_COLORS,
 } from "../constants/pengumuman.constants"
-import { formatDateID } from "@/features/kalender-akademik/components/kalender-helpers"
+import { formatDateID } from "@/lib/date-utils"
 
 interface AnnouncementCardProps {
   data: Pengumuman

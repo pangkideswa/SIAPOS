@@ -35,7 +35,7 @@ import { PengumumanSummaryCards } from "./pengumuman-summary-cards"
 import { PengumumanFormDialog } from "./pengumuman-form-dialog"
 import { DataTable, type Column } from "@/components/ui/data-table"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { formatDateID } from "@/features/kalender-akademik/components/kalender-helpers"
+import { formatDateID } from "@/lib/date-utils"
 import {
   useAnnouncements,
   useCreateAnnouncement,
