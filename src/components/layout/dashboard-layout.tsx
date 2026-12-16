@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Sidebar } from "./sidebar"
+import { MobileNavigation, Sidebar } from "./sidebar"
 import { TopBar } from "./top-bar"
 import { motion } from "framer-motion"
 import { usePathname, useRouter } from "next/navigation"
@@ -101,6 +101,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   if (allowedRoles && !hasRole(...allowedRoles)) return null
 
+  const showMobileNavigation = !/^\/siswa\/cbt\/[^/]+\/ujian\/?$/.test(pathname)
+
   return (
     <div className="flex min-h-screen relative overflow-hidden bg-background">
       {/* Dynamic Ambient Background Canvas */}
@@ -118,7 +120,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-h-screen min-w-0 z-10">
         <TopBar onMenuClick={() => setSidebarOpen(true)} />
         
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col">
+        <main className={`flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col ${
+          showMobileNavigation ? "max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]" : ""
+        }`}>
           <div className="flex-1">
             <motion.div
               key={pathname}
@@ -164,6 +168,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </footer>
         </main>
       </div>
+      {showMobileNavigation && (
+        <MobileNavigation role={user.role} open={sidebarOpen} onMenuClick={() => setSidebarOpen(true)} />
+      )}
     </div>
   )
 }

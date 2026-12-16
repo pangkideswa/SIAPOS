@@ -457,7 +457,7 @@ function AbsensiPanel({
 
   if (detailLoading || !detail) {
     return (
-      <div className="mt-2 rounded-xl border border-border bg-card p-4">
+      <div className="mt-2 card-accent rounded-xl border border-border bg-card p-4">
         <Skeleton className="h-8 w-1/3" />
         <Skeleton className="h-6 w-full mt-3" />
       </div>
@@ -626,7 +626,7 @@ function EditableRoster({
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-border bg-card p-4">
+    <div className="mt-2 card-accent rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ClipboardCheck className="h-5 w-5 text-primary" />

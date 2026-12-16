@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -43,32 +43,51 @@ function formatDateTime(dateStr: string) {
   return formatDateTimeWIB(dateStr, { monthFormat: "long" })
 }
 
-export function JawabanDetailDialog({
+export function JawabanDetailDialog(props: JawabanDetailDialogProps) {
+  if (!props.submission) return null
+
+  return <JawabanDetailForm key={props.submission.id} {...props} submission={props.submission} />
+}
+
+function JawabanDetailForm({
   open,
   onOpenChange,
   submission,
   nilaiMaksimal,
   onGraded,
   onReturned,
-}: JawabanDetailDialogProps) {
-  const [nilai, setNilai] = useState<string>("")
-  const [feedback, setFeedback] = useState("")
+}: JawabanDetailDialogProps & { submission: PengumpulanTugas }) {
+  const savedScore = submission.nilai === null ? "" : String(submission.nilai)
+  const savedFeedback = submission.feedback ?? ""
+  const [nilai, setNilai] = useState(savedScore)
+  const [feedback, setFeedback] = useState(savedFeedback)
   const [isSaving, setIsSaving] = useState(false)
   const [isAIGrading, setIsAIGrading] = useState(false)
+  const [manualReview, setManualReview] = useState<string | null>(null)
+  const aiRequest = useRef<AbortController | null>(null)
+  const lastRecommendation = useRef<{ score: string; feedback: string } | null>(null)
   const gradeMutation = useGradeSubmission()
 
+  useEffect(() => {
+    return () => aiRequest.current?.abort()
+  }, [])
+
   function handleOpen(isOpen: boolean) {
-    if (isOpen && submission) {
-      setNilai(submission.nilai !== null ? String(submission.nilai) : "")
-      setFeedback(submission.feedback ?? "")
+    if (!isOpen) {
+      aiRequest.current?.abort()
+      lastRecommendation.current = null
+      setIsAIGrading(false)
+      setManualReview(null)
+      setNilai(savedScore)
+      setFeedback(savedFeedback)
     }
     onOpenChange(isOpen)
   }
 
   async function handleSaveNilai() {
-    if (!submission) return
+    if (isAIGrading) return
     const parsed = Number(nilai)
-    if (isNaN(parsed) || parsed < 0 || parsed > nilaiMaksimal) {
+    if (!nilai.trim() || !Number.isInteger(parsed) || parsed < 0 || parsed > nilaiMaksimal) {
       toast.error("Nilai tidak valid", {
         description: `Nilai harus antara 0 dan ${nilaiMaksimal}.`,
       })
@@ -91,49 +110,50 @@ export function JawabanDetailDialog({
   }
 
   async function handleAIGrading() {
-    if (!submission) return
+    aiRequest.current?.abort()
+    const controller = new AbortController()
+    aiRequest.current = controller
     setIsAIGrading(true)
     try {
       const response = await fetch(`/api/submissions/${submission.id}/ai-grade`, {
         method: "POST",
+        signal: controller.signal,
       })
-
       const json = await response.json()
-      if (!response.ok) {
-        throw new Error(json.message || json.error || "Gagal menghubungi AI")
-      }
+      if (controller.signal.aborted) return
+      if (!response.ok) throw new Error(json.message || "Gagal menghubungi AI")
 
-      const result = json.data as {
-        nilai: number
-        feedback: string
-        sumber?: {
-          catatan?: boolean
-          file?: string | null
-          file_nama?: string | null
+      if (json.data.status === "manual") {
+        const previous = lastRecommendation.current
+        lastRecommendation.current = null
+        if (previous) {
+          setNilai((value) => value === previous.score ? savedScore : value)
+          setFeedback((value) => value === previous.feedback ? savedFeedback : value)
         }
+        setManualReview(json.data.message)
+        return
       }
 
-      setNilai(String(result.nilai))
-      setFeedback(result.feedback)
-
-      const sumberParts: string[] = []
-      if (result.sumber?.catatan) sumberParts.push("catatan siswa")
-      if (result.sumber?.file) sumberParts.push(`file ${result.sumber.file}`)
-
-      toast.success("AI berhasil menilai isi jawaban", {
-        description: sumberParts.length
-          ? `Dinilai dari ${sumberParts.join(" + ")}. Periksa lalu simpan.`
-          : "Periksa hasilnya lalu simpan.",
-      })
+      const recommendation = { score: String(json.data.score), feedback: json.data.feedback as string }
+      lastRecommendation.current = recommendation
+      setManualReview(null)
+      setNilai(recommendation.score)
+      setFeedback(recommendation.feedback)
+      toast.success("Rekomendasi AI siap ditinjau sebelum nilai disimpan.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Gagal memanggil AI.")
+      if (!controller.signal.aborted) {
+        toast.error(error instanceof Error ? error.message : "Gagal memanggil AI.")
+      }
     } finally {
-      setIsAIGrading(false)
+      if (aiRequest.current === controller) {
+        aiRequest.current = null
+        setIsAIGrading(false)
+      }
     }
   }
 
   async function handleReturn() {
-    if (!submission) return
+    if (isAIGrading) return
     setIsSaving(true)
     try {
       const returned = await gradeMutation.mutateAsync({
@@ -150,8 +170,6 @@ export function JawabanDetailDialog({
       setIsSaving(false)
     }
   }
-
-  if (!submission) return null
 
   return (
     <ResponsiveDialog open={open} onOpenChange={(v) => handleOpen(v)}>
@@ -255,6 +273,9 @@ export function JawabanDetailDialog({
               )}
             </div>
           </div>
+          {manualReview && (
+            <p role="status" className="text-sm text-muted-foreground">{manualReview}</p>
+          )}
         </ResponsiveDialogBody>
 
         <ResponsiveDialogFooter>
@@ -264,7 +285,7 @@ export function JawabanDetailDialog({
               size="sm"
               onClick={handleReturn}
               disabled={
-                isSaving || submission.status === "Belum Mengumpulkan"
+                isSaving || isAIGrading || submission.status === "Belum Mengumpulkan"
               }
             >
               {isSaving ? (
@@ -306,7 +327,7 @@ export function JawabanDetailDialog({
               <Button
                 size="sm"
                 onClick={handleSaveNilai}
-                disabled={isSaving || submission.status === "Belum Mengumpulkan"}
+                disabled={isSaving || isAIGrading || submission.status === "Belum Mengumpulkan"}
                 className="bg-primary hover:bg-primary/90"
               >
                 {isSaving ? (

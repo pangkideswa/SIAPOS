@@ -1,23 +1,7 @@
 import { google } from "googleapis"
-import { AppError } from "@/lib/api-utils"
 
+// Setup Google Drive Auth with OAuth2 (Refresh Token)
 const getDriveAuth = () => {
-  const clientEmail = process.env.GOOGLE_CLIENT_EMAIL
-  const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n")
-
-  if (clientEmail && privateKey) {
-    const jwtClient = new google.auth.JWT({
-      email: clientEmail,
-      key: privateKey,
-      scopes: ["https://www.googleapis.com/auth/drive"],
-    })
-
-    return {
-      drive: google.drive({ version: "v3", auth: jwtClient }),
-      auth: jwtClient,
-    }
-  }
-
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.GDRIVE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET || process.env.GDRIVE_CLIENT_SECRET
   const refreshToken = process.env.GOOGLE_REFRESH_TOKEN || process.env.GDRIVE_REFRESH_TOKEN
@@ -38,7 +22,7 @@ const getDriveAuth = () => {
 
   return {
     drive: google.drive({ version: "v3", auth: oauth2Client }),
-    auth: oauth2Client,
+    oauth2Client
   }
 }
 
@@ -48,7 +32,7 @@ export async function createResumableUpload(
   size: number,
   origin: string | null
 ): Promise<{ uploadUrl: string }> {
-  const { auth } = getDriveAuth()
+  const { oauth2Client } = getDriveAuth()
   const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
 
   if (!folderId) {
@@ -60,7 +44,7 @@ export async function createResumableUpload(
     parents: [folderId],
   })
 
-  const tokenInfo = await auth.getAccessToken()
+  const tokenInfo = await oauth2Client.getAccessToken()
   const token = tokenInfo.token
 
   if (!token) {
@@ -108,19 +92,31 @@ export async function getWebViewLink(fileId: string): Promise<string> {
     })
     return file.data.webViewLink || ""
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
     console.error("Error getting file link from Google Drive:", error)
-    throw new AppError(`Gagal mengambil tautan file dari Google Drive: ${message}`, 502)
+    throw new Error("Failed to get file link")
   }
 }
 
-export async function downloadDriveFile(fileId: string): Promise<Buffer> {
+export async function downloadSubmissionFromDrive(
+  fileId: string, studentId: number, assignmentId: number, maxBytes: number
+): Promise<Buffer | null> {
+  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID
+  if (!folderId) return null
+
   const { drive } = getDriveAuth()
+  const { data: file } = await drive.files.get({
+    fileId,
+    fields: "name,parents,size,trashed",
+  }, { timeout: 15_000 })
+  const prefix = `submission_${studentId}_${assignmentId}_`
+  const size = Number(file.size)
+  if (file.trashed || !file.parents?.includes(folderId) || !file.name?.startsWith(prefix) ||
+      !Number.isSafeInteger(size) || size <= 0 || size > maxBytes) return null
 
-  const response = await drive.files.get(
-    { fileId, alt: "media" },
-    { responseType: "arraybuffer" }
-  )
-
-  return Buffer.from(response.data as unknown as ArrayBuffer)
+  const response = await drive.files.get({ fileId, alt: "media" }, {
+    responseType: "arraybuffer",
+    timeout: 15_000,
+  })
+  const bytes = Buffer.from(response.data as ArrayBuffer)
+  return bytes.length <= maxBytes ? bytes : null
 }

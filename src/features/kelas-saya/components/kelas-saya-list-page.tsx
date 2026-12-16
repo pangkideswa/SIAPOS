@@ -6,7 +6,12 @@ import { PageHeader } from "@/components/ui/page-header"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { BookOpen, Users, GraduationCap, Calendar } from "lucide-react"
+import {
+  BookOpen,
+  Users,
+  GraduationCap,
+  Calendar,
+} from "lucide-react"
 import { useClassroom } from "@/hooks/use-classroom"
 
 export function KelasSayaListPage() {
@@ -54,59 +59,50 @@ export function KelasSayaListPage() {
                 onClick={() => router.push(`/guru/kelas/${kelas.id}`)}
               >
                 <CardContent className="p-0">
-                  <div className="p-5">
+                  <div className="space-y-4 p-5">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                           <GraduationCap className="h-6 w-6 text-primary" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="truncate font-semibold leading-tight text-foreground transition-colors group-hover:text-primary">
+                          <h3 className="truncate font-semibold leading-tight transition-colors group-hover:text-primary">
                             {kelas.mata_pelajaran}
                           </h3>
-                          <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                          <p className="truncate text-xs text-muted-foreground">
                             {kelas.guru_nama}
                           </p>
                         </div>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 border-primary/25 bg-primary/5 text-primary font-semibold"
-                      >
-                        {kelas.kelas}
-                      </Badge>
+                      <Badge variant="outline" className="shrink-0">{kelas.kelas}</Badge>
                     </div>
-                  </div>
 
-                  <div className="space-y-3 border-t border-border bg-muted/15 px-5 py-4">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-                      <Calendar className="h-3.5 w-3.5 text-primary/70 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5" />
                       <span>{jadwalStr}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <span className="inline-flex items-center gap-1 text-foreground font-semibold">
-                          <Users className="h-3.5 w-3.5 text-primary" />
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Users className="h-3.5 w-3.5" />
                           {jumlahSiswa} siswa
                         </span>
-                        <span className="text-border">•</span>
+                        <span>·</span>
                         <span>{jumlahMateri} materi</span>
-                        <span className="text-border">•</span>
+                        <span>·</span>
                         <span>{jumlahTugas} tugas</span>
                       </div>
-                      <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold shrink-0">
+                      <Badge className="bg-green-100 text-green-800 text-[10px]">
                         {kelas.status}
                       </Badge>
                     </div>
-                  </div>
 
-                  <div className="border-t border-border bg-muted/30 px-5 py-3">
                     <Button
                       variant="outline"
-                      className="w-full border-border bg-background font-semibold group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors"
-                      onClick={(e) => {
-                        e.stopPropagation()
+                      className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                      onClick={(event) => {
+                        event.stopPropagation()
                         router.push(`/guru/kelas/${kelas.id}`)
                       }}
                     >

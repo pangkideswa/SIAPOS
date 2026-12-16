@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Clock,
   Flag,
+  Grid2X2,
   CheckCircle2,
   Bookmark,
   BookmarkCheck,
@@ -104,6 +105,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const finishRef = useRef<(automatic?: boolean) => Promise<void>>(async () => {})
   const targetEndTimeRef = useRef<number | null>(null)
   const lastViolationRef = useRef<number>(0)
+  const questionBodyRef = useRef<HTMLDivElement>(null)
 
   const [isStarted, setIsStarted] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -123,6 +125,12 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   const [isFullscreenActive, setIsFullscreenActive] = useState(true)
   const [isCheckingUnlock, setIsCheckingUnlock] = useState(false)
   const [isSplitScreen, setIsSplitScreen] = useState(false)
+
+  useEffect(() => {
+    if (window.matchMedia("(width < 768px)").matches) {
+      questionBodyRef.current?.scrollTo({ top: 0 })
+    }
+  }, [currentIndex])
 
   // Monitor Split Screen state before start
   useEffect(() => {
@@ -973,7 +981,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
   // Active Exam Room
   return (
     <>
-      <div className="flex h-[calc(100vh-4rem)] select-none">
+      <div className="fixed inset-0 z-40 flex bg-background select-none md:static md:z-auto md:h-[calc(100vh-4rem)] md:bg-transparent">
         {/* Sidebar - Soal Navigation (Desktop) & Overlay (Mobile) */}
         <div
           className={`fixed inset-0 z-50 bg-background/80 backdrop-blur-sm transition-opacity lg:hidden ${
@@ -982,8 +990,10 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           onClick={() => setIsMobileMenuOpen(false)}
         />
         <div
-          className={`fixed inset-y-0 left-0 z-50 w-72 bg-card border-r shadow-lg transform transition-transform duration-300 lg:static lg:transform-none lg:flex lg:flex-col lg:bg-muted/20 ${
-            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          id="cbt-question-navigation"
+          aria-label="Navigasi nomor soal"
+          className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col rounded-t-2xl border bg-card shadow-lg transition-transform duration-300 md:inset-y-0 md:left-0 md:right-auto md:max-h-none md:w-72 md:rounded-none lg:static lg:visible lg:translate-x-0 lg:translate-y-0 lg:bg-muted/20 ${
+            isMobileMenuOpen ? "visible translate-y-0 md:translate-x-0" : "invisible translate-y-full md:-translate-x-full md:translate-y-0"
           }`}
         >
           <div className="p-4 border-b flex items-center justify-between">
@@ -998,19 +1008,21 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                 </span>
               </div>
             </div>
-            <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setIsMobileMenuOpen(false)}>
+            <Button variant="ghost" size="sm" className="min-h-11 min-w-11 lg:hidden" aria-label="Tutup navigasi soal" onClick={() => setIsMobileMenuOpen(false)}>
               <X className="h-4 w-4" />
             </Button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4">
-            <div className="grid grid-cols-5 gap-2">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+              <div className="mx-auto grid max-w-sm grid-cols-5 gap-2">
               {soalList.map((soal, idx) => {
                 const status = getSoalStatus(soal.id)
                 const isCurrent = idx === currentIndex
                 return (
                   <button
                     key={soal.id}
+                    aria-label={`Soal ${idx + 1}`}
+                    aria-current={isCurrent ? "step" : undefined}
                     onClick={() => {
                       setCurrentIndex(idx)
                       setIsMobileMenuOpen(false)
@@ -1035,7 +1047,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
             </div>
           </div>
 
-          <div className="p-4 border-t space-y-3 bg-muted/10">
+          <div className="border-t bg-muted/10 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-3 md:pb-4">
             <div className="text-xs text-muted-foreground space-y-1">
               <div className="flex justify-between">
                 <span>Soal Dijawab:</span>
@@ -1061,12 +1073,12 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
         </div>
 
         {/* Main Area */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top Bar - Header, Timer, Auto-Save Status, Font Resizer */}
           <div className="border-b bg-card p-3 sm:p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setIsMobileMenuOpen(true)}>
+                <Button variant="ghost" size="sm" aria-label="Buka navigasi soal" className="hidden md:inline-flex lg:hidden" onClick={() => setIsMobileMenuOpen(true)}>
                   <Menu className="h-4 w-4" />
                 </Button>
                 <div>
@@ -1141,7 +1153,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           </div>
 
           {/* Question Body */}
-          <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+          <div ref={questionBodyRef} className="flex-1 overflow-auto overscroll-contain p-4 sm:p-6 lg:p-8">
             {currentSoal && (
               <div className="max-w-3xl mx-auto space-y-6">
                 <div className="flex items-center justify-between pb-2 border-b">
@@ -1157,7 +1169,7 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
                     variant="ghost"
                     size="sm"
                     onClick={handleBookmark}
-                    className={`text-xs ${
+                    className={`hidden text-xs md:inline-flex ${
                       bookmarkedIds.includes(currentSoal.id)
                         ? "text-amber-600 bg-amber-500/10 hover:bg-amber-500/20"
                         : "text-muted-foreground"
@@ -1240,7 +1252,36 @@ export function CBTExamPage({ id }: CBTExamPageProps) {
           </div>
 
           {/* Bottom Bar Navigation */}
-          <div className="border-t bg-card p-3 sm:p-4">
+          <nav aria-label="Kontrol ujian" className="shrink-0 border-t bg-card px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden">
+            <div className="mx-auto grid max-w-md grid-cols-4 gap-1 [&>button]:min-h-12 [&>button]:flex-col [&>button]:gap-1 [&>button]:px-1 [&>button]:text-[11px]">
+              <Button type="button" variant="ghost" onClick={() => setCurrentIndex(currentIndex - 1)} disabled={currentIndex === 0}>
+                <ArrowLeft aria-hidden="true" className="size-5" />
+                Sebelumnya
+              </Button>
+              <Button type="button" variant="ghost" aria-label="Daftar soal" aria-expanded={isMobileMenuOpen}
+                aria-controls="cbt-question-navigation" onClick={() => setIsMobileMenuOpen(true)}>
+                <Grid2X2 aria-hidden="true" className="size-5" />
+                Soal {currentIndex + 1}/{soalList.length}
+              </Button>
+              <Button type="button" variant="ghost" aria-pressed={currentSoal ? bookmarkedIds.includes(currentSoal.id) : false}
+                disabled={!currentSoal} onClick={handleBookmark} className="aria-pressed:bg-amber-500/10 aria-pressed:text-amber-700 dark:aria-pressed:text-amber-400">
+                <Bookmark aria-hidden="true" className="size-5" />
+                Ragu-ragu
+              </Button>
+              {currentIndex < soalList.length - 1 ? (
+                <Button type="button" onClick={() => setCurrentIndex(currentIndex + 1)}>
+                  <ArrowRight aria-hidden="true" className="size-5" />
+                  Selanjutnya
+                </Button>
+              ) : (
+                <Button type="button" onClick={() => setShowFinishDialog(true)} disabled={!currentSoal}>
+                  <Flag aria-hidden="true" className="size-5" />
+                  Selesai
+                </Button>
+              )}
+            </div>
+          </nav>
+          <div className="hidden border-t bg-card p-3 sm:p-4 md:block">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
               <Button
                 variant="outline"

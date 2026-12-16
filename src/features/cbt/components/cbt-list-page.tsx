@@ -515,7 +515,7 @@ export function CBTListPage() {
           </p>
         )}
         {paginatedData.map((item) => (
-          <article key={item.id} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
+          <article key={item.id} className="card-accent flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <h2 className="min-w-0 break-words text-sm font-semibold">{item.nama_ujian}</h2>
               <Badge className={STATUS_CBT_COLORS[item.status]}>{item.status}</Badge>

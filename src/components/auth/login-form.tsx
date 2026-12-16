@@ -182,7 +182,7 @@ export function LoginForm() {
                 Kata Sandi
               </Label>
               <Link
-                href="/lupa-password"
+                href="/lupa-kata-sandi"
                 className="text-xs text-primary hover:underline font-semibold"
               >
                 Lupa sandi?

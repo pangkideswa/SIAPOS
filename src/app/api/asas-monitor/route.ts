@@ -2,7 +2,9 @@ import "server-only"
 import { NextRequest } from "next/server"
 import { z } from "zod"
 import { AppError, apiError, ok, parseWithSchema } from "@/lib/api-utils"
-import { isAdmin, requireAdmin, requireApiUser } from "@/auth/api-authorization"
+import { isAdmin, requireAdmin } from "@/auth/api-authorization"
+import { requireAsasMonitorAccess } from "@/auth/guards"
+import { hasModuleAccess } from "@/auth/module-policy"
 import { examDeadline } from "@/lib/exam-datetime"
 import { canMonitorAsasClass } from "@/lib/asas-monitor-access"
 import { prisma } from "@/lib/prisma"
@@ -45,7 +47,7 @@ const extendSchema = z.object({
 })
 const tokenSchema = z.object({ action: z.literal("release_token"), session_id: idSchema })
 
-async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
+async function monitorAccess(user: Awaited<ReturnType<typeof requireAsasMonitorAccess>>) {
   if (isAdmin(user)) return { admin: true, ownExamIds: new Set<number>() }
   const exams = await prisma.exam.findMany({
     where: { tipe: "CBT", OR: [
@@ -59,7 +61,8 @@ async function monitorAccess(user: Awaited<ReturnType<typeof requireApiUser>>) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireApiUser("admin", "super_admin", "guru")
+    const user = await requireAsasMonitorAccess()
+    const hasScheduleAccess = hasModuleAccess(user.role, user.modules, "/api/asas-monitor")
     const { admin, ownExamIds } = await monitorAccess(user)
     const sessionId = request.nextUrl.searchParams.get("session")
     const monitorOnly = !!sessionId || (!admin && request.nextUrl.searchParams.get("monitor") === "1")
@@ -108,7 +111,7 @@ export async function GET(request: NextRequest) {
       },
       select: { exam_id: true },
     })
-    if (links.length) await finishExpiredCbts()
+    if (hasScheduleAccess && links.length) await finishExpiredCbts()
     const [exams, students] = await Promise.all([
       prisma.exam.findMany({
         where: { id: { in: links.map(({ exam_id }) => exam_id) } },
@@ -151,6 +154,8 @@ export async function GET(request: NextRequest) {
           studentId: student.id, nama: student.nama_lengkap, kelas,
           participantId: record?.id ?? null,
           status: record?.status ?? "BELUM_MULAI",
+          canUnlock: record?.status === "CURANG"
+            && canMonitorAsasClass(admin || (hasScheduleAccess && managesExam), assignment?.kelas ?? null, kelas),
           resetStartedAt: canMonitorAsasClass(admin, assignment?.kelas ?? null, kelas)
             && (record?.status === "MENGERJAKAN" || record?.status === "CURANG" || record?.status === "SELESAI")
             ? record.waktu_mulai : null,
@@ -268,7 +273,7 @@ export async function DELETE(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser("admin", "super_admin", "guru")
+    const user = await requireAsasMonitorAccess()
     const body = await request.json()
     if (body?.action === "extend_time") {
       const input = parseWithSchema(extendSchema, body)
@@ -430,8 +435,10 @@ export async function POST(request: NextRequest) {
       select: { kelas: true },
     })
     const kelas = participant?.student.classroom?.name?.trim() || participant?.student.kelas?.trim() || ""
+    const hasScheduleAccess = hasModuleAccess(user.role, user.modules, "/api/asas-monitor")
+    const managesExam = admin || (hasScheduleAccess && !!participant && ownExamIds.has(participant.exam_id))
     if (!participant || !doesExamMatchStudentClass(participant.exam.kelas, participant.exam.teaching_class?.kelas, participant.student.kelas || kelas)
-      || !canMonitorAsasClass(admin || ownExamIds.has(participant.exam_id), assignment ? assignment.kelas : null, kelas)) {
+      || !canMonitorAsasClass(managesExam, assignment ? assignment.kelas : null, kelas)) {
       throw new AppError("Peserta tidak ditemukan di sesi yang dapat Anda awasi.", 404)
     }
     if (participant.exam.status !== "PUBLISH" || !participant.waktu_mulai

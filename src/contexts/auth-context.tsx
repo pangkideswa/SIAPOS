@@ -34,7 +34,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
-const PUBLIC_ROUTES = ["/", "/masuk", "/daftar", "/login", "/register"]
+const PUBLIC_ROUTES = ["/", "/masuk", "/daftar", "/login", "/register", "/lupa-kata-sandi", "/reset-kata-sandi"]
 
 function getInitialUser(): User | null {
   if (typeof window === "undefined") return null

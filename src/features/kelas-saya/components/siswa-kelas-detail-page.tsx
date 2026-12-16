@@ -127,12 +127,12 @@ export function SiswaKelasDetailPage({
         value={tab}
         onValueChange={(value) => setTab(value as KelasTab)}
       >
-        <Tabs.List className="w-full h-auto flex-wrap justify-start">
+        <Tabs.List aria-label="Bagian kelas" className="w-full justify-start">
           {TABS.map((t) => {
             const Icon = t.icon
             return (
               <Tabs.Tab key={t.value} value={t.value}>
-                <Icon className="mr-1.5 h-4 w-4" />
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 {t.label}
               </Tabs.Tab>
             )

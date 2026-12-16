@@ -240,7 +240,7 @@ export function KelasTugasTab({ kelasMengajar }: KelasTugasTabProps) {
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-xl border border-border bg-card p-4"
+              className="card-accent rounded-xl border border-border bg-card p-4"
             >
               <div className="flex items-start gap-3">
                 <Skeleton className="h-10 w-10 rounded-xl" />
@@ -281,7 +281,7 @@ export function KelasTugasTab({ kelasMengajar }: KelasTugasTabProps) {
             return (
               <div
                 key={tugas.id}
-                className="rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
+                className="card-accent rounded-xl border border-border bg-card p-4 hover:border-primary/40 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">

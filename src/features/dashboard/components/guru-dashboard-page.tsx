@@ -112,7 +112,7 @@ export function GuruDashboardPage() {
   const { data: schedules } = useSchedules({ hari: todayHari })
   const { data: announcementsData } = useAnnouncements()
 
-  const kelasMengajar = kelasMengajarData ?? []
+  const kelasMengajar = (kelasMengajarData ?? []).filter((kelas) => kelas.status === "Aktif")
   const materiByGuru = (materiData ?? []).filter((m) => m.status === "Publish")
   const tugasByGuru = tugasData ?? []
   const tugasAktif = tugasByGuru.filter((t) => t.status === "Dipublikasikan")
@@ -408,16 +408,21 @@ export function GuruDashboardPage() {
                 {pengumpulanTerbaru.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl border border-border/80 bg-card hover:bg-muted/40 transition-colors"
+                    className={cn(
+                      "flex items-center gap-3 rounded-2xl border border-primary/15 border-s-[3px] bg-linear-to-r from-primary/10 via-primary/5 to-card p-3 transition-colors hover:from-primary/15 sm:p-3.5",
+                      p.status === "Terlambat" ? "border-s-rose-500/70"
+                        : p.status === "Sudah Mengumpulkan" ? "border-s-emerald-500/70"
+                        : "border-s-primary/60",
+                    )}
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-foreground truncate">
+                      <p className="truncate text-sm font-bold text-foreground">
                         {p.siswa_nama}
                       </p>
-                      <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">
+                      <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
                         {p.judul_tugas}
                       </p>
-                      <p className="text-[10px] text-muted-foreground/80 mt-1 flex items-center gap-1">
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Clock className="h-3 w-3" />
                         <span>{p.waktu_pengumpulan ? formatRelativeTime(p.waktu_pengumpulan) : "-"}</span>
                       </p>

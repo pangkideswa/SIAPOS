@@ -62,12 +62,14 @@ export const teacherService = {
   },
 
   async getAllPaginated(
-    filters: TeacherFilters = {}
+    filters: TeacherFilters = {},
+    teacherId?: number | null
   ): Promise<PaginatedResponse<Guru>> {
     const per_page = filters.per_page ?? 10
     const page = filters.page ?? 1
 
     const where = {
+      ...(teacherId === undefined ? {} : { id: { in: teacherId === null ? [] : [teacherId] } }),
       ...(filters.search
         ? {
             OR: [

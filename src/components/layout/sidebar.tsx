@@ -28,6 +28,7 @@ import {
   CalendarDays,
   Megaphone,
   FileSpreadsheet,
+  Menu,
   Database,
   X,
 } from "lucide-react"
@@ -132,6 +133,61 @@ const roleLabels: Record<string, string> = {
   admin: "Admin Sekolah",
   guru: "Guru Pengajar",
   siswa: "Siswa",
+}
+
+const mobileShortcuts: Record<UserRole, string[]> = {
+  super_admin: ["/admin", "/admin/users", "/guru/cbt"],
+  admin: ["/admin", "/admin/users", "/guru/cbt"],
+  guru: ["/guru", "/guru/kelas", "/guru/cbt"],
+  siswa: ["/siswa", "/siswa/tugas", "/siswa/cbt"],
+  wali: ["/wali", "/wali/siswa", "/wali/laporan"],
+}
+
+const parentShortcuts = [
+  { href: "/wali", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/wali/siswa", label: "Siswa", icon: Users },
+  { href: "/wali/laporan", label: "Laporan", icon: BarChart3 },
+]
+
+export function MobileNavigation({ role, open, onMenuClick }: {
+  role: UserRole
+  open: boolean
+  onMenuClick: () => void
+}) {
+  const pathname = usePathname()
+  const links = mobileShortcuts[role].flatMap((href) => {
+    const entry = role === "wali"
+      ? parentShortcuts.find((item) => item.href === href)
+      : navItems.find((item) => item.type === "item" && item.href === href && item.roles.includes(role))
+    return entry && "icon" in entry ? [{ href, label: entry.label, icon: entry.icon }] : []
+  })
+  const activeLink = links.find(({ href }, index) =>
+    index === 0 ? pathname === href : pathname === href || pathname.startsWith(href + "/")
+  )
+  const itemClass = "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-primary"
+  const stateClass = "text-muted-foreground hover:bg-muted active:bg-primary/10"
+  const selectedClass = "bg-primary/10 text-primary"
+
+  return (
+    <nav aria-label="Navigasi bawah SIAPOS" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden">
+      <div className="mx-auto flex max-w-md gap-1">
+        {links.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} aria-current={activeLink?.href === href ? "page" : undefined}
+            className={cn(itemClass, activeLink?.href === href ? selectedClass : stateClass)}>
+            <Icon aria-hidden="true" className="size-5" />
+            <span>{label === "Dashboard" ? "Beranda" : label}</span>
+          </Link>
+        ))}
+        {role !== "wali" && (
+          <button type="button" aria-expanded={open} aria-controls="dashboard-mobile-menu" onClick={onMenuClick}
+            className={cn(itemClass, open || !activeLink ? selectedClass : stateClass)}>
+            <Menu aria-hidden="true" className="size-5" />
+            <span>Menu</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  )
 }
 
 function SidebarContent({
@@ -324,7 +380,7 @@ export function Sidebar({
       {/* Mobile Drawer Sidebar */}
       <AnimatePresence>
         {open && (
-          <div className="md:hidden fixed inset-0 z-50">
+          <div id="dashboard-mobile-menu" className="md:hidden fixed inset-0 z-50">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

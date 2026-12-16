@@ -73,7 +73,7 @@ export function DataTable<T extends object = Record<string, unknown>>({
           </TableHeader>
           <TableBody role="rowgroup" className="grid gap-3 sm:grid-cols-2 lg:table-row-group">
             {data.length === 0 ? (
-              <TableRow role="row" className="block rounded-lg border bg-card sm:col-span-2 lg:table-row lg:rounded-none lg:border-0">
+              <TableRow role="row" className="block max-lg:card-accent rounded-lg border bg-card sm:col-span-2 lg:table-row lg:rounded-none lg:border-0">
                 <TableCell
                   colSpan={columns.length}
                   role="cell"
@@ -86,7 +86,7 @@ export function DataTable<T extends object = Record<string, unknown>>({
               data.map((item, i) => (
                 <TableRow role="row"
                   key={String((item as Record<string, unknown>).id ?? i)}
-                  className={`relative grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 rounded-lg border bg-card p-3 lg:table-row lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:p-0 ${onRowClick ? "cursor-pointer hover:bg-muted/30" : ""}`}
+                  className={`relative max-lg:card-accent grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 rounded-lg border bg-card p-3 lg:table-row lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:p-0 ${onRowClick ? "cursor-pointer hover:bg-muted/30" : ""}`}
                   onClick={() => onRowClick?.(item)}
                 >
                   {columns.map((col) => {

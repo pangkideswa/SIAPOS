@@ -31,43 +31,26 @@ export function isSuperAdmin(user: ApiUser): boolean {
 }
 
 export async function getTeacherId(user: ApiUser): Promise<number | null> {
-  if (isAdmin(user)) return null
-  if (user.role !== "guru") return null
-  const where = {
-    OR: [
-      { user_id: user.id },
-      ...(user.email
-        ? [{ email: { equals: user.email, mode: "insensitive" as const } }]
-        : []),
-      ...(user.name
-        ? [{ nama_lengkap: { equals: user.name, mode: "insensitive" as const } }]
-        : []),
-    ],
-  }
-  const teacher = await prisma.teacher.findFirst({
-    where,
-    select: { id: true },
-  })
-  return teacher?.id ?? null
+  return (await getTeacherProfile(user))?.id ?? null
 }
 
 export async function getTeacherProfile(user: ApiUser) {
   if (user.role !== "guru") return null
-  const where = {
-    OR: [
-      { user_id: user.id },
-      ...(user.email
-        ? [{ email: { equals: user.email, mode: "insensitive" as const } }]
-        : []),
-      ...(user.name
-        ? [{ nama_lengkap: { equals: user.name, mode: "insensitive" as const } }]
-        : []),
-    ],
-  }
-  return prisma.teacher.findFirst({
-    where,
-    select: { id: true, nama_lengkap: true },
+  const select = { id: true, nama_lengkap: true }
+  const linked = await prisma.teacher.findUnique({ where: { user_id: user.id }, select })
+  if (linked) return linked
+
+  const identifiers = [
+    ...(user.nip ? [{ nip: user.nip }] : []),
+    ...(user.email ? [{ email: { equals: user.email, mode: "insensitive" as const } }] : []),
+  ]
+  if (!identifiers.length) return null
+  const matches = await prisma.teacher.findMany({
+    where: { user_id: null, OR: identifiers },
+    select,
+    take: 2,
   })
+  return matches.length === 1 ? matches[0] : null
 }
 
 export async function examWhereForTeacher(user: ApiUser) {
@@ -153,16 +136,13 @@ async function requireStudentId(user: ApiUser): Promise<number> {
 export async function teachingClassWhereFor(user: ApiUser) {
   if (isAdmin(user)) return {}
   if (user.role === "guru") {
-    const teacherId = await requireTeacherId(user)
     const teacher = await getTeacherProfile(user)
-    return teacher?.nama_lengkap
-      ? {
-          OR: [
-            { teacher_id: teacherId },
-            { teacher_id: null, guru_nama: teacher.nama_lengkap },
-          ],
-        }
-      : { teacher_id: teacherId }
+    if (!teacher) return { id: { in: [] as number[] } }
+    const name = { equals: teacher.nama_lengkap, mode: "insensitive" as const }
+    const namesakes = await prisma.teacher.count({ where: { nama_lengkap: name } })
+    return namesakes === 1
+      ? { OR: [{ teacher_id: teacher.id }, { teacher_id: null, guru_nama: name }] }
+      : { teacher_id: teacher.id }
   }
   if (user.role === "siswa") {
     const studentId = await requireStudentId(user)
@@ -195,23 +175,12 @@ export async function assertTeachingClassAccess(
   })
   if (!row) throw new NotFoundError("Kelas mengajar tidak ditemukan")
   if (user.role === "guru") {
-    const teacher = await getTeacherProfile(user)
-    if (row.teacher_id != null) {
-      if (row.teacher_id === teacher?.id) {
-        return
-      }
-    }
-    const allowedIds = await allowedTeachingClassIdsFor(user)
-    if (allowedIds.has(teachingClassId)) {
-      return
-    }
-    if (
-      teacher?.nama_lengkap &&
-      row.guru_nama &&
-      row.guru_nama.toLowerCase() === teacher.nama_lengkap.toLowerCase()
-    ) {
-      return
-    }
+    const where = await teachingClassWhereFor(user)
+    const ownClass = await prisma.teachingClass.findFirst({
+      where: { AND: [where, { id: teachingClassId }] },
+      select: { id: true },
+    })
+    if (ownClass) return
     throw new AppError("Anda tidak memiliki akses ke kelas ini", 403)
   }
   if (user.role === "siswa") {
@@ -389,16 +358,7 @@ export async function allowedClassNamesFor(user: ApiUser): Promise<Set<string>> 
     return new Set(rows.map((row) => row.name))
   }
   if (user.role === "guru") {
-    const teacherId = await requireTeacherId(user)
-    const teacher = await getTeacherProfile(user)
-    const where = teacher?.nama_lengkap
-      ? {
-          OR: [
-            { teacher_id: teacherId },
-            { teacher_id: null, guru_nama: teacher.nama_lengkap },
-          ],
-        }
-      : { teacher_id: teacherId }
+    const where = await teachingClassWhereFor(user)
     const rows = await prisma.teachingClass.findMany({
       where,
       select: { kelas: true, classroom: { select: { name: true } } },
