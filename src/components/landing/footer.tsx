@@ -146,7 +146,7 @@ export function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <div className="space-y-1 text-center leading-relaxed sm:text-left">
             <p>
-              &copy; {new Date().getFullYear()} <strong>SIAPOS V2.0</strong> — Hak Cipta Dilindungi
+              &copy; {new Date().getFullYear()} <strong>SIAPOS V1.1</strong> — Hak Cipta Dilindungi
             </p>
             <p>
               Created by{" "}

@@ -45,6 +45,32 @@ export function PaketSoalPrintDialog({
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="sm:max-w-4xl max-h-[92vh] flex flex-col">
+        <style>{`
+          @media print {
+            body:has(#printable-sheet) > :not(#printable-sheet, :has(#printable-sheet)),
+            body :has(#printable-sheet) > :not(#printable-sheet, :has(#printable-sheet)) {
+              display: none !important;
+            }
+            body:has(#printable-sheet),
+            html:has(#printable-sheet),
+            body :has(#printable-sheet) {
+              display: block !important;
+              position: static !important;
+              transform: none !important;
+              translate: none !important;
+              width: auto !important;
+              max-width: none !important;
+              height: auto !important;
+              min-height: 0 !important;
+              max-height: none !important;
+              overflow: visible !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              background: white !important;
+              box-shadow: none !important;
+            }
+          }
+        `}</style>
         <ResponsiveDialogHeader className="print:hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -200,7 +226,7 @@ export function PaketSoalPrintDialog({
                 const correctOpt = correctIndex >= 0 ? options[correctIndex] : null
 
                 return (
-                  <div key={item.id || idx} className="space-y-2 page-break-inside-avoid">
+                  <div key={item.id || idx} className="space-y-2 print:break-inside-avoid">
                     {/* Question text & weight */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2 flex-1">
