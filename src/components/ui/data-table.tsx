@@ -59,12 +59,12 @@ export function DataTable<T extends object = Record<string, unknown>>({
 
   return (
     <div className="space-y-4">
-      <div className="min-w-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-border lg:bg-card">
-        <Table role="table" className="block lg:table">
+      <div className="min-w-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-primary/20 lg:bg-card lg:shadow-sm">
+        <Table role="table" className="block lg:table lg:list-table-accent">
           <TableHeader role="rowgroup" className={columns.some((column) => column.key === "select") ? "block lg:table-header-group" : "hidden lg:table-header-group"}>
-            <TableRow role="row" className="block border-0 lg:table-row lg:border-b lg:bg-muted/50">
+            <TableRow role="row" className="block border-0 lg:table-row lg:border-b lg:border-primary/15">
               {columns.map((col) => (
-                <TableHead key={col.key} role="columnheader" className={`${col.className ?? ""} ${col.key === "select" ? "flex h-9 items-center gap-2 lg:table-cell lg:h-10" : "hidden lg:table-cell"}`}>
+                <TableHead key={col.key} role="columnheader" className={`lg:h-11 lg:px-3 ${col.className ?? ""} ${col.key === "select" ? "flex h-9 items-center gap-2 lg:table-cell" : "hidden lg:table-cell"}`}>
                   {col.header}
                   {col.key === "select" && <span className="text-xs text-muted-foreground lg:hidden">Pilih semua di halaman ini</span>}
                 </TableHead>
@@ -86,7 +86,7 @@ export function DataTable<T extends object = Record<string, unknown>>({
               data.map((item, i) => (
                 <TableRow role="row"
                   key={String((item as Record<string, unknown>).id ?? i)}
-                  className={`relative max-lg:card-accent grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 rounded-lg border bg-card p-3 lg:table-row lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:p-0 ${onRowClick ? "cursor-pointer hover:bg-muted/30" : ""}`}
+                  className={`relative max-lg:card-accent grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 rounded-xl border bg-card p-3 pt-4 hover:bg-primary/8 lg:table-row lg:rounded-none lg:border-x-0 lg:border-t-0 lg:bg-transparent lg:p-0 ${onRowClick ? "cursor-pointer" : ""}`}
                   onClick={() => onRowClick?.(item)}
                 >
                   {columns.map((col) => {
@@ -95,11 +95,11 @@ export function DataTable<T extends object = Record<string, unknown>>({
                     const isAction = col.key === "actions"
                     return (
                       <TableCell key={col.key} role="cell"
-                        className={`block min-w-0 max-w-full whitespace-normal p-0 [overflow-wrap:anywhere] lg:table-cell lg:whitespace-nowrap lg:p-2 lg:[overflow-wrap:normal] ${col.className ?? ""} max-lg:w-auto
-                          ${isTitle ? "max-lg:order-first max-lg:col-span-2 max-lg:min-h-6 max-lg:font-semibold" : ""}
+                        className={`block min-w-0 max-w-full whitespace-normal p-0 [overflow-wrap:anywhere] lg:table-cell lg:px-3 lg:py-2 ${col.className ?? ""} max-lg:w-auto
+                          ${isTitle ? "max-lg:order-first max-lg:col-span-2 max-lg:min-h-6 max-lg:font-semibold" : "lg:whitespace-nowrap lg:[overflow-wrap:normal]"}
                           ${isTitle && columns.some((column) => column.key === "select") ? "max-lg:pr-9" : ""}
                           ${isSelection ? mobileTitleKey ? "max-lg:absolute max-lg:right-3 max-lg:top-3" : "max-lg:col-span-2" : ""}
-                          ${isAction ? "max-lg:col-span-2 max-lg:border-t max-lg:pt-2" : ""}`}>
+                          ${isAction ? "max-lg:col-span-2 max-lg:border-t max-lg:border-primary/15 max-lg:pt-2" : ""}`}>
                         {!isTitle && typeof col.header === "string" && col.header && (
                           <div className="mb-0.5 text-xs text-muted-foreground lg:hidden">{col.header}</div>
                         )}

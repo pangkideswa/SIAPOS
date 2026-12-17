@@ -116,7 +116,7 @@ export function TugasListPage() {
       render: (item) => (
         <div>
           <p className="font-medium">{String(item.judul)}</p>
-          <p className="text-xs text-muted-foreground truncate max-w-[250px]">
+          <p className="hidden max-w-[250px] truncate text-xs text-muted-foreground lg:block">
             {String(item.mata_pelajaran)} — {String(item.kelas)}
           </p>
         </div>
@@ -162,13 +162,14 @@ export function TugasListPage() {
       className: "w-[120px]",
       render: (item) => (
         <div
-          className="flex items-center gap-1"
+          className="flex items-center gap-1 max-lg:[&_button]:size-11"
           onClick={(e) => e.stopPropagation()}
         >
           <Button
             variant="ghost"
             size="icon-sm"
             title="Lihat Detail"
+            aria-label="Lihat Detail"
             onClick={() =>
               router.push(`/guru/tugas/${String(item.id)}`)
             }
@@ -179,6 +180,7 @@ export function TugasListPage() {
             variant="ghost"
             size="icon-sm"
             title="Edit"
+            aria-label="Edit"
             onClick={() =>
               openEdit(
                 allAssignments.find((a) => a.id === Number(item.id)) ?? null
@@ -191,6 +193,7 @@ export function TugasListPage() {
             variant="ghost"
             size="icon-sm"
             title="Hapus"
+            aria-label="Hapus"
             onClick={() =>
               openDelete(
                 allAssignments.find((a) => a.id === Number(item.id)) ?? null
@@ -348,11 +351,12 @@ export function TugasListPage() {
       </div>
 
       <DataTable
-
+        mobileTitleKey="judul"
         page={page}
         perPage={perPage}
         total={filteredData.length}
-        onPageChange={setPage}        columns={columns}
+        onPageChange={setPage}
+        columns={columns}
         data={paginatedData as unknown as Record<string, unknown>[]}
         loading={isTableLoading}
         emptyMessage={

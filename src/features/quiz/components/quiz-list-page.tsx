@@ -299,6 +299,7 @@ export function QuizListPage() {
       </div>
 
       <DataTable<Quiz>
+        mobileTitleKey="judul"
         page={page}
         perPage={perPage}
         total={filteredData.length}

@@ -239,6 +239,7 @@ export function PengumpulanListPage() {
       </div>
 
       <DataTable
+        mobileTitleKey="judul"
 
         page={page}
         perPage={perPage}

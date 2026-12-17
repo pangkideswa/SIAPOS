@@ -306,6 +306,7 @@ export function MateriListPage() {
       </div>
 
       <DataTable
+        mobileTitleKey="judul"
 
         page={page}
         perPage={perPage}

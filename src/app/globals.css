@@ -25,6 +25,29 @@
   }
 }
 
+@utility list-table-accent {
+  & > thead > tr {
+    background-color: color-mix(in oklab, var(--primary) 10%, var(--card));
+  }
+
+  & > thead > tr > th {
+    box-shadow: inset 0 3px color-mix(in oklab, var(--primary) 75%, var(--card));
+    font-weight: 600;
+  }
+
+  & > tbody > tr:nth-child(even):not(:hover, [data-state="selected"], :has([aria-expanded="true"])) {
+    background-color: color-mix(in oklab, var(--primary) 3%, var(--card));
+  }
+}
+
+@layer components {
+  @media (width >= 48rem) {
+    .mobile-table-cards {
+      @apply list-table-accent;
+    }
+  }
+}
+
 @media (width < 48rem) {
   .mobile-table-cards,
   .mobile-table-cards > tbody,
